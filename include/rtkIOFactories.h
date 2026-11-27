@@ -20,14 +20,22 @@
 #define rtkIOFactories_h
 
 #include "RTKExport.h"
+#include <itkConfigure.h>
 
+#ifndef ITK_FUTURE_LEGACY_REMOVE
 namespace rtk
 {
 
-/** Register all rtk IO factories. */
+/** Register all rtk IO factories.
+ *
+ * \deprecated RTK no longer calls this function. The RTK IO factories are
+ * registered at program start by include(${ITK_USE_FILE}) with ITK 5 or by
+ * itk_generate_factory_registration() and linking ITK::ITKImageIO with ITK 6.
+ * Calling it while other threads create ITK objects is not thread safe. */
 void RTK_EXPORT
 RegisterIOFactories();
 
 } // namespace rtk
+#endif
 
 #endif
