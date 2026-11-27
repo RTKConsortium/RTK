@@ -21,7 +21,6 @@
 
 #include "rtkMacro.h"
 #include "rtkBioscanGeometryReader.h"
-#include "rtkIOFactories.h"
 
 #include <gdcmAttribute.h>
 #include <gdcmDataSet.h>

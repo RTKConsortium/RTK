@@ -20,7 +20,6 @@
 #define rtkOraGeometryReader_hxx
 
 #include "rtkMacro.h"
-#include "rtkIOFactories.h"
 #include "rtkOraGeometryReader.h"
 #include "rtkOraXMLFileReader.h"
 
@@ -37,7 +36,6 @@ void
 OraGeometryReader::GenerateData()
 {
   m_Geometry = GeometryType::New();
-  RegisterIOFactories();
   itk::QuaternionRigidTransform<double>::Pointer firstQuaternionsX{ nullptr };
   itk::Vector<double, 3>                         firstTranslation{ 0.0 };
   for (const std::string & projectionsFileName : m_ProjectionsFileNames)

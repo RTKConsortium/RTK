@@ -17,31 +17,33 @@
  *=========================================================================*/
 
 #include "rtkIOFactories.h"
-#include <itkGDCMImageIOFactory.h>
-#include <itkImageIOFactory.h>
+
+#ifndef ITK_FUTURE_LEGACY_REMOVE
+#  include <itkGDCMImageIOFactory.h>
+#  include <itkImageIOFactory.h>
 
 // Varian Obi includes
-#include "rtkHncImageIOFactory.h"
-#include "rtkHndImageIOFactory.h"
+#  include "rtkHncImageIOFactory.h"
+#  include "rtkHndImageIOFactory.h"
 
 // Varian ProBeam includes
-#include "rtkXimImageIOFactory.h"
+#  include "rtkXimImageIOFactory.h"
 
 // Elekta Synergy includes
-#include "rtkHisImageIOFactory.h"
+#  include "rtkHisImageIOFactory.h"
 
 // ImagX includes
-#include "rtkDCMImagXImageIOFactory.h"
-#include "rtkImagXImageIOFactory.h"
+#  include "rtkDCMImagXImageIOFactory.h"
+#  include "rtkImagXImageIOFactory.h"
 
 // European Synchrotron Radiation Facility
-#include "rtkEdfImageIOFactory.h"
+#  include "rtkEdfImageIOFactory.h"
 
 // Xrad small animal scanner
-#include "rtkXRadImageIOFactory.h"
+#  include "rtkXRadImageIOFactory.h"
 
 // Ora / medPhoton file format
-#include "rtkOraImageIOFactory.h"
+#  include "rtkOraImageIOFactory.h"
 
 namespace rtk
 {
@@ -69,3 +71,4 @@ RegisterIOFactories()
 }
 
 } // namespace rtk
+#endif

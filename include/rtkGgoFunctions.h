@@ -24,7 +24,6 @@
 
 #include "rtkMacro.h"
 #include "rtkConstantImageSource.h"
-#include "rtkIOFactories.h"
 #include "rtkProjectionsReader.h"
 #include <itkRegularExpressionSeriesFileNames.h>
 #include <itksys/RegularExpression.hxx>
@@ -171,9 +170,8 @@ GetProjectionsFileNamesFromGgo(const TArgsInfo & args_info)
   }
 
   std::vector<std::string> fileNames = names->GetFileNames();
-  rtk::RegisterIOFactories();
-  std::vector<size_t> idxtopop;
-  size_t              i = 0;
+  std::vector<size_t>      idxtopop;
+  size_t                   i = 0;
   for (const auto & fn : fileNames)
   {
     itk::ImageIOBase::Pointer imageio =

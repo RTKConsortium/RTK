@@ -64,11 +64,12 @@ public:
   /** Run-time type information (and related methods). */
   itkOverrideGetNameOfClassMacro(DCMImagXImageIOFactory);
 
-  /** Register one factory of this type  */
+  /** Register one factory of this type. It is inserted in front of the
+   * registered factories to read ImagX DICOM files before itk::GDCMImageIO. */
   static void
   RegisterOneFactory()
   {
-    ObjectFactoryBase::RegisterFactory(Self::New());
+    ObjectFactoryBase::RegisterFactory(Self::New(), ObjectFactoryBase::InsertionPositionEnum::INSERT_AT_FRONT);
   }
 
 protected:

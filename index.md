@@ -53,6 +53,7 @@ API <https://www.openrtk.org/Doxygen/index.html>
 Discussion <https://www.creatis.insa-lyon.fr/mailman/listinfo/rtk-users>
 Issue tracker <https://github.com/RTKConsortium/RTK/issues>
 documentation/docs/rtk_3_migration_guide.md
+documentation/docs/rtk_31_migration_guide.md
 CodeContribution
 documentation/docs/README
 documentation/docs/Release

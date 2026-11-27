@@ -15,7 +15,7 @@ itk_module_test()
 #-----------------------------------------------------------------------------
 # Find ITK.
 # Required to include ITK_USE_FILE in order to Register IO factories
-# Force requested modules to be RTK dependencies only, otherwise all
+# Force requested modules to be RTK and its dependencies only, otherwise all
 # available factories will try to register themselves.
 if(NOT ITK_DIR)
   set(ITK_DIR ${ITK_BINARY_DIR}/CMakeTmp)
@@ -24,7 +24,7 @@ find_package(
   ITK
   REQUIRED
   COMPONENTS
-    ${ITK_MODULE_RTK_DEPENDS}
+    RTK
     ${RTK_TEST_DEPENDS}
 )
 include(itkVersion)
@@ -474,4 +474,13 @@ createtestdriver(RTK "${RTK-Test_LIBRARIES}" "${RTKTests}")
 if(RTK_USE_CUDA)
   createtestdriver(RTKCuda "${RTK-Test_LIBRARIES}" "${RTKCudaTests}")
   target_compile_definitions(RTKCudaTestDriver PRIVATE USE_CUDA)
+endif()
+
+# With ITK 6, the ImageIO meta-module carries the compile definition of the
+# factory registration generated above.
+if(NOT "${ITK_VERSION_MAJOR}" VERSION_LESS "6")
+  target_link_libraries(RTKTestDriver PRIVATE ITK::ITKImageIO)
+  if(RTK_USE_CUDA)
+    target_link_libraries(RTKCudaTestDriver PRIVATE ITK::ITKImageIO)
+  endif()
 endif()
