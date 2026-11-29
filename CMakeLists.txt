@@ -62,7 +62,18 @@ include(cmake/rtkCompilerFlags.cmake)
 # --------------------------------------------------------
 # Find ITK (required)
 if(NOT ITK_SOURCE_DIR)
-  find_package(ITK 5.1 REQUIRED)
+  find_package(ITK 5.4 REQUIRED)
+else()
+  set(
+    _RTK_ITK_VERSION
+    "${ITK_VERSION_MAJOR}.${ITK_VERSION_MINOR}.${ITK_VERSION_PATCH}"
+  )
+  if(_RTK_ITK_VERSION VERSION_LESS 5.4)
+    message(
+      FATAL_ERROR
+      "RTK requires ITK 5.4 or newer, found ${_RTK_ITK_VERSION}."
+    )
+  endif()
 endif()
 
 # --------------------------------------------------------
