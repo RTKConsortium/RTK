@@ -29,3 +29,23 @@ EdfImageIOFactory::EdfImageIOFactory()
 }
 
 } // namespace rtk
+
+// Undocumented API used to register during static initialization.
+// DO NOT CALL DIRECTLY.
+
+namespace itk
+{
+
+static bool EdfImageIOFactoryHasBeenRegistered;
+
+void RTK_EXPORT
+EdfImageIOFactoryRegister__Private()
+{
+  if (!EdfImageIOFactoryHasBeenRegistered)
+  {
+    EdfImageIOFactoryHasBeenRegistered = true;
+    rtk::EdfImageIOFactory::RegisterOneFactory();
+  }
+}
+
+} // namespace itk
