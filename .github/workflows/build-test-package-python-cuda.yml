@@ -170,10 +170,15 @@ jobs:
 
         # Runtime DLLs moved from bin to bin/x64 in CUDA 13.
         $CUDA_DLL_DIR = $CUDA_BIN_DIR
-        if ($CUDA_VERSION_MAJOR -ge 13) {
+        if ([int]$CUDA_VERSION_MAJOR -ge 13) {
           $CUDA_DLL_DIR = "$CUDA_BIN_DIR\x64"
         }
         $env:Path = "$CUDA_DLL_DIR;" + $env:Path
+
+        # The runner may define CUDAToolkit_ROOT for another CUDA version,
+        # which FindCUDAToolkit uses to find the CUDA libraries.
+        $env:CUDAToolkit_ROOT = $env:CUDA_PATH
+
         $LIBCUDART = (Get-Item "$CUDA_DLL_DIR\cudart64*.dll").Name
         $LIBCUBLAS = (Get-Item "$CUDA_DLL_DIR\cublas64*.dll").Name
         $LIBCUBLASLT = (Get-Item "$CUDA_DLL_DIR\cublasLt64*.dll").Name
