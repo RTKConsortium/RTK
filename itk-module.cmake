@@ -52,6 +52,7 @@ itk_module(RTK
     ${RTK_TEST_DEPENDS}
   FACTORY_NAMES
     ImageIO::DCMImagX
+    ImageIO::Edf
     ImageIO::His
     ImageIO::Hnc
     ImageIO::Hnd
