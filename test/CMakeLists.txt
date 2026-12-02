@@ -136,6 +136,8 @@ rtk_add_test(rtkShortScanTest rtkshortscantest.cxx)
 rtk_add_cuda_test(rtkShortScanCudaTest rtkshortscantest.cxx)
 rtk_add_cuda_test(rtkShortScanCompCudaTest rtkshortscancompcudatest.cxx)
 
+rtk_add_cuda_test(rtkRayBoxIntersectionCompCudaTest rtkrayboxintersectioncompcudatest.cxx)
+
 rtk_add_test(rtkRampFilterTest rtkrampfiltertest.cxx)
 rtk_add_cuda_test(rtkRampFilterCudaTest rtkrampfiltertest.cxx)
 
