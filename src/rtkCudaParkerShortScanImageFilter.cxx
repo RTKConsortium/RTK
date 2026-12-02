@@ -19,6 +19,8 @@
 #include "rtkCudaParkerShortScanImageFilter.h"
 #include "rtkCudaParkerShortScanImageFilter.hcu"
 
+#include <itkCudaImageAlgorithm.h>
+
 namespace rtk
 {
 
@@ -40,25 +42,10 @@ CudaParkerShortScanImageFilter ::GPUGenerateData()
   if (!m_IsShortScan)
   {
     if (outBuffer != inBuffer)
-    {
-      size_t count = this->GetOutput()->GetRequestedRegion().GetSize(0);
-      count *= sizeof(ImageType::PixelType);
-      for (unsigned int k = 0; k < this->GetOutput()->GetRequestedRegion().GetSize(2); k++)
-      {
-        for (unsigned int j = 0; j < this->GetOutput()->GetRequestedRegion().GetSize(1); j++)
-        {
-          cudaMemcpy(outBuffer, inBuffer, count, cudaMemcpyDeviceToDevice);
-          inBuffer += this->GetInput()->GetBufferedRegion().GetSize(0);
-          outBuffer += this->GetOutput()->GetBufferedRegion().GetSize(0);
-        }
-        inBuffer +=
-          (this->GetInput()->GetBufferedRegion().GetSize(1) - this->GetInput()->GetRequestedRegion().GetSize(1)) *
-          this->GetInput()->GetBufferedRegion().GetSize(0);
-        outBuffer +=
-          (this->GetOutput()->GetBufferedRegion().GetSize(1) - this->GetOutput()->GetRequestedRegion().GetSize(1)) *
-          this->GetOutput()->GetBufferedRegion().GetSize(0);
-      }
-    }
+      itk::CudaImageAlgorithm::Copy(this->GetInput(),
+                                    this->GetOutput(),
+                                    this->GetOutput()->GetRequestedRegion(),
+                                    this->GetOutput()->GetRequestedRegion());
     return;
   }
 

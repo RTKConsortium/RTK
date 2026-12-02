@@ -4,8 +4,10 @@
 #include "rtkMacro.h"
 #include "rtkSheppLoganPhantomFilter.h"
 
+#include <itkImageRegionConstIterator.h>
 #include <itkImageRegionSplitterDirection.h>
 #include <itkStreamingImageFilter.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkshortscancompcudatest.cxx
@@ -103,6 +105,45 @@ rtkshortscancompcudatest(int, char *[])
     TRY_AND_EXIT_ON_ITK_EXCEPTION(streamingCPU->Update());
 
     CheckImageQuality<OutputImageType>(streamingCUDA->GetOutput(), streamingCPU->GetOutput(), 1.e-5, 100, 1.);
+  }
+
+  // Without short scan, the filter copies the requested region of its input.
+  // Splitting along rows or projections gives different input and output pitches.
+  auto fullScanGeometry = rtk::ThreeDCircularProjectionGeometry::New();
+  for (unsigned int i = 0; i < 36; i++)
+    fullScanGeometry->AddProjection(600., 700., i * 10.);
+  auto fullScanSource = rtk::ConstantImageSource<OutputImageType>::New();
+  fullScanSource->SetOrigin(origin);
+  fullScanSource->SetSpacing(spacing);
+  fullScanSource->SetSize(itk::MakeSize(128, 4, 36));
+  auto fullScanProjections = rtk::SheppLoganPhantomFilter<OutputImageType, OutputImageType>::New();
+  fullScanProjections->SetInput(fullScanSource->GetOutput());
+  fullScanProjections->SetGeometry(fullScanGeometry);
+  fullScanProjections->SetPhantomScale(116);
+  TRY_AND_EXIT_ON_ITK_EXCEPTION(fullScanProjections->Update());
+  using StreamingType = itk::StreamingImageFilter<OutputImageType, OutputImageType>;
+  for (unsigned int keptDirection : { 1, 2 })
+  {
+    std::cout << "\n\n****** Copy without short scan, streaming along direction " << 3 - keptDirection << " ******"
+              << std::endl;
+    auto cudassf = rtk::CudaParkerShortScanImageFilter::New();
+    cudassf->SetInput(fullScanProjections->GetOutput());
+    cudassf->SetGeometry(fullScanGeometry);
+    cudassf->InPlaceOff();
+    auto streaming = StreamingType::New();
+    streaming->SetInput(cudassf->GetOutput());
+    streaming->SetNumberOfStreamDivisions(4);
+    auto splitter = itk::ImageRegionSplitterDirection::New();
+    splitter->SetDirection(keptDirection); // Direction which is not split
+    streaming->SetRegionSplitter(splitter);
+    TRY_AND_EXIT_ON_ITK_EXCEPTION(streaming->Update());
+
+    itk::ImageRegionConstIterator<OutputImageType> itOut(streaming->GetOutput(),
+                                                         streaming->GetOutput()->GetLargestPossibleRegion());
+    itk::ImageRegionConstIterator<OutputImageType> itIn(fullScanProjections->GetOutput(),
+                                                        fullScanProjections->GetOutput()->GetLargestPossibleRegion());
+    for (; !itOut.IsAtEnd(); ++itOut, ++itIn)
+      ITK_TEST_EXPECT_EQUAL(itOut.Get(), itIn.Get());
   }
 
   // If all succeed
