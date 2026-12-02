@@ -93,6 +93,7 @@ if(RTK_USE_CUDA)
     rtkCudaLastDimensionTVDenoisingImageFilter.cxx
     rtkCudaParkerShortScanImageFilter.cxx
     rtkCudaPolynomialGainCorrectionImageFilter.cxx
+    rtkCudaRayBoxIntersectionImageFilter.cxx
     rtkCudaRayCastBackProjectionImageFilter.cxx
     rtkCudaZengBackProjectionImageFilter.cxx
     rtkCudaZengForwardProjectionImageFilter.cxx
@@ -127,6 +128,7 @@ if(RTK_USE_CUDA)
     rtkCudaLastDimensionTVDenoisingImageFilter.cu
     rtkCudaParkerShortScanImageFilter.cu
     rtkCudaPolynomialGainCorrectionImageFilter.cu
+    rtkCudaRayBoxIntersectionImageFilter.cu
     rtkCudaRayCastBackProjectionImageFilter.cu
     rtkCudaZengProjectionImageFilter.cu
     rtkCudaSplatImageFilter.cu
