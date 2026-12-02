@@ -145,10 +145,14 @@ CUDA_back_project(itk::SizeValueType projSize[3],
   cudaMemcpyToSymbol(c_volIndexToProjPP, &(volIndexToProjPPs[0]), 12 * sizeof(float) * projSize[2]);
   cudaMemcpyToSymbol(c_projPPToProjIndex, &(projPPToProjIndex[0]), 9 * sizeof(float));
 
-  // Thread Block Dimensions
-  constexpr int tBlock_x = 16;
-  constexpr int tBlock_y = 4;
-  constexpr int tBlock_z = 4;
+  // Scalar volumes use 32x8x1 blocks, a full warp along X. Vector volumes use
+  // 16x4x4: with 32x8x1, many components on a large volume were much slower.
+  // Volumes with more than 65535 slices also use 16x4x4, because a grid has at
+  // most 65535 blocks along Z.
+  const bool         fullWarp = vectorLength == 1 && volSize[2] <= 65535;
+  const unsigned int tBlock_x = fullWarp ? 32 : 16;
+  const unsigned int tBlock_y = fullWarp ? 8 : 4;
+  const unsigned int tBlock_z = fullWarp ? 1 : 4;
 
   // Each element in the volume (each voxel) gets 1 thread
   unsigned int blocksInX = static_cast<unsigned int>((volSize[0] - 1) / tBlock_x + 1);
