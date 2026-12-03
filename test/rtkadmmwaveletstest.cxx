@@ -1,5 +1,7 @@
 #include <itkImageRegionConstIterator.h>
 
+#include "itkTestingMacros.h"
+
 #include "rtkConstantImageSource.h"
 #include "rtkDrawEllipsoidImageFilter.h"
 #include "rtkRayEllipsoidIntersectionImageFilter.h"
@@ -161,10 +163,21 @@ rtkadmmwaveletstest(int, char *[])
   admmWavelets->SetInput(tomographySource->GetOutput());
   admmWavelets->SetInput(1, rei->GetOutput());
   admmWavelets->SetGeometry(geometry);
-  admmWavelets->SetAlpha(10);
-  admmWavelets->SetBeta(1000);
-  admmWavelets->SetAL_iterations(3);
-  admmWavelets->SetCG_iterations(3);
+  constexpr float alpha = 10;
+  admmWavelets->SetAlpha(alpha);
+  ITK_TEST_SET_GET_VALUE(alpha, admmWavelets->GetAlpha());
+  constexpr float beta = 1000;
+  admmWavelets->SetBeta(beta);
+  ITK_TEST_SET_GET_VALUE(beta, admmWavelets->GetBeta());
+  constexpr float alIterations = 3;
+  admmWavelets->SetAL_iterations(alIterations);
+  ITK_TEST_SET_GET_VALUE(alIterations, admmWavelets->GetAL_iterations());
+  constexpr float cgIterations = 3;
+  admmWavelets->SetCG_iterations(cgIterations);
+  ITK_TEST_SET_GET_VALUE(cgIterations, admmWavelets->GetCG_iterations());
+  constexpr bool disableDisplacedDetectorFilter = false;
+  admmWavelets->SetDisableDisplacedDetectorFilter(disableDisplacedDetectorFilter);
+  ITK_TEST_SET_GET_VALUE(disableDisplacedDetectorFilter, admmWavelets->GetDisableDisplacedDetectorFilter());
   admmWavelets->SetNumberOfLevels(3);
   admmWavelets->SetOrder(3);
 

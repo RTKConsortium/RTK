@@ -24,6 +24,7 @@
 #include <itkImageRegionConstIterator.h>
 #include <itkImageRegionIteratorWithIndex.h>
 #include <itkMultiplyImageFilter.h>
+#include <itkTestingMacros.h>
 
 #ifdef USE_CUDA
 #  include "rtkCudaPolynomialGainCorrectionImageFilter.h"
@@ -223,6 +224,7 @@ rtkgaincorrectiontest(int, char *[])
   gainfilter->SetGainCoefficients(gainImage);
 
   gainfilter->SetK(K);
+  ITK_TEST_SET_GET_VALUE(K, gainfilter->GetK());
 
   InputImageType::Pointer testImage = createInputImage();
   gainfilter->SetInput(testImage);

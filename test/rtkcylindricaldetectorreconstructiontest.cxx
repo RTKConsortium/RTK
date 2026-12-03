@@ -110,8 +110,12 @@ rtkcylindricaldetectorreconstructiontest(int, char *[])
   conjugategradient->SetInput(1, rei->GetOutput());
   conjugategradient->SetInputWeights(uniformWeightsSource->GetOutput());
   conjugategradient->SetGeometry(geometry);
-  conjugategradient->SetNumberOfIterations(3);
-  conjugategradient->SetDisableDisplacedDetectorFilter(true);
+  constexpr int numberOfIterations = 3;
+  conjugategradient->SetNumberOfIterations(numberOfIterations);
+  ITK_TEST_SET_GET_VALUE(numberOfIterations, conjugategradient->GetNumberOfIterations());
+  constexpr bool disableDisplacedDetectorFilter = true;
+  conjugategradient->SetDisableDisplacedDetectorFilter(disableDisplacedDetectorFilter);
+  ITK_TEST_SET_GET_VALUE(disableDisplacedDetectorFilter, conjugategradient->GetDisableDisplacedDetectorFilter());
 
   std::cout << "\n\n****** Case 1: Joseph forward and back projectors ******" << std::endl;
 
@@ -120,6 +124,7 @@ rtkcylindricaldetectorreconstructiontest(int, char *[])
 #if defined(RTK_USE_CUDA) && !defined(USE_CUDA)
   ITK_TRY_EXPECT_EXCEPTION(conjugategradient->Update());
   conjugategradient->SetCudaConjugateGradient(false);
+  ITK_TEST_SET_GET_VALUE(false, conjugategradient->GetCudaConjugateGradient());
 #endif
   TRY_AND_EXIT_ON_ITK_EXCEPTION(conjugategradient->Update());
 
@@ -130,6 +135,7 @@ rtkcylindricaldetectorreconstructiontest(int, char *[])
   std::cout << "\n\n****** Case 2: CUDA ray cast forward and back projectors ******" << std::endl;
 
   conjugategradient->SetCudaConjugateGradient(true);
+  ITK_TEST_SET_GET_VALUE(true, conjugategradient->GetCudaConjugateGradient());
   conjugategradient->SetForwardProjectionFilter(ConjugateGradientType::FP_CUDARAYCAST);
   conjugategradient->SetBackProjectionFilter(ConjugateGradientType::BP_CUDARAYCAST);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(conjugategradient->Update());

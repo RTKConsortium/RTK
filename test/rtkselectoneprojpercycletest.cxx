@@ -1,3 +1,4 @@
+#include <itkTestingMacros.h>
 #include <itksys/SystemTools.hxx>
 
 #include "rtkConstantImageSource.h"
@@ -131,8 +132,11 @@ rtkselectoneprojpercycletest(int, char *[])
   auto select = rtk::SelectOneProjectionPerCycleImageFilter<OutputImageType>::New();
   select->SetInput(wholeImage);
   select->SetInputGeometry(geometry);
-  select->SetPhase(0.4);
+  constexpr double phase = 0.4;
+  select->SetPhase(phase);
+  ITK_TEST_SET_GET_VALUE(phase, select->GetPhase());
   select->SetSignalFilename(signalFileName);
+  ITK_TEST_SET_GET_VALUE(signalFileName, select->GetSignalFilename());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(select->Update());
 
   CheckImageQuality<OutputImageType>(select->GetOutput(), wholeImageRef, 1e-12, 1e20, 1 - 1e-12);

@@ -17,6 +17,7 @@
 #include <itkImageFileReader.h>
 #include <itkImportImageFilter.h>
 #include <itkPermuteAxesImageFilter.h>
+#include <itkTestingMacros.h>
 #include <itkVectorIndexSelectionCastImageFilter.h>
 
 /**
@@ -226,6 +227,7 @@ rtkspectralonesteptest(int argc, char * argv[])
   thresholds[4] = 85;
   thresholds[5] = detectorResponseReader->GetOutput()->GetLargestPossibleRegion().GetSize()[1];
   forward->SetThresholds(thresholds);
+  ITK_TEST_SET_GET_VALUE(thresholds, forward->GetThresholds());
   forward->Update();
 
   // Convert the itk::VectorImage<> returned by "forward" into
@@ -261,7 +263,12 @@ rtkspectralonesteptest(int argc, char * argv[])
   mechlemOneStep->SetBinnedDetectorResponse(drm);
   mechlemOneStep->SetMaterialAttenuations(materialAttenuationsMatrix);
   mechlemOneStep->SetGeometry(geometry);
-  mechlemOneStep->SetNumberOfIterations(5);
+  constexpr int numberOfIterations = 5;
+  mechlemOneStep->SetNumberOfIterations(numberOfIterations);
+  ITK_TEST_SET_GET_VALUE(numberOfIterations, mechlemOneStep->GetNumberOfIterations());
+  constexpr int resetNesterovEvery = itk::NumericTraits<int>::max();
+  mechlemOneStep->SetResetNesterovEvery(resetNesterovEvery);
+  ITK_TEST_SET_GET_VALUE(resetNesterovEvery, mechlemOneStep->GetResetNesterovEvery());
 
   std::cout << "\n\n****** Case 1: Joseph Backprojector ******" << std::endl;
 
@@ -282,14 +289,18 @@ rtkspectralonesteptest(int argc, char * argv[])
   std::cout << "\n\n****** Case 3: Voxel-based Backprojector, 4 subsets, with regularization  ******" << std::endl;
 
   mechlemOneStep->SetBackProjectionFilter(MechlemType::BP_VOXELBASED);
-  mechlemOneStep->SetNumberOfSubsets(4);
+  constexpr int numberOfSubsets = 4;
+  mechlemOneStep->SetNumberOfSubsets(numberOfSubsets);
+  ITK_TEST_SET_GET_VALUE(numberOfSubsets, mechlemOneStep->GetNumberOfSubsets());
   mechlemOneStep->SetNumberOfIterations(2);
   MaterialVolumeType::RegionType::SizeType radius;
   radius.Fill(1);
   MaterialVolumeType::PixelType weights;
   weights.Fill(1);
   mechlemOneStep->SetRegularizationRadius(radius);
+  ITK_TEST_SET_GET_VALUE(radius, mechlemOneStep->GetRegularizationRadius());
   mechlemOneStep->SetRegularizationWeights(weights);
+  ITK_TEST_SET_GET_VALUE(weights, mechlemOneStep->GetRegularizationWeights());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(mechlemOneStep->Update());
 
   CheckVectorImageQuality<MaterialVolumeType>(mechlemOneStep->GetOutput(), composeVols->GetOutput(), 0.08, 23, 2.0);

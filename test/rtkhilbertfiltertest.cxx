@@ -1,6 +1,9 @@
 #include "rtkTest.h"
 
 #include "rtkFFTHilbertImageFilter.h"
+
+#include <itkTestingMacros.h>
+
 /**
  * \file rtkhilbertfiltertest.cxx
  *
@@ -76,6 +79,11 @@ rtkhilbertfiltertest(int, char *[])
   HilbertType::ZeroPadFactorsType zeroPadFactors;
   zeroPadFactors.Fill(1);
   hilbert->SetZeroPadFactors(zeroPadFactors);
+  ITK_TEST_SET_GET_VALUE(zeroPadFactors, hilbert->GetZeroPadFactors());
+
+  constexpr double pixelShift = 0.;
+  hilbert->SetPixelShift(pixelShift);
+  ITK_TEST_SET_GET_VALUE(pixelShift, hilbert->GetPixelShift());
 
   TRY_AND_EXIT_ON_ITK_EXCEPTION(hilbert->Update());
 

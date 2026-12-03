@@ -1,5 +1,6 @@
 #include <itkJoinSeriesImageFilter.h>
 #include <itkPasteImageFilter.h>
+#include <itkTestingMacros.h>
 #include <itksys/SystemTools.hxx>
 
 #include "rtkConstantImageSource.h"
@@ -295,19 +296,56 @@ rtkfourdroostertest(int, char *[])
   rooster->SetWeights(phaseReader->GetOutput());
   rooster->SetSignal(rtk::ReadSignalFile(signalFileName));
   rooster->SetGeometry(geometry);
-  rooster->SetCG_iterations(2);
-  rooster->SetMainLoop_iterations(2);
+  constexpr int cgIterations = 2;
+  rooster->SetCG_iterations(cgIterations);
+  ITK_TEST_SET_GET_VALUE(cgIterations, rooster->GetCG_iterations());
+  constexpr int mainLoopIterations = 2;
+  rooster->SetMainLoop_iterations(mainLoopIterations);
+  ITK_TEST_SET_GET_VALUE(mainLoopIterations, rooster->GetMainLoop_iterations());
 
-  rooster->SetTV_iterations(2);
-  rooster->SetGammaTVSpace(1);
-  rooster->SetGammaTVTime(0.1);
+  constexpr int tvIterations = 2;
+  rooster->SetTV_iterations(tvIterations);
+  ITK_TEST_SET_GET_VALUE(tvIterations, rooster->GetTV_iterations());
+  constexpr float gammaTVSpace = 1;
+  rooster->SetGammaTVSpace(gammaTVSpace);
+  ITK_TEST_SET_GET_VALUE(gammaTVSpace, rooster->GetGammaTVSpace());
+  constexpr float gammaTVTime = 0.1;
+  rooster->SetGammaTVTime(gammaTVTime);
+  ITK_TEST_SET_GET_VALUE(gammaTVTime, rooster->GetGammaTVTime());
 
-  rooster->SetSoftThresholdWavelets(0.1);
-  rooster->SetOrder(3);
-  rooster->SetNumberOfLevels(3);
+  constexpr float softThresholdWavelets = 0.1;
+  rooster->SetSoftThresholdWavelets(softThresholdWavelets);
+  ITK_TEST_SET_GET_VALUE(softThresholdWavelets, rooster->GetSoftThresholdWavelets());
+  constexpr unsigned int order = 3;
+  rooster->SetOrder(order);
+  ITK_TEST_SET_GET_VALUE(order, rooster->GetOrder());
+  constexpr unsigned int numberOfLevels = 3;
+  rooster->SetNumberOfLevels(numberOfLevels);
+  ITK_TEST_SET_GET_VALUE(numberOfLevels, rooster->GetNumberOfLevels());
 
-  rooster->SetLambdaL0Time(0.1);
-  rooster->SetL0_iterations(3);
+  constexpr float lambdaL0Time = 0.1;
+  rooster->SetLambdaL0Time(lambdaL0Time);
+  ITK_TEST_SET_GET_VALUE(lambdaL0Time, rooster->GetLambdaL0Time());
+  constexpr int l0Iterations = 3;
+  rooster->SetL0_iterations(l0Iterations);
+  ITK_TEST_SET_GET_VALUE(l0Iterations, rooster->GetL0_iterations());
+
+  // Parameters set to their default values
+  constexpr float gammaTNV = 0.0002;
+  rooster->SetGammaTNV(gammaTNV);
+  ITK_TEST_SET_GET_VALUE(gammaTNV, rooster->GetGammaTNV());
+  constexpr float phaseShift = 0;
+  rooster->SetPhaseShift(phaseShift);
+  ITK_TEST_SET_GET_VALUE(phaseShift, rooster->GetPhaseShift());
+  constexpr bool disableDisplacedDetectorFilter = false;
+  rooster->SetDisableDisplacedDetectorFilter(disableDisplacedDetectorFilter);
+  ITK_TEST_SET_GET_VALUE(disableDisplacedDetectorFilter, rooster->GetDisableDisplacedDetectorFilter());
+  constexpr bool performTNVDenoising = false;
+  rooster->SetPerformTNVDenoising(performTNVDenoising);
+  ITK_TEST_SET_GET_VALUE(performTNVDenoising, rooster->GetPerformTNVDenoising());
+  constexpr bool useCudaCyclicDeformation = false;
+  rooster->SetUseCudaCyclicDeformation(useCudaCyclicDeformation);
+  ITK_TEST_SET_GET_VALUE(useCudaCyclicDeformation, rooster->GetUseCudaCyclicDeformation());
 
   std::cout << "\n\n****** Case 1: Joseph forward projector, voxel-based back projector, positivity, motion mask, "
                "wavelets spatial denoising, TV temporal denoising, no warping ******"
@@ -317,14 +355,22 @@ rtkfourdroostertest(int, char *[])
   rooster->SetForwardProjectionFilter(ROOSTERFilterType::FP_JOSEPH);
 
   rooster->SetPerformPositivity(true);
+  ITK_TEST_SET_GET_VALUE(true, rooster->GetPerformPositivity());
   rooster->SetPerformMotionMask(true);
+  ITK_TEST_SET_GET_VALUE(true, rooster->GetPerformMotionMask());
   rooster->SetMotionMask(roi->GetOutput());
   rooster->SetPerformTVSpatialDenoising(false);
+  ITK_TEST_SET_GET_VALUE(false, rooster->GetPerformTVSpatialDenoising());
   rooster->SetPerformWaveletsSpatialDenoising(true);
+  ITK_TEST_SET_GET_VALUE(true, rooster->GetPerformWaveletsSpatialDenoising());
   rooster->SetPerformTVTemporalDenoising(true);
+  ITK_TEST_SET_GET_VALUE(true, rooster->GetPerformTVTemporalDenoising());
   rooster->SetPerformL0TemporalDenoising(false);
+  ITK_TEST_SET_GET_VALUE(false, rooster->GetPerformL0TemporalDenoising());
   rooster->SetPerformWarping(false);
+  ITK_TEST_SET_GET_VALUE(false, rooster->GetPerformWarping());
   rooster->SetComputeInverseWarpingByConjugateGradient(false);
+  ITK_TEST_SET_GET_VALUE(false, rooster->GetComputeInverseWarpingByConjugateGradient());
 
   TRY_AND_EXIT_ON_ITK_EXCEPTION(rooster->Update());
 
@@ -349,6 +395,7 @@ rtkfourdroostertest(int, char *[])
   rooster->SetDisplacementField(deformationField);
   rooster->SetComputeInverseWarpingByConjugateGradient(true);
   rooster->SetUseNearestNeighborInterpolationInWarping(true);
+  ITK_TEST_SET_GET_VALUE(true, rooster->GetUseNearestNeighborInterpolationInWarping());
 
   TRY_AND_EXIT_ON_ITK_EXCEPTION(rooster->Update());
 

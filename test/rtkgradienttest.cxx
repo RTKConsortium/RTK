@@ -1,5 +1,6 @@
 #include <cmath>
 #include <itkImageRegionConstIterator.h>
+#include <itkTestingMacros.h>
 
 #include "rtkMacro.h"
 
@@ -134,6 +135,10 @@ rtkgradienttest(int, char *[])
   computeGradientAlongDim[2] = true;
 
   grad->SetDimensionsProcessed(computeGradientAlongDim);
+  constexpr bool useImageSpacing = true;
+  grad->SetUseImageSpacing(useImageSpacing);
+  ITK_TEST_SET_GET_VALUE(useImageSpacing, grad->GetUseImageSpacing());
+  ITK_TEST_SET_GET_BOOLEAN(grad, UseImageDirection, true);
 
   TRY_AND_EXIT_ON_ITK_EXCEPTION(grad->Update());
 

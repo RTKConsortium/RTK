@@ -6,6 +6,7 @@
 #include "rtkVectorImageToImageFilter.h"
 
 #include <itkImageRegionIterator.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkvectorimageconverterstest.cxx
@@ -140,7 +141,9 @@ rtkvectorimageconverterstest(int, char *[])
   // Create the filter to convert it to a vector image
   auto imageToVector = rtk::ImageToVectorImageFilter<ImageType, VectorImageType>::New();
   imageToVector->SetInput(input);
-  imageToVector->SetNumberOfChannels(8);
+  constexpr unsigned int numberOfChannels = 8;
+  imageToVector->SetNumberOfChannels(numberOfChannels);
+  ITK_TEST_SET_GET_VALUE(numberOfChannels, imageToVector->GetNumberOfChannels());
 
   // Perform conversion
   TRY_AND_EXIT_ON_ITK_EXCEPTION(imageToVector->Update());

@@ -6,6 +6,7 @@
 #include "rtkVarianProBeamGeometryReader.h"
 
 #include <itkRegularExpressionSeriesFileNames.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkvariantest.cxx
@@ -42,6 +43,7 @@ rtkvariantest(int argc, char * argv[])
   rtk::VarianObiGeometryReader::Pointer geoTargReader;
   geoTargReader = rtk::VarianObiGeometryReader::New();
   geoTargReader->SetXMLFileName(argv[2]);
+  ITK_TEST_SET_GET_VALUE(std::string(argv[2]), geoTargReader->GetXMLFileName());
   geoTargReader->SetProjectionsFileNames(fileNames);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(geoTargReader->UpdateOutputData());
 
@@ -82,6 +84,7 @@ rtkvariantest(int argc, char * argv[])
   rtk::VarianProBeamGeometryReader::Pointer geoProBeamReader;
   geoProBeamReader = rtk::VarianProBeamGeometryReader::New();
   geoProBeamReader->SetXMLFileName(argv[4]);
+  ITK_TEST_SET_GET_VALUE(std::string(argv[4]), geoProBeamReader->GetXMLFileName());
   geoProBeamReader->SetProjectionsFileNames(fileNames);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(geoProBeamReader->UpdateOutputData());
 

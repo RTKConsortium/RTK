@@ -5,6 +5,7 @@
 #include "rtkXRadGeometryReader.h"
 
 #include <itkRegularExpressionSeriesFileNames.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkxradtest.cxx
@@ -33,6 +34,7 @@ rtkxradtest(int argc, char * argv[])
   rtk::XRadGeometryReader::Pointer geoTargReader;
   geoTargReader = rtk::XRadGeometryReader::New();
   geoTargReader->SetImageFileName(argv[1]);
+  ITK_TEST_SET_GET_VALUE(std::string(argv[1]), geoTargReader->GetImageFileName());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(geoTargReader->UpdateOutputData());
 
   // Reference geometry

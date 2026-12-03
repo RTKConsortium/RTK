@@ -3,6 +3,7 @@
 #include "rtkWeidingerForwardModelImageFilter.h"
 #include <itkCSVArray2DFileReader.h>
 #include <itkImageFileReader.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkweidingerforwardmodeltest.cxx
@@ -104,7 +105,9 @@ rtkweidingerforwardmodeltest(int argc, char * argv[])
   weidingerForward->SetInputIncidentSpectrum(incidentSpectrumReader->GetOutput());
   weidingerForward->SetInputProjectionsOfOnes(projectionsReader->GetOutput());
   weidingerForward->SetBinnedDetectorResponse(detectorResponse);
+  ITK_TEST_EXPECT_TRUE(weidingerForward->GetBinnedDetectorResponse() == detectorResponse);
   weidingerForward->SetMaterialAttenuations(materialAttenuations);
+  ITK_TEST_EXPECT_TRUE(weidingerForward->GetMaterialAttenuations() == materialAttenuations);
 
   // Update the filter
   TRY_AND_EXIT_ON_ITK_EXCEPTION(weidingerForward->Update());

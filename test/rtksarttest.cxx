@@ -1,4 +1,5 @@
 #include <itkImageRegionConstIterator.h>
+#include <itkTestingMacros.h>
 
 #include "rtkConstantImageSource.h"
 #include "rtkDrawEllipsoidImageFilter.h"
@@ -103,8 +104,29 @@ rtksarttest(int, char *[])
   sart->SetInput(tomographySource->GetOutput());
   sart->SetInput(1, rei->GetOutput());
   sart->SetGeometry(geometry);
-  sart->SetNumberOfIterations(1);
-  sart->SetLambda(0.5);
+  constexpr unsigned int numberOfIterations = 1;
+  sart->SetNumberOfIterations(numberOfIterations);
+  ITK_TEST_SET_GET_VALUE(numberOfIterations, sart->GetNumberOfIterations());
+  constexpr double lambda = 0.5;
+  sart->SetLambda(lambda);
+  ITK_TEST_SET_GET_VALUE(lambda, sart->GetLambda());
+
+  // Parameters set to their default values
+  constexpr bool enforcePositivity = false;
+  sart->SetEnforcePositivity(enforcePositivity);
+  ITK_TEST_SET_GET_VALUE(enforcePositivity, sart->GetEnforcePositivity());
+  constexpr bool disableDisplacedDetectorFilter = false;
+  sart->SetDisableDisplacedDetectorFilter(disableDisplacedDetectorFilter);
+  ITK_TEST_SET_GET_VALUE(disableDisplacedDetectorFilter, sart->GetDisableDisplacedDetectorFilter());
+  // Check the setter with a non-default value, then restore the default
+  const SARTType::ProjectionPixelType defaultDivisionThreshold = sart->GetDivisionThreshold();
+  const SARTType::ProjectionPixelType divisionThreshold = defaultDivisionThreshold + 1;
+  sart->SetDivisionThreshold(divisionThreshold);
+  ITK_TEST_SET_GET_VALUE(divisionThreshold, sart->GetDivisionThreshold());
+  sart->SetDivisionThreshold(defaultDivisionThreshold);
+  constexpr int resetNesterovEvery = 1;
+  sart->SetResetNesterovEvery(resetNesterovEvery);
+  ITK_TEST_SET_GET_VALUE(resetNesterovEvery, sart->GetResetNesterovEvery());
 
   std::cout << "\n\n****** Case 1: Voxel-Based Backprojector ******" << std::endl;
 
@@ -120,7 +142,9 @@ rtksarttest(int, char *[])
 
   sart->SetBackProjectionFilter(SARTType::BP_VOXELBASED);
   sart->SetForwardProjectionFilter(SARTType::FP_JOSEPH);
-  sart->SetNumberOfProjectionsPerSubset(2);
+  constexpr unsigned int numberOfProjectionsPerSubset = 2;
+  sart->SetNumberOfProjectionsPerSubset(numberOfProjectionsPerSubset);
+  ITK_TEST_SET_GET_VALUE(numberOfProjectionsPerSubset, sart->GetNumberOfProjectionsPerSubset());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(sart->Update());
 
   CheckImageQuality<OutputImageType>(sart->GetOutput(), dsl->GetOutput(), 0.032, 28.6, 2.0);

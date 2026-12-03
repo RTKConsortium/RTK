@@ -1,5 +1,6 @@
 #include <itkImageRegionConstIterator.h>
 #include <itkStreamingImageFilter.h>
+#include <itkTestingMacros.h>
 
 #include "rtkConfiguration.h"
 #include "rtkConstantImageSource.h"
@@ -103,7 +104,32 @@ rtkiterativefdktest(int, char *[])
   ifdk->SetInput(0, tomographySource->GetOutput());
   ifdk->SetInput(1, slp->GetOutput());
   ifdk->SetGeometry(geometry);
-  ifdk->SetNumberOfIterations(3);
+  constexpr unsigned int numberOfIterations = 3;
+  ifdk->SetNumberOfIterations(numberOfIterations);
+  ITK_TEST_SET_GET_VALUE(numberOfIterations, ifdk->GetNumberOfIterations());
+
+  // Parameters set to their default values
+  constexpr double lambda = 0.3;
+  ifdk->SetLambda(lambda);
+  ITK_TEST_SET_GET_VALUE(lambda, ifdk->GetLambda());
+  constexpr bool enforcePositivity = false;
+  ifdk->SetEnforcePositivity(enforcePositivity);
+  ITK_TEST_SET_GET_VALUE(enforcePositivity, ifdk->GetEnforcePositivity());
+  constexpr double truncationCorrection = 0.;
+  ifdk->SetTruncationCorrection(truncationCorrection);
+  ITK_TEST_SET_GET_VALUE(truncationCorrection, ifdk->GetTruncationCorrection());
+  constexpr double hannCutFrequency = 0.;
+  ifdk->SetHannCutFrequency(hannCutFrequency);
+  ITK_TEST_SET_GET_VALUE(hannCutFrequency, ifdk->GetHannCutFrequency());
+  constexpr double hannCutFrequencyY = 0.;
+  ifdk->SetHannCutFrequencyY(hannCutFrequencyY);
+  ITK_TEST_SET_GET_VALUE(hannCutFrequencyY, ifdk->GetHannCutFrequencyY());
+  constexpr unsigned int projectionSubsetSize = 16;
+  ifdk->SetProjectionSubsetSize(projectionSubsetSize);
+  ITK_TEST_SET_GET_VALUE(projectionSubsetSize, ifdk->GetProjectionSubsetSize());
+  constexpr bool disableDisplacedDetectorFilter = false;
+  ifdk->SetDisableDisplacedDetectorFilter(disableDisplacedDetectorFilter);
+  ITK_TEST_SET_GET_VALUE(disableDisplacedDetectorFilter, ifdk->GetDisableDisplacedDetectorFilter());
 #ifdef USE_CUDA
   ifdk->SetForwardProjectionFilter(FDKType::FP_CUDARAYCAST);
 #else

@@ -9,6 +9,7 @@
 #include "rtkThreeDCircularProjectionGeometryXMLFile.h"
 
 #include <itkRegularExpressionSeriesFileNames.h>
+#include <itkTestingMacros.h>
 
 using GeometryType = rtk::ThreeDCircularProjectionGeometry;
 
@@ -70,6 +71,19 @@ rtkdrawgeometricphantomtest(int argc, char * argv[])
   dgp->SetInput(tomographySource->GetOutput());
   dgp->InPlaceOff();
   dgp->SetConfigFile(argv[1]);
+  ITK_TEST_SET_GET_VALUE(std::string(argv[1]), dgp->GetConfigFile());
+  // Default scaling, translation and rotation of the phantom
+  using DGPType = rtk::DrawGeometricPhantomImageFilter<OutputImageType, OutputImageType>;
+  const DGPType::VectorType phantomScale = itk::MakeVector(1., 1., 1.);
+  dgp->SetPhantomScale(phantomScale);
+  ITK_TEST_SET_GET_VALUE(phantomScale, dgp->GetPhantomScale());
+  const DGPType::VectorType originOffset = itk::MakeVector(0., 0., 0.);
+  dgp->SetOriginOffset(originOffset);
+  ITK_TEST_SET_GET_VALUE(originOffset, dgp->GetOriginOffset());
+  DGPType::RotationMatrixType rotationMatrix;
+  rotationMatrix.SetIdentity();
+  dgp->SetRotationMatrix(rotationMatrix);
+  ITK_TEST_SET_GET_VALUE(rotationMatrix, dgp->GetRotationMatrix());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(dgp->Update());
 
   CheckImageQuality<OutputImageType>(dsl->GetOutput(), dgp->GetOutput(), 0.0005, 90, 255.0);
@@ -121,7 +135,20 @@ rtkdrawgeometricphantomtest(int argc, char * argv[])
   auto dbo = rtk::DrawBoxImageFilter<OutputImageType, OutputImageType>::New();
   dbo->SetInput(tomographySource->GetOutput());
   dbo->SetBoxFromImage(tomographySource->GetOutput());
-  dbo->SetDensity(3.);
+  // The box covers the image including the external half-voxel border
+  using DrawBoxType = rtk::DrawBoxImageFilter<OutputImageType, OutputImageType>;
+  DrawBoxType::PointType boxMin, boxMax;
+  for (unsigned int i = 0; i < Dimension; i++)
+  {
+    boxMin[i] = origin[i] - 0.5 * spacing[i];
+    boxMax[i] = boxMin[i] + spacing[i] * size[i];
+  }
+  ITK_TEST_EXPECT_EQUAL(dbo->GetBoxMin(), boxMin);
+  ITK_TEST_EXPECT_EQUAL(dbo->GetBoxMax(), boxMax);
+  ITK_TEST_EXPECT_EQUAL(dbo->GetDirection(), tomographySource->GetOutput()->GetDirection());
+  constexpr DrawBoxType::ScalarType density = 3.;
+  dbo->SetDensity(density);
+  ITK_TEST_SET_GET_VALUE(density, dbo->GetDensity());
   dbo->InPlaceOff();
   TRY_AND_EXIT_ON_ITK_EXCEPTION(dbo->Update());
 
@@ -137,7 +164,11 @@ rtkdrawgeometricphantomtest(int argc, char * argv[])
   }
 
   // Keep the half space x<0, the filter must be updated
-  dbo->AddClipPlane(itk::MakeVector(1., 0., 0.), 0.);
+  const DrawBoxType::VectorType     clipDirection = itk::MakeVector(1., 0., 0.);
+  constexpr DrawBoxType::ScalarType clipPosition = 0.;
+  dbo->AddClipPlane(clipDirection, clipPosition);
+  ITK_TEST_EXPECT_TRUE(dbo->GetPlaneDirections() == std::vector<DrawBoxType::VectorType>{ clipDirection });
+  ITK_TEST_EXPECT_TRUE(dbo->GetPlanePositions() == std::vector<DrawBoxType::ScalarType>{ clipPosition });
   TRY_AND_EXIT_ON_ITK_EXCEPTION(dbo->Update());
   if (dbo->GetOutput()->GetPixel(firstIndex) != 3. || dbo->GetOutput()->GetPixel(lastIndex) != 0.)
   {

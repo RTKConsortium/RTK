@@ -1,6 +1,7 @@
 #include "rtkTestConfiguration.h"
 
 #include "itkImageFileWriter.h"
+#include "itkTestingMacros.h"
 
 #ifdef USE_CUDA
 #  include "rtkCudaFFTRampImageFilter.h"
@@ -38,6 +39,27 @@ rtkrampfiltertest2(int, char *[])
 
   auto rampFilter = RampFilterType::New();
   rampFilter->SetInput(image);
+
+  // Windows are disabled by default
+  constexpr double cosineCutFrequency = 0.;
+  rampFilter->SetCosineCutFrequency(cosineCutFrequency);
+  ITK_TEST_SET_GET_VALUE(cosineCutFrequency, rampFilter->GetCosineCutFrequency());
+  constexpr double hammingFrequency = 0.;
+  rampFilter->SetHammingFrequency(hammingFrequency);
+  ITK_TEST_SET_GET_VALUE(hammingFrequency, rampFilter->GetHammingFrequency());
+  constexpr double ramLakCutFrequency = 0.;
+  rampFilter->SetRamLakCutFrequency(ramLakCutFrequency);
+  ITK_TEST_SET_GET_VALUE(ramLakCutFrequency, rampFilter->GetRamLakCutFrequency());
+  constexpr double sheppLoganCutFrequency = 0.;
+  rampFilter->SetSheppLoganCutFrequency(sheppLoganCutFrequency);
+  ITK_TEST_SET_GET_VALUE(sheppLoganCutFrequency, rampFilter->GetSheppLoganCutFrequency());
+
+  // Check the setter with a non-default value, then restore the default
+  const int defaultGreatestPrimeFactor = rampFilter->GetGreatestPrimeFactor();
+  const int greatestPrimeFactor = defaultGreatestPrimeFactor + 1;
+  rampFilter->SetGreatestPrimeFactor(greatestPrimeFactor);
+  ITK_TEST_SET_GET_VALUE(greatestPrimeFactor, rampFilter->GetGreatestPrimeFactor());
+  rampFilter->SetGreatestPrimeFactor(defaultGreatestPrimeFactor);
 
   try
   {

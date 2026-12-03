@@ -2,6 +2,7 @@
 #include "rtkLUTbasedVariableI0RawToAttenuationImageFilter.h"
 #include "rtkMacro.h"
 #include <itkImageRegionIterator.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtklutbasedvarI0rawtoatttest.cxx
@@ -43,6 +44,9 @@ rtklutbasedvarI0rawtoatttest(int, char *[])
   rawImage->Allocate();
 
   convert->SetInput(rawImage);
+  constexpr double iDark = 0.;
+  convert->SetIDark(iDark);
+  ITK_TEST_SET_GET_VALUE(iDark, convert->GetIDark());
 
   for (unsigned short i = 0; i < 10; ++i)
   {

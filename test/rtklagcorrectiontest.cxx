@@ -8,6 +8,8 @@
 #  include <itkImageRegionIteratorWithIndex.h>
 #endif
 
+#include <itkTestingMacros.h>
+
 #include <algorithm>
 #include <cmath>
 #include <utility>
@@ -60,6 +62,8 @@ rtklagcorrectiontest(int, char *[])
   b[3] = 0.0042e-3F;
 
   lagcorr->SetCoefficients(a, b);
+  ITK_TEST_SET_GET_VALUE(a, lagcorr->GetA());
+  ITK_TEST_SET_GET_VALUE(b, lagcorr->GetB());
 
   for (unsigned i = 0; i < Nprojections; ++i)
   {

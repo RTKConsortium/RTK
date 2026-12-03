@@ -9,6 +9,7 @@
 #include "rtkSplatWithKnownWeightsImageFilter.h"
 
 #include <itkImageFileReader.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkinterpolatesplatadjointtest.cxx
@@ -114,7 +115,12 @@ rtkinterpolatesplatadjointtest(int argc, char * argv[])
   auto interp = rtk::InterpolatorWithKnownWeightsImageFilter<VolumeType, VolumeSeriesType>::New();
   interp->SetInputVolume(constantVolumeSource->GetOutput());
   interp->SetInputVolumeSeries(randomVolumeSeriesSource->GetOutput());
-  interp->SetWeights(phaseReader->GetOutput());
+  const itk::Array2D<float> weights = phaseReader->GetOutput();
+  interp->SetWeights(weights);
+  ITK_TEST_EXPECT_TRUE(interp->GetWeights() == weights);
+  constexpr int projectionNumber = 0;
+  interp->SetProjectionNumber(projectionNumber);
+  ITK_TEST_SET_GET_VALUE(projectionNumber, interp->GetProjectionNumber());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(interp->Update());
 
   std::cout << "\n\n****** 3D to 4D (splat) ******" << std::endl;
@@ -122,7 +128,10 @@ rtkinterpolatesplatadjointtest(int argc, char * argv[])
   auto splat = rtk::SplatWithKnownWeightsImageFilter<VolumeSeriesType, VolumeType>::New();
   splat->SetInputVolumeSeries(constantVolumeSeriesSource->GetOutput());
   splat->SetInputVolume(randomVolumeSource->GetOutput());
-  splat->SetWeights(phaseReader->GetOutput());
+  splat->SetWeights(weights);
+  ITK_TEST_EXPECT_TRUE(splat->GetWeights() == weights);
+  splat->SetProjectionNumber(projectionNumber);
+  ITK_TEST_SET_GET_VALUE(projectionNumber, splat->GetProjectionNumber());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(splat->Update());
 
   CheckScalarProducts<VolumeSeriesType, VolumeType>(

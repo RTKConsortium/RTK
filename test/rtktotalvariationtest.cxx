@@ -14,6 +14,15 @@ CheckTotalVariation(const typename TImage::Pointer & before, const typename TIma
   double totalVariationBefore = NAN;
   double totalVariationAfter = NAN;
 
+  // Default value, checked without the ITK testing macros which require a function returning int
+  tv->SetUseImageSpacing(true);
+  if (!tv->GetUseImageSpacing())
+  {
+    std::cerr << "Test Failed: GetUseImageSpacing() does not return the value passed to SetUseImageSpacing()"
+              << std::endl;
+    exit(EXIT_FAILURE);
+  }
+
   tv->SetInput(before);
   tv->Update();
   totalVariationBefore = tv->GetTotalVariation();

@@ -7,6 +7,7 @@
 #ifdef USE_CUDA
 #  include "itkCudaImage.h"
 #endif
+#include "itkTestingMacros.h"
 
 /**
  * \file rtkconjugategradientreconstructiontest.cxx
@@ -101,7 +102,15 @@ rtkconjugategradientreconstructiontest(int, char *[])
   conjugategradient->SetInput(tomographySource->GetOutput());
   conjugategradient->SetInput(1, rei->GetOutput());
   conjugategradient->SetGeometry(geometry);
-  conjugategradient->SetNumberOfIterations(5);
+  constexpr int numberOfIterations = 5;
+  conjugategradient->SetNumberOfIterations(numberOfIterations);
+  ITK_TEST_SET_GET_VALUE(numberOfIterations, conjugategradient->GetNumberOfIterations());
+  constexpr bool disableDisplacedDetectorFilter = false;
+  conjugategradient->SetDisableDisplacedDetectorFilter(disableDisplacedDetectorFilter);
+  ITK_TEST_SET_GET_VALUE(disableDisplacedDetectorFilter, conjugategradient->GetDisableDisplacedDetectorFilter());
+  constexpr bool cudaConjugateGradient = true;
+  conjugategradient->SetCudaConjugateGradient(cudaConjugateGradient);
+  ITK_TEST_SET_GET_VALUE(cudaConjugateGradient, conjugategradient->GetCudaConjugateGradient());
 
   // In all cases, use the Joseph forward projector
   conjugategradient->SetForwardProjectionFilter(ConjugateGradientType::FP_JOSEPH);
@@ -121,8 +130,12 @@ rtkconjugategradientreconstructiontest(int, char *[])
   std::cout << "\n\n****** Case 2: Joseph Backprojector, laplacian and Tikhonov regularization ******" << std::endl;
 
   conjugategradient->SetBackProjectionFilter(ConjugateGradientType::BP_JOSEPH);
-  conjugategradient->SetGamma(0.01);
-  conjugategradient->SetTikhonov(0.01);
+  constexpr float gamma = 0.01;
+  conjugategradient->SetGamma(gamma);
+  ITK_TEST_SET_GET_VALUE(gamma, conjugategradient->GetGamma());
+  constexpr float tikhonov = 0.01;
+  conjugategradient->SetTikhonov(tikhonov);
+  ITK_TEST_SET_GET_VALUE(tikhonov, conjugategradient->GetTikhonov());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(conjugategradient->Update());
 
   CheckImageQuality<OutputImageType>(conjugategradient->GetOutput(), dsl->GetOutput(), 0.08, 23, 2.0);

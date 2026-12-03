@@ -1,5 +1,6 @@
 #include <itkBinaryThresholdImageFilter.h>
 #include <itkImageRegionConstIterator.h>
+#include <itkTestingMacros.h>
 
 #include "rtkBackProjectionImageFilter.h"
 #include "rtkConstantImageSource.h"
@@ -83,7 +84,18 @@ rtkfovtest(int, char *[])
   auto fov = rtk::FieldOfViewImageFilter<OutputImageType, OutputImageType>::New();
   fov->SetInput(0, fovInput->GetOutput());
   fov->SetProjectionsStack(projectionsSource->GetOutput());
+  ITK_TEST_EXPECT_EQUAL(fov->GetProjectionsStack(), projectionsSource->GetOutput());
   fov->SetGeometry(geometry);
+  // Default values: the input data is kept inside the FOV and set to 0 outside
+  constexpr bool mask = false;
+  fov->SetMask(mask);
+  ITK_TEST_SET_GET_VALUE(mask, fov->GetMask());
+  constexpr double insideValue = 1.;
+  fov->SetInsideValue(insideValue);
+  ITK_TEST_SET_GET_VALUE(insideValue, fov->GetInsideValue());
+  constexpr double outsideValue = 0.;
+  fov->SetOutsideValue(outsideValue);
+  ITK_TEST_SET_GET_VALUE(outsideValue, fov->GetOutsideValue());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(fov->Update());
 
   // Only the information of the projections is required by the FOV filter
@@ -127,7 +139,9 @@ rtkfovtest(int, char *[])
     return EXIT_FAILURE;
   }
 
-  fov->SetDisplacedDetector(true);
+  constexpr bool displacedDetector = true;
+  fov->SetDisplacedDetector(displacedDetector);
+  ITK_TEST_SET_GET_VALUE(displacedDetector, fov->GetDisplacedDetector());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(fov->Update());
 
   CheckImageQuality<OutputImageType>(fov->GetOutput(), threshold->GetOutput(), 0.02, 23.5, 2.0);

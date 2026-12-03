@@ -1,6 +1,8 @@
 #include <itkImageRegionIterator.h>
 #include <itkRandomImageSource.h>
 
+#include "itkTestingMacros.h"
+
 #include "rtkBackwardDifferenceDivergenceImageFilter.h"
 #include "rtkConjugateGradientImageFilter.h"
 #include "rtkConstantImageSource.h"
@@ -161,7 +163,9 @@ rtkconjugategradienttest(int, char *[])
   cg->SetA(cg_op.GetPointer());
   cg->SetX(constantVolumeSource->GetOutput());
   cg->SetB(divergenceFilter->GetOutput());
-  cg->SetNumberOfIterations(30);
+  constexpr int numberOfIterations = 30;
+  cg->SetNumberOfIterations(numberOfIterations);
+  ITK_TEST_SET_GET_VALUE(numberOfIterations, cg->GetNumberOfIterations());
 
   // Update the conjugate gradient filter
   TRY_AND_EXIT_ON_ITK_EXCEPTION(cg->Update());

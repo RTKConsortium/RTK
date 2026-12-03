@@ -7,6 +7,7 @@
 #include "rtkSpectralForwardModelImageFilter.h"
 #include <itkCastImageFilter.h>
 #include <itkImageFileReader.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkdecomposespectralprojectionstest.cxx
@@ -148,15 +149,34 @@ rtkdecomposespectralprojectionstest(int argc, char * argv[])
   thresholds[6] = 180;
 
   // Apply the forward model to the multi-material projections
-  auto forward = rtk::SpectralForwardModelImageFilter<DecomposedProjectionsType,
-                                                      MeasuredProjectionsType,
-                                                      IncidentSpectrumImageType>::New();
+  using ForwardModelType =
+    rtk::SpectralForwardModelImageFilter<DecomposedProjectionsType, MeasuredProjectionsType, IncidentSpectrumImageType>;
+  auto forward = ForwardModelType::New();
   forward->SetInputDecomposedProjections(decomposed);
   forward->SetInputMeasuredProjections(measuredProjections);
   forward->SetInputIncidentSpectrum(incidentSpectrumReader->GetOutput());
   forward->SetDetectorResponse(detectorResponseReader->GetOutput());
   forward->SetMaterialAttenuations(materialAttenuationsReader->GetOutput());
   forward->SetThresholds(thresholds);
+  const ForwardModelType::ThresholdsType expectedThresholds(thresholds);
+  ITK_TEST_SET_GET_VALUE(expectedThresholds, forward->GetThresholds());
+
+  // The numbers of spectral bins, materials and energies are recomputed from the inputs
+  constexpr unsigned int numberOfSpectralBins = 6;
+  forward->SetNumberOfSpectralBins(numberOfSpectralBins);
+  ITK_TEST_SET_GET_VALUE(numberOfSpectralBins, forward->GetNumberOfSpectralBins());
+  constexpr unsigned int numberOfMaterials = 3;
+  forward->SetNumberOfMaterials(numberOfMaterials);
+  ITK_TEST_SET_GET_VALUE(numberOfMaterials, forward->GetNumberOfMaterials());
+  const unsigned int numberOfEnergies = incidentSpectrumReader->GetOutput()->GetLargestPossibleRegion().GetSize(0);
+  forward->SetNumberOfEnergies(numberOfEnergies);
+  ITK_TEST_SET_GET_VALUE(numberOfEnergies, forward->GetNumberOfEnergies());
+  constexpr bool computeVariances = false;
+  forward->SetComputeVariances(computeVariances);
+  ITK_TEST_SET_GET_VALUE(computeVariances, forward->GetComputeVariances());
+  constexpr bool computeCramerRaoLowerBound = false;
+  forward->SetComputeCramerRaoLowerBound(computeCramerRaoLowerBound);
+  ITK_TEST_SET_GET_VALUE(computeCramerRaoLowerBound, forward->GetComputeCramerRaoLowerBound());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(forward->Update())
 
   // Generate a set of decomposed projections as input for the simplex
@@ -182,7 +202,28 @@ rtkdecomposespectralprojectionstest(int argc, char * argv[])
   simplex->SetDetectorResponse(detectorResponseReader->GetOutput());
   simplex->SetMaterialAttenuations(materialAttenuationsReader->GetOutput());
   simplex->SetThresholds(thresholds);
-  simplex->SetNumberOfIterations(10000);
+  ITK_TEST_SET_GET_VALUE(expectedThresholds, simplex->GetThresholds());
+  constexpr unsigned int numberOfIterations = 10000;
+  simplex->SetNumberOfIterations(numberOfIterations);
+  ITK_TEST_SET_GET_VALUE(numberOfIterations, simplex->GetNumberOfIterations());
+  simplex->SetNumberOfSpectralBins(numberOfSpectralBins);
+  ITK_TEST_SET_GET_VALUE(numberOfSpectralBins, simplex->GetNumberOfSpectralBins());
+  simplex->SetNumberOfMaterials(numberOfMaterials);
+  ITK_TEST_SET_GET_VALUE(numberOfMaterials, simplex->GetNumberOfMaterials());
+  simplex->SetNumberOfEnergies(numberOfEnergies);
+  ITK_TEST_SET_GET_VALUE(numberOfEnergies, simplex->GetNumberOfEnergies());
+  constexpr bool optimizeWithRestarts = false;
+  simplex->SetOptimizeWithRestarts(optimizeWithRestarts);
+  ITK_TEST_SET_GET_VALUE(optimizeWithRestarts, simplex->GetOptimizeWithRestarts());
+  constexpr bool outputInverseCramerRaoLowerBound = false;
+  simplex->SetOutputInverseCramerRaoLowerBound(outputInverseCramerRaoLowerBound);
+  ITK_TEST_SET_GET_VALUE(outputInverseCramerRaoLowerBound, simplex->GetOutputInverseCramerRaoLowerBound());
+  constexpr bool outputFischerMatrix = false;
+  simplex->SetOutputFischerMatrix(outputFischerMatrix);
+  ITK_TEST_SET_GET_VALUE(outputFischerMatrix, simplex->GetOutputFischerMatrix());
+  constexpr bool logTransformEachBin = false;
+  simplex->SetLogTransformEachBin(logTransformEachBin);
+  ITK_TEST_SET_GET_VALUE(logTransformEachBin, simplex->GetLogTransformEachBin());
 
   std::cout << "\n\n****** Case 1: User-provided initial values ******" << std::endl;
 
@@ -192,6 +233,7 @@ rtkdecomposespectralprojectionstest(int argc, char * argv[])
   std::cout << "\n\n****** Case 2: Heuristically-determined initial values ******" << std::endl;
 
   simplex->SetGuessInitialization(true);
+  ITK_TEST_SET_GET_VALUE(true, simplex->GetGuessInitialization());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(simplex->Update())
   CheckVectorImageQuality<DecomposedProjectionsType>(simplex->GetOutput(), decomposed, 0.0001, 15, 2.0);
 

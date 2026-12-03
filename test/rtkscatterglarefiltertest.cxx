@@ -22,6 +22,7 @@
 
 #include <cmath>
 #include <itkImageRegionIteratorWithIndex.h>
+#include <itkTestingMacros.h>
 
 #ifdef USE_CUDA
 #  include "rtkCudaScatterGlareCorrectionImageFilter.h"
@@ -105,6 +106,7 @@ rtkscatterglarefiltertest(int, char *[])
 
   SFilter->SetTruncationCorrection(0.5);
   SFilter->SetCoefficients(coef);
+  ITK_TEST_EXPECT_TRUE(coef == SFilter->GetCoefficients());
 
   ImageType::Pointer testImage = createInputImage(coef);
   SFilter->SetInput(testImage);

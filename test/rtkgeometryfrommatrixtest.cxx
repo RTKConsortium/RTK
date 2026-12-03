@@ -1,6 +1,8 @@
 // RTK
 #include "rtkThreeDCircularProjectionGeometry.h"
 
+#include <itkTestingMacros.h>
+
 
 int
 rtkgeometryfrommatrixtest(int, char *[])
@@ -8,6 +10,14 @@ rtkgeometryfrommatrixtest(int, char *[])
   rtk::ThreeDCircularProjectionGeometry::Pointer geometry1, geometry2;
   geometry1 = rtk::ThreeDCircularProjectionGeometry::New();
   geometry2 = rtk::ThreeDCircularProjectionGeometry::New();
+
+  // Default tolerances used when converting matrices to angles
+  constexpr double verifyAnglesTolerance = 1e-4;
+  geometry2->SetVerifyAnglesTolerance(verifyAnglesTolerance);
+  ITK_TEST_SET_GET_VALUE(verifyAnglesTolerance, geometry2->GetVerifyAnglesTolerance());
+  constexpr double fixAnglesTolerance = 1e-6;
+  geometry2->SetFixAnglesTolerance(fixAnglesTolerance);
+  ITK_TEST_SET_GET_VALUE(fixAnglesTolerance, geometry2->GetFixAnglesTolerance());
 
   for (double oa = -60.; oa < 65.; oa += 120.)
     for (double ia = -60.; ia < 65.; ia += 120.)
