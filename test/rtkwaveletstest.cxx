@@ -1,5 +1,6 @@
 #include <itkImageRegionConstIterator.h>
 #include <itkRandomImageSource.h>
+#include <itkTestingMacros.h>
 
 #include "rtkDeconstructSoftThresholdReconstructImageFilter.h"
 #include "rtkMacro.h"
@@ -105,7 +106,9 @@ rtkwaveletstest(int, char *[])
   wavelets->SetInput(randomVolumeSource->GetOutput());
   wavelets->SetNumberOfLevels(3);
   wavelets->SetOrder(3);
-  wavelets->SetThreshold(0);
+  constexpr float threshold = 0.F;
+  wavelets->SetThreshold(threshold);
+  ITK_TEST_SET_GET_VALUE(threshold, wavelets->GetThreshold());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(wavelets->Update());
 
   CheckImageQuality<OutputImageType>(wavelets->GetOutput(), randomVolumeSource->GetOutput());

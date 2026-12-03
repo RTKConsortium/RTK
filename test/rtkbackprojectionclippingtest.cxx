@@ -1,6 +1,7 @@
 #include "rtkTest.h"
 #include "rtkConstantImageSource.h"
 #include "rtkThreeDCircularProjectionGeometry.h"
+#include "itkTestingMacros.h"
 
 #ifdef USE_CUDA
 #  include "rtkCudaRayCastBackProjectionImageFilter.h"
@@ -54,6 +55,20 @@ rtkbackprojectionclippingtest(int, char *[])
   projector->SetInput(0, vol->GetOutput());
   projector->SetInput(1, proj->GetOutput());
   projector->SetGeometry(geometry);
+#ifdef USE_CUDA
+  // Default step size is the minimum volume spacing
+  constexpr double stepSize = 1.0;
+  projector->SetStepSize(stepSize);
+  ITK_TEST_SET_GET_VALUE(stepSize, projector->GetStepSize());
+#else
+  // Default clipping of the source-detector segment
+  constexpr double inferiorClip = 0.;
+  projector->SetInferiorClip(inferiorClip);
+  ITK_TEST_SET_GET_VALUE(inferiorClip, projector->GetInferiorClip());
+  constexpr double superiorClip = 1.;
+  projector->SetSuperiorClip(superiorClip);
+  ITK_TEST_SET_GET_VALUE(superiorClip, projector->GetSuperiorClip());
+#endif
 
   projector->Update();
 

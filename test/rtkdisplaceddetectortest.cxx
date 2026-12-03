@@ -1,4 +1,5 @@
 #include <itkImageRegionConstIterator.h>
+#include <itkTestingMacros.h>
 
 #include "rtkConstantImageSource.h"
 #include "rtkDrawSheppLoganFilter.h"
@@ -84,6 +85,10 @@ rtkdisplaceddetectortest(int, char *[])
 #endif
   auto ddf = DDFType::New();
   ddf->SetInput(slp->GetOutput());
+  // Projections must be padded on the truncated side for FDK (default)
+  constexpr bool padOnTruncatedSide = true;
+  ddf->SetPadOnTruncatedSide(padOnTruncatedSide);
+  ITK_TEST_SET_GET_VALUE(padOnTruncatedSide, ddf->GetPadOnTruncatedSide());
 
   // Create a reference object (in this case a 3D phantom reference).
   auto dsl = rtk::DrawSheppLoganFilter<OutputImageType, OutputImageType>::New();

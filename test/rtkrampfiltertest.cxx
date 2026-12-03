@@ -1,5 +1,6 @@
 #include <itkAdditiveGaussianNoiseImageFilter.h>
 #include <itkImageRegionConstIterator.h>
+#include <itkTestingMacros.h>
 
 #include "rtkConstantImageSource.h"
 #include "rtkDrawSheppLoganFilter.h"
@@ -128,7 +129,9 @@ rtkrampfiltertest(int, char *[])
   feldkampCropped->SetInput(0, tomographySource->GetOutput());
   feldkampCropped->SetInput(1, slp->GetOutput());
   feldkampCropped->SetGeometry(geometry);
-  feldkampCropped->GetRampFilter()->SetTruncationCorrection(0.1);
+  constexpr double truncationCorrection = 0.1;
+  feldkampCropped->GetRampFilter()->SetTruncationCorrection(truncationCorrection);
+  ITK_TEST_SET_GET_VALUE(truncationCorrection, feldkampCropped->GetRampFilter()->GetTruncationCorrection());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(feldkampCropped->Update());
 
   CheckImageQuality<OutputImageType>(feldkampCropped->GetOutput(), dsl->GetOutput(), 0.12, 20.8, 2.);

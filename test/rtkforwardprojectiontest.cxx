@@ -7,6 +7,7 @@
 
 #include <itkImageRegionSplitterDirection.h>
 #include <itkStreamingImageFilter.h>
+#include <itkTestingMacros.h>
 
 #ifdef USE_CUDA
 #  include "rtkCudaForwardProjectionImageFilter.h"
@@ -99,11 +100,26 @@ rtkforwardprojectiontest(int, char *[])
 #ifdef USE_CUDA
   jfp->SetStepSize(10);
 #endif
-  auto rbi = rtk::RayBoxIntersectionImageFilter<OutputImageType, OutputImageType>::New();
+  using RBIType = rtk::RayBoxIntersectionImageFilter<OutputImageType, OutputImageType>;
+  auto rbi = RBIType::New();
   rbi->InPlaceOff();
   rbi->SetInput(projInput->GetOutput());
-  rbi->SetBoxMin(itk::MakePoint(-126.0, -126.0, -126.0));
-  rbi->SetBoxMax(itk::MakePoint(126.0, 126.0, 47.6));
+  const RBIType::PointType boxMin = itk::MakePoint(-126.0, -126.0, -126.0);
+  rbi->SetBoxMin(boxMin);
+  ITK_TEST_SET_GET_VALUE(boxMin, rbi->GetBoxMin());
+  const RBIType::PointType boxMax = itk::MakePoint(126.0, 126.0, 47.6);
+  rbi->SetBoxMax(boxMax);
+  ITK_TEST_SET_GET_VALUE(boxMax, rbi->GetBoxMax());
+  // Default density, orientation and clip planes of the box
+  constexpr RBIType::ScalarType density = 1.;
+  rbi->SetDensity(density);
+  ITK_TEST_SET_GET_VALUE(density, rbi->GetDensity());
+  RBIType::RotationMatrixType direction;
+  direction.SetIdentity();
+  rbi->SetDirection(direction);
+  ITK_TEST_SET_GET_VALUE(direction, rbi->GetDirection());
+  ITK_TEST_EXPECT_TRUE(rbi->GetPlaneDirections().empty());
+  ITK_TEST_EXPECT_TRUE(rbi->GetPlanePositions().empty());
 
   // Streaming filter to test for unusual regions
   auto stream = itk::StreamingImageFilter<OutputImageType, OutputImageType>::New();

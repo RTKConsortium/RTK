@@ -1,6 +1,7 @@
 #include <itkImageRegionConstIterator.h>
 #include <itkJoinSeriesImageFilter.h>
 #include <itkPasteImageFilter.h>
+#include <itkTestingMacros.h>
 #include <itksys/SystemTools.hxx>
 
 #include "rtkConstantImageSource.h"
@@ -270,10 +271,20 @@ rtkfourdsarttest(int, char *[])
   fourdsart->SetInputVolumeSeries(fourdSource->GetOutput());
   fourdsart->SetInputProjectionStack(pasteFilter->GetOutput());
   fourdsart->SetGeometry(geometry);
-  fourdsart->SetNumberOfIterations(3);
+  constexpr unsigned int numberOfIterations = 3;
+  fourdsart->SetNumberOfIterations(numberOfIterations);
+  ITK_TEST_SET_GET_VALUE(numberOfIterations, fourdsart->GetNumberOfIterations());
   fourdsart->SetWeights(phaseReader->GetOutput());
   fourdsart->SetSignal(rtk::ReadSignalFile(signalFileName));
-  fourdsart->SetEnforcePositivity(true);
+  constexpr bool enforcePositivity = true;
+  fourdsart->SetEnforcePositivity(enforcePositivity);
+  ITK_TEST_SET_GET_VALUE(enforcePositivity, fourdsart->GetEnforcePositivity());
+  constexpr double lambda = 0.3;
+  fourdsart->SetLambda(lambda);
+  ITK_TEST_SET_GET_VALUE(lambda, fourdsart->GetLambda());
+  constexpr bool disableDisplacedDetectorFilter = false;
+  fourdsart->SetDisableDisplacedDetectorFilter(disableDisplacedDetectorFilter);
+  ITK_TEST_SET_GET_VALUE(disableDisplacedDetectorFilter, fourdsart->GetDisableDisplacedDetectorFilter());
 
   std::cout
     << "\n\n****** Case 1: Joseph forward projector, Voxel-Based back projector, CPU interpolation and splat ******"
@@ -292,7 +303,9 @@ rtkfourdsarttest(int, char *[])
 
   fourdsart->SetBackProjectionFilter(FourDSARTFilterType::BP_VOXELBASED);
   fourdsart->SetForwardProjectionFilter(FourDSARTFilterType::FP_JOSEPH);
-  fourdsart->SetNumberOfProjectionsPerSubset(2);
+  constexpr unsigned int numberOfProjectionsPerSubset = 2;
+  fourdsart->SetNumberOfProjectionsPerSubset(numberOfProjectionsPerSubset);
+  ITK_TEST_SET_GET_VALUE(numberOfProjectionsPerSubset, fourdsart->GetNumberOfProjectionsPerSubset());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(fourdsart->Update());
 
   CheckImageQuality<VolumeSeriesType>(fourdsart->GetOutput(), join->GetOutput(), 0.35, 12, 2.0);

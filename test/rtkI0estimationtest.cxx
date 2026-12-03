@@ -3,6 +3,7 @@
 #include "rtkMacro.h"
 #include <itkImageRegionIterator.h>
 #include <itkRandomImageSource.h>
+#include <itkTestingMacros.h>
 
 #include <vector>
 
@@ -30,8 +31,18 @@ rtkI0estimationtest(int, char *[])
   auto randomSource = itk::RandomImageSource<ImageType>::New();
   randomSource->SetSize(size);
 
-  i0est->SetExpectedI0(23);
-  i0est->SetLambda(0.9);
+  constexpr ImageType::PixelType expectedI0 = 23;
+  i0est->SetExpectedI0(expectedI0);
+  ITK_TEST_SET_GET_VALUE(expectedI0, i0est->GetExpectedI0());
+  constexpr float lambda = 0.9;
+  i0est->SetLambda(lambda);
+  ITK_TEST_SET_GET_VALUE(lambda, i0est->GetLambda());
+  // Default values: (2^24-1) cast to the pixel type, no reset, no histogram saving
+  constexpr auto maxPixelValue = static_cast<ImageType::PixelType>((1 << 24) - 1);
+  i0est->SetMaxPixelValue(maxPixelValue);
+  ITK_TEST_SET_GET_VALUE(maxPixelValue, i0est->GetMaxPixelValue());
+  ITK_TEST_SET_GET_BOOLEAN(i0est, Reset, false);
+  ITK_TEST_SET_GET_BOOLEAN(i0est, SaveHistograms, false);
 
   unsigned short minv = 0;
   unsigned short maxv = 0;
@@ -98,6 +109,8 @@ rtkI0estimationtest(int, char *[])
     i0estSweep->UpdateLargestPossibleRegion();
 
     const unsigned short i0 = i0estSweep->GetI0();
+    // A single update: the recursive least squares estimate is the current estimate
+    ITK_TEST_EXPECT_EQUAL(i0, i0estSweep->GetI0rls());
     if (i0 < minv || i0 > maxv)
     {
       std::cerr << "Test Failed: I0 estimate " << i0 << " out of input range [" << minv << ", " << maxv << "] with "

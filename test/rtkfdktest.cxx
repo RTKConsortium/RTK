@@ -59,7 +59,12 @@ rtkfdktest(int, char *[])
   tomographySource->SetOrigin(origin);
   tomographySource->SetSpacing(spacing);
   tomographySource->SetSize(size);
-  tomographySource->SetConstant(0.);
+  constexpr OutputPixelType constant = 0.;
+  tomographySource->SetConstant(constant);
+  ITK_TEST_SET_GET_VALUE(constant, tomographySource->GetConstant());
+  const ConstantImageSourceType::IndexType index{};
+  tomographySource->SetIndex(index);
+  ITK_TEST_SET_GET_VALUE(index, tomographySource->GetIndex());
 
   origin = itk::MakePoint(-254., -254., -254.);
 #if FAST_TESTS_NO_CHECKS
@@ -105,6 +110,12 @@ rtkfdktest(int, char *[])
   feldkamp->SetInput(0, tomographySource->GetOutput());
   feldkamp->SetInput(1, slp->GetOutput());
   feldkamp->SetGeometry(geometry);
+  // Check the setter with a non-default value, then restore the default
+  const unsigned int defaultProjectionSubsetSize = feldkamp->GetProjectionSubsetSize();
+  const unsigned int projectionSubsetSize = defaultProjectionSubsetSize + 1;
+  feldkamp->SetProjectionSubsetSize(projectionSubsetSize);
+  ITK_TEST_SET_GET_VALUE(projectionSubsetSize, feldkamp->GetProjectionSubsetSize());
+  feldkamp->SetProjectionSubsetSize(defaultProjectionSubsetSize);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(feldkamp->Update());
 
 
@@ -131,6 +142,7 @@ rtkfdktest(int, char *[])
   direction[2][1] = 0;
   direction[2][2] = 1;
   tomographySource->SetDirection(direction);
+  ITK_TEST_SET_GET_VALUE(direction, tomographySource->GetDirection());
   tomographySource->SetOrigin(itk::MakePoint(-127., 127., -127.));
   fov->GetOutput()->ResetPipeline();
   TRY_AND_EXIT_ON_ITK_EXCEPTION(fov->Update());
@@ -193,6 +205,9 @@ rtkfdktest(int, char *[])
   badFeldkamp->SetInput(0, tomographySource->GetOutput());
   badFeldkamp->SetInput(1, slp->GetOutput());
   badFeldkamp->SetGeometry(badGeometry);
+  constexpr double angularTolerance = 30.;
+  badFeldkamp->SetAngularTolerance(angularTolerance);
+  ITK_TEST_SET_GET_VALUE(angularTolerance, badFeldkamp->GetAngularTolerance());
 
   ITK_TRY_EXPECT_EXCEPTION(badFeldkamp->Update());
   std::cout << "Test PASSED! " << std::endl;

@@ -7,6 +7,7 @@
 #  include "rtkCudaZengBackProjectionImageFilter.h"
 #endif
 #include <itkImageRegionIteratorWithIndex.h>
+#include <itkTestingMacros.h>
 #include <cmath>
 #include <iostream>
 #include <limits>
@@ -329,7 +330,9 @@ rtkzengvirtualdetectortest(int, char *[])
         for (unsigned int batch : { 1u, 2u, 8u, 0u })
         {
           nativeForward->SetBatchSize(batch);
+          ITK_TEST_SET_GET_VALUE(batch, nativeForward->GetBatchSize());
           nativeBack->SetBatchSize(batch);
+          ITK_TEST_SET_GET_VALUE(batch, nativeBack->GetBatchSize());
           nativeForward->UpdateLargestPossibleRegion();
           nativeBack->UpdateLargestPossibleRegion();
           Compare(nativeForward->GetOutput(), referenceForward->GetOutput(), padding);

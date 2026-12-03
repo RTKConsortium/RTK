@@ -3,6 +3,8 @@
 
 #include "rtkWaterPrecorrectionImageFilter.h"
 
+#include <itkTestingMacros.h>
+
 /**
  * \file rtkwaterprecorrectiontest.cxx
  *
@@ -53,6 +55,7 @@ rtkwaterprecorrectiontest(int, char *[])
   c1.push_back(2.0);
   model2->SetInput(output);
   model2->SetCoefficients(c1);
+  ITK_TEST_EXPECT_TRUE(c1 == model2->GetCoefficients());
   model2->Update();
 
   CheckImageQuality<OutputImageType>(model2->GetOutput(), imgRef->GetOutput(), 1.8, 51, 1011.0);

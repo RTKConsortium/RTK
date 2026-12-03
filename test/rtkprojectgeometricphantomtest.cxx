@@ -7,6 +7,7 @@
 #include "rtkThreeDCircularProjectionGeometryXMLFile.h"
 
 #include <itkRegularExpressionSeriesFileNames.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkprojectgeometricphantomtest.cxx
@@ -73,6 +74,16 @@ rtkprojectgeometricphantomtest(int argc, char * argv[])
   pgp->SetInput(projectionsSource->GetOutput());
   pgp->SetGeometry(geometry);
   pgp->SetConfigFile(argv[1]);
+  ITK_TEST_SET_GET_VALUE(std::string(argv[1]), pgp->GetConfigFile());
+  // Default scaling and rotation of the phantom
+  using PGPType = rtk::ProjectGeometricPhantomImageFilter<OutputImageType, OutputImageType>;
+  const PGPType::VectorType phantomScale = itk::MakeVector(1., 1., 1.);
+  pgp->SetPhantomScale(phantomScale);
+  ITK_TEST_SET_GET_VALUE(phantomScale, pgp->GetPhantomScale());
+  PGPType::RotationMatrixType rotationMatrix;
+  rotationMatrix.SetIdentity();
+  pgp->SetRotationMatrix(rotationMatrix);
+  ITK_TEST_SET_GET_VALUE(rotationMatrix, pgp->GetRotationMatrix());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(pgp->Update());
 
   CheckImageQuality<OutputImageType>(slp->GetOutput(), pgp->GetOutput(), 0.00055, 88, 255.0);
@@ -81,6 +92,11 @@ rtkprojectgeometricphantomtest(int argc, char * argv[])
   // Phantom set as an input, with a source not shared with filters running in place
   auto reader = rtk::ForbildPhantomFileReader::New();
   reader->SetFilename(argv[1]);
+  ITK_TEST_SET_GET_VALUE(std::string(argv[1]), reader->GetFilename());
+  // The phantom is replaced when the file is read
+  auto emptyPhantom = rtk::GeometricPhantom::New();
+  reader->SetGeometricPhantom(emptyPhantom);
+  ITK_TEST_SET_GET(emptyPhantom, reader->GetModifiableGeometricPhantom());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(reader->GenerateOutputInformation());
   rtk::GeometricPhantom::Pointer phantom = reader->GetModifiableGeometricPhantom();
   auto                           pgpInputSource = rtk::ConstantImageSource<OutputImageType>::New();
@@ -101,6 +117,7 @@ rtkprojectgeometricphantomtest(int argc, char * argv[])
   phantom->Translate(translation);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(pgpInput->Update());
   pgp->SetOriginOffset(translation);
+  ITK_TEST_SET_GET_VALUE(translation, pgp->GetOriginOffset());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(pgp->Update());
   CheckImageQuality<OutputImageType>(pgp->GetOutput(), pgpInput->GetOutput(), 0.00055, 88, 255.0);
   std::cout << "Test PASSED! " << std::endl;

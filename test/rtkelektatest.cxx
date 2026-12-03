@@ -6,6 +6,7 @@
 #include "rtkThreeDCircularProjectionGeometryXMLFile.h"
 
 #include <itkRegularExpressionSeriesFileNames.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkelektatest.cxx
@@ -37,9 +38,13 @@ rtkelektatest(int argc, char * argv[])
   // Elekta geometry
   rtk::ElektaSynergyGeometryReader::Pointer geoTargReader;
   geoTargReader = rtk::ElektaSynergyGeometryReader::New();
-  geoTargReader->SetDicomUID("1.3.46.423632.135428.1351013645.166");
+  const std::string dicomUID = "1.3.46.423632.135428.1351013645.166";
+  geoTargReader->SetDicomUID(dicomUID);
+  ITK_TEST_SET_GET_VALUE(dicomUID, geoTargReader->GetDicomUID());
   geoTargReader->SetImageDbfFileName(argv[1]);
+  ITK_TEST_SET_GET_VALUE(std::string(argv[1]), geoTargReader->GetImageDbfFileName());
   geoTargReader->SetFrameDbfFileName(argv[2]);
+  ITK_TEST_SET_GET_VALUE(std::string(argv[2]), geoTargReader->GetFrameDbfFileName());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(geoTargReader->UpdateOutputData());
 
   // Reference geometry

@@ -3,6 +3,7 @@
 
 #include "itkAddImageFilter.h"
 #include "itkMaskImageFilter.h"
+#include "itkTestingMacros.h"
 #include "rtkConstantImageSource.h"
 #include "rtkDrawEllipsoidImageFilter.h"
 #include "rtkRayEllipsoidIntersectionImageFilter.h"
@@ -111,9 +112,21 @@ rtkosemtest(int, char *[])
   TRY_AND_EXIT_ON_ITK_EXCEPTION(rei->Update());
 
   // Create REFERENCE object (3D ellipsoid).
-  auto dsl = rtk::DrawEllipsoidImageFilter<OutputImageType, OutputImageType>::New();
+  using DEType = rtk::DrawEllipsoidImageFilter<OutputImageType, OutputImageType>;
+  auto dsl = DEType::New();
   dsl->SetInput(tomographySource->GetOutput());
   dsl->SetAxis(semiprincipalaxis);
+  ITK_TEST_SET_GET_VALUE(semiprincipalaxis, dsl->GetAxis());
+  dsl->SetCenter(center);
+  ITK_TEST_SET_GET_VALUE(center, dsl->GetCenter());
+  constexpr DEType::ScalarType density = 1.;
+  dsl->SetDensity(density);
+  ITK_TEST_SET_GET_VALUE(density, dsl->GetDensity());
+  constexpr DEType::ScalarType angle = 0.;
+  dsl->SetAngle(angle);
+  ITK_TEST_SET_GET_VALUE(angle, dsl->GetAngle());
+  ITK_TEST_EXPECT_TRUE(dsl->GetPlaneDirections().empty());
+  ITK_TEST_EXPECT_TRUE(dsl->GetPlanePositions().empty());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(dsl->Update());
 
   // Create attenuation map according to the reference object
@@ -131,10 +144,19 @@ rtkosemtest(int, char *[])
 
   std::cout << "\n\n****** Case 1: Voxel-Based Backprojector, ML-EM 10 iterations ******" << std::endl;
 
-  osem->SetNumberOfIterations(10);
+  constexpr unsigned int numberOfIterations = 10;
+  osem->SetNumberOfIterations(numberOfIterations);
+  ITK_TEST_SET_GET_VALUE(numberOfIterations, osem->GetNumberOfIterations());
   osem->SetBackProjectionFilter(OSEMType::BP_VOXELBASED);
   osem->SetForwardProjectionFilter(OSEMType::FP_JOSEPH);
   osem->SetNumberOfProjectionsPerSubset(NumberOfProjectionImages);
+  ITK_TEST_SET_GET_VALUE(NumberOfProjectionImages, osem->GetNumberOfProjectionsPerSubset());
+  constexpr double betaRegularization = 0.;
+  osem->SetBetaRegularization(betaRegularization);
+  ITK_TEST_SET_GET_VALUE(betaRegularization, osem->GetBetaRegularization());
+  constexpr bool storeNormalizationImages = true;
+  osem->SetStoreNormalizationImages(storeNormalizationImages);
+  ITK_TEST_SET_GET_VALUE(storeNormalizationImages, osem->GetStoreNormalizationImages());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(osem->Update());
 
   CheckImageQuality<OutputImageType>(osem->GetOutput(), dsl->GetOutput(), 0.047, 25.0, 2.0);

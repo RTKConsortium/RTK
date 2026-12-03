@@ -1,4 +1,5 @@
 #include <itkPasteImageFilter.h>
+#include <itkTestingMacros.h>
 #include <itksys/SystemTools.hxx>
 
 #include "rtkConstantImageSource.h"
@@ -182,6 +183,7 @@ rtkmotioncompensatedfdktest(int, char *[])
   def->SetInput(deformationField);
   auto bp = rtk::FDKWarpBackProjectionImageFilter<OutputImageType, OutputImageType, DeformationType>::New();
   bp->SetDeformation(def);
+  ITK_TEST_SET_GET(def, bp->GetDeformation());
   bp->SetGeometry(geometry.GetPointer());
 
   // FDK reconstruction filtering
@@ -196,6 +198,7 @@ rtkmotioncompensatedfdktest(int, char *[])
   feldkamp->SetGeometry(geometry);
   def->SetSignalFilename(signalFileName);
   feldkamp.GetPointer()->SetBackProjectionFilter(bp.GetPointer());
+  ITK_TEST_SET_GET(bp, feldkamp->GetBackProjectionFilter());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(feldkamp->Update());
 
   // FOV

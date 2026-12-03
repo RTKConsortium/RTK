@@ -1,5 +1,7 @@
 #include "rtkTest.h"
 #include "rtkImportImageFilter.h"
+
+#include <itkTestingMacros.h>
 #ifdef USE_CUDA
 #  include "itkCudaImage.h"
 #endif
@@ -109,9 +111,26 @@ rtkimporttest(int, char *[])
   volSize.Fill(10);
   volRegion.SetSize(volSize);
 
-  auto vol = rtk::ImportImageFilter<itk::Image<unsigned int, 2>>::New();
+  using VolImportType = rtk::ImportImageFilter<itk::Image<unsigned int, 2>>;
+  auto vol = VolImportType::New();
   vol->SetRegion(volRegion);
-  vol->SetSpacing(itk::MakeVector(1.0, 1.0));
+  const VolImportType::SpacingType spacing = itk::MakeVector(1.0, 1.0);
+  vol->SetSpacing(spacing);
+  ITK_TEST_SET_GET_VALUE(spacing, vol->GetSpacing());
+  constexpr float spacingArray[2] = { 1.F, 1.F };
+  vol->SetSpacing(spacingArray);
+  ITK_TEST_SET_GET_VALUE(spacing, vol->GetSpacing());
+  VolImportType::OriginType origin;
+  origin.Fill(0.);
+  vol->SetOrigin(origin);
+  ITK_TEST_SET_GET_VALUE(origin, vol->GetOrigin());
+  constexpr float originArray[2] = { 0.F, 0.F };
+  vol->SetOrigin(originArray);
+  ITK_TEST_SET_GET_VALUE(origin, vol->GetOrigin());
+  VolImportType::DirectionType direction;
+  direction.SetIdentity();
+  vol->SetDirection(direction);
+  ITK_TEST_SET_GET_VALUE(direction, vol->GetDirection());
   vol->SetImportPointer(vec_uint_2d, 10 * 10, false);
   vol->Update();
 

@@ -9,6 +9,7 @@
 #include <itkVectorImage.h>
 #include <itkVectorIndexSelectionCastImageFilter.h>
 #include <itkImageFileWriter.h>
+#include <itkTestingMacros.h>
 
 #include <vector>
 
@@ -50,14 +51,19 @@ rtkprojectionsreadervectorimagetest(int argc, char * argv[])
   radius[2] = 0;
 
   directMedian->SetRadius(radius);
-  directMedian->SetThresholdMultiplier(1.);
+  ITK_TEST_SET_GET_VALUE(radius, directMedian->GetRadius());
+  constexpr double thresholdMultiplier = 1.;
+  directMedian->SetThresholdMultiplier(thresholdMultiplier);
+  ITK_TEST_SET_GET_VALUE(thresholdMultiplier, directMedian->GetThresholdMultiplier());
   directMedian->SetInput(referenceReader->GetOutput());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(directMedian->Update());
 
   auto denoisingProjectionsReader = rtk::ProjectionsReader<VectorImageType>::New();
   denoisingProjectionsReader->SetFileNames(std::vector<std::string>{ argv[1] });
   denoisingProjectionsReader->SetMedianRadius(radius);
-  denoisingProjectionsReader->SetConditionalMedianThresholdMultiplier(1.);
+  ITK_TEST_SET_GET_VALUE(radius, denoisingProjectionsReader->GetMedianRadius());
+  denoisingProjectionsReader->SetConditionalMedianThresholdMultiplier(thresholdMultiplier);
+  ITK_TEST_SET_GET_VALUE(thresholdMultiplier, denoisingProjectionsReader->GetConditionalMedianThresholdMultiplier());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(denoisingProjectionsReader->Update());
 
   CheckVariableLengthVectorImageQuality<VectorImageType>(
@@ -111,9 +117,13 @@ rtkprojectionsreadervectorimagetest(int argc, char * argv[])
   auto componentProjectionsReader = rtk::ProjectionsReader<ScalarImageType>::New();
   componentProjectionsReader->SetFileNames(std::vector<std::string>{ argv[1] });
   componentProjectionsReader->SetVectorComponent(component);
+  ITK_TEST_SET_GET_VALUE(static_cast<int>(component), componentProjectionsReader->GetVectorComponent());
   componentProjectionsReader->SetMedianRadius(radius);
-  componentProjectionsReader->SetConditionalMedianThresholdMultiplier(1.);
+  ITK_TEST_SET_GET_VALUE(radius, componentProjectionsReader->GetMedianRadius());
+  componentProjectionsReader->SetConditionalMedianThresholdMultiplier(thresholdMultiplier);
+  ITK_TEST_SET_GET_VALUE(thresholdMultiplier, componentProjectionsReader->GetConditionalMedianThresholdMultiplier());
   componentProjectionsReader->SetShrinkFactors(shrinkFactors);
+  ITK_TEST_SET_GET_VALUE(shrinkFactors, componentProjectionsReader->GetShrinkFactors());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(componentProjectionsReader->Update());
 
   CheckImageQuality<ScalarImageType>(componentProjectionsReader->GetOutput(), bin->GetOutput(), 1e-10, 1e10, 1.);

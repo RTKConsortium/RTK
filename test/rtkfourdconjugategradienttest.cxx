@@ -1,6 +1,7 @@
 #include <itkImageRegionConstIterator.h>
 #include <itkJoinSeriesImageFilter.h>
 #include <itkPasteImageFilter.h>
+#include <itkTestingMacros.h>
 #include <itksys/SystemTools.hxx>
 
 #include "rtkConstantImageSource.h"
@@ -225,7 +226,15 @@ rtkfourdconjugategradienttest(int, char *[])
   conjugategradient->SetInputVolumeSeries(fourdSource->GetOutput());
   conjugategradient->SetInputProjectionStack(pasteFilter->GetOutput());
   conjugategradient->SetGeometry(geometry);
-  conjugategradient->SetNumberOfIterations(3);
+  constexpr unsigned int numberOfIterations = 3;
+  conjugategradient->SetNumberOfIterations(numberOfIterations);
+  ITK_TEST_SET_GET_VALUE(numberOfIterations, conjugategradient->GetNumberOfIterations());
+  constexpr bool cudaConjugateGradient = false;
+  conjugategradient->SetCudaConjugateGradient(cudaConjugateGradient);
+  ITK_TEST_SET_GET_VALUE(cudaConjugateGradient, conjugategradient->GetCudaConjugateGradient());
+  constexpr bool disableDisplacedDetectorFilter = false;
+  conjugategradient->SetDisableDisplacedDetectorFilter(disableDisplacedDetectorFilter);
+  ITK_TEST_SET_GET_VALUE(disableDisplacedDetectorFilter, conjugategradient->GetDisableDisplacedDetectorFilter());
   conjugategradient->SetWeights(phaseReader->GetOutput());
   conjugategradient->SetSignal(rtk::ReadSignalFile(signalFileName));
 
@@ -248,6 +257,7 @@ rtkfourdconjugategradienttest(int, char *[])
   conjugategradient->SetBackProjectionFilter(ConjugateGradientFilterType::BP_CUDAVOXELBASED);
   conjugategradient->SetForwardProjectionFilter(ConjugateGradientFilterType::FP_CUDARAYCAST);
   conjugategradient->SetCudaConjugateGradient(true);
+  ITK_TEST_SET_GET_VALUE(true, conjugategradient->GetCudaConjugateGradient());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(conjugategradient->Update());
 
   CheckImageQuality<VolumeSeriesType>(conjugategradient->GetOutput(), join->GetOutput(), 0.4, 12, 2.0);

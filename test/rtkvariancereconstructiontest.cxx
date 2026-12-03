@@ -2,6 +2,7 @@
 #include <itkImageRegionConstIterator.h>
 #include <itkMultiplyImageFilter.h>
 #include <itkSquareImageFilter.h>
+#include <itkTestingMacros.h>
 
 #include "itkShotNoiseImageFilter.h"
 #include "rtkConstantImageSource.h"
@@ -149,6 +150,13 @@ rtkvariancereconstructiontest(int, char *[])
   variance->SetInput(0, tomographySource->GetOutput());
   variance->SetInput(1, slp->GetOutput());
   variance->GetVarianceRampFilter()->SetHannCutFrequency(hann);
+  // Check the setter with a non-default value, then restore the default
+  const unsigned int defaultProjectionSubsetSize = variance->GetProjectionSubsetSize();
+  const unsigned int projectionSubsetSize = defaultProjectionSubsetSize + 1;
+  variance->SetProjectionSubsetSize(projectionSubsetSize);
+  ITK_TEST_SET_GET_VALUE(projectionSubsetSize, variance->GetProjectionSubsetSize());
+  variance->SetProjectionSubsetSize(defaultProjectionSubsetSize);
+  ITK_TEST_EXPECT_TRUE(variance->GetBackProjectionFilter().IsNotNull());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(variance->Update());
 
   CheckImageQuality<OutputImageType>(addSquare->GetOutput(), variance->GetOutput(), 0.72, 22.4, 2.);

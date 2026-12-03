@@ -3,6 +3,7 @@
 #include <itkImageFileWriter.h>
 #include <itkMultiplyImageFilter.h>
 #include <itkRandomImageSource.h>
+#include <itkTestingMacros.h>
 
 #include "rtkMacro.h"
 #include "rtkTest.h"
@@ -91,6 +92,9 @@ rtkdivergencetest(int, char *[])
   auto div = rtk::BackwardDifferenceDivergenceImageFilter<GradientImageType, ImageType>::New();
   div->SetInput(grad2->GetOutput());
   div->SetDimensionsProcessed(computeGradientAlongDim);
+  constexpr bool useImageSpacing = true;
+  div->SetUseImageSpacing(useImageSpacing);
+  ITK_TEST_SET_GET_VALUE(useImageSpacing, div->GetUseImageSpacing());
 
   auto multiply = itk::MultiplyImageFilter<ImageType>::New();
   multiply->SetInput1(div->GetOutput());

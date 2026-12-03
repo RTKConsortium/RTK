@@ -9,6 +9,7 @@
 #include "rtkProjectionStackToFourDImageFilter.h"
 
 #include <itkImageFileReader.h>
+#include <itkTestingMacros.h>
 
 #ifdef USE_CUDA
 #  include "itkCudaImage.h"
@@ -120,7 +121,13 @@ rtkfourdadjointoperatorstest(int argc, char * argv[])
   // Read the phases file
   auto phaseReader = rtk::PhasesToInterpolationWeights::New();
   phaseReader->SetFileName(argv[1]);
-  phaseReader->SetNumberOfReconstructedFrames(fourDSize[3]);
+  const int numberOfReconstructedFrames = fourDSize[3];
+  phaseReader->SetNumberOfReconstructedFrames(numberOfReconstructedFrames);
+  ITK_TEST_SET_GET_VALUE(numberOfReconstructedFrames, phaseReader->GetNumberOfReconstructedFrames());
+  constexpr bool unevenTemporalSpacing = false;
+  phaseReader->SetUnevenTemporalSpacing(unevenTemporalSpacing);
+  ITK_TEST_SET_GET_VALUE(unevenTemporalSpacing, phaseReader->GetUnevenTemporalSpacing());
+  ITK_TEST_EXPECT_TRUE(phaseReader->GetSelectedProjections().empty());
   phaseReader->Update();
 
   std::cout << "\n\n****** 4D to projection stack ******" << std::endl;
@@ -145,7 +152,15 @@ rtkfourdadjointoperatorstest(int argc, char * argv[])
   bp->SetInputProjectionStack(randomProjectionStackSource->GetOutput());
   bp->SetBackProjectionFilter(jbp.GetPointer());
   bp->SetGeometry(geometry.GetPointer());
-  bp->SetWeights(phaseReader->GetOutput());
+  const itk::Array2D<float> weights = phaseReader->GetOutput();
+  bp->SetWeights(weights);
+  ITK_TEST_EXPECT_TRUE(bp->GetWeights() == weights);
+  constexpr bool useCudaSplat = false;
+  bp->SetUseCudaSplat(useCudaSplat);
+  ITK_TEST_SET_GET_VALUE(useCudaSplat, bp->GetUseCudaSplat());
+  constexpr bool useCudaSources = false;
+  bp->SetUseCudaSources(useCudaSources);
+  ITK_TEST_SET_GET_VALUE(useCudaSources, bp->GetUseCudaSources());
   bp->SetSignal(rtk::ReadSignalFile(argv[1]));
   TRY_AND_EXIT_ON_ITK_EXCEPTION(bp->Update());
 

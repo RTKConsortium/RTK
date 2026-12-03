@@ -108,6 +108,8 @@ rtkdisplaceddetectorcompoffsettest(int, char *[])
     cudaddf->SetInput(slp->GetOutput());
     cudaddf->SetGeometry(geometry);
     cudaddf->SetOffsets(minOffset, maxOffset);
+    ITK_TEST_SET_GET_VALUE(minOffset, cudaddf->GetMinimumOffset());
+    ITK_TEST_SET_GET_VALUE(maxOffset, cudaddf->GetMaximumOffset());
     cudaddf->InPlaceOff();
     ITK_TRY_EXPECT_EXCEPTION(cudaddf->Update());
   }

@@ -4,6 +4,8 @@
 #include "rtkProjectionsReader.h"
 #include "rtkThreeDCircularProjectionGeometryXMLFile.h"
 
+#include <itkTestingMacros.h>
+
 /**
  * \file rtkimagxtest.cxx
  *
@@ -39,7 +41,9 @@ rtkimagxtest(int argc, char * argv[])
   auto imagxReader = rtk::ImagXGeometryReader<ImageType>::New();
   imagxReader->SetProjectionsFileNames(FileNames);
   imagxReader->SetCalibrationXMLFileName(argv[2]);
+  ITK_TEST_SET_GET_VALUE(std::string(argv[2]), imagxReader->GetCalibrationXMLFileName());
   imagxReader->SetRoomXMLFileName(argv[3]);
+  ITK_TEST_SET_GET_VALUE(std::string(argv[3]), imagxReader->GetRoomXMLFileName());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(imagxReader->UpdateOutputData());
 
   // Reference geometry
@@ -66,11 +70,38 @@ rtkimagxtest(int argc, char * argv[])
   fileNames.emplace_back(argv[4]);
   reader->SetFileNames(fileNames);
   reader->SetShrinkFactors(binning);
+  ITK_TEST_SET_GET_VALUE(binning, reader->GetShrinkFactors());
   reader->SetLowerBoundaryCropSize(crop);
+  ITK_TEST_SET_GET_VALUE(crop, reader->GetLowerBoundaryCropSize());
   reader->SetUpperBoundaryCropSize(crop);
-  reader->SetNonNegativityConstraintThreshold(20);
-  reader->SetI0(0);
+  ITK_TEST_SET_GET_VALUE(crop, reader->GetUpperBoundaryCropSize());
+  constexpr double nonNegativityConstraintThreshold = 20.;
+  reader->SetNonNegativityConstraintThreshold(nonNegativityConstraintThreshold);
+  ITK_TEST_SET_GET_VALUE(nonNegativityConstraintThreshold, reader->GetNonNegativityConstraintThreshold());
+  constexpr double i0 = 0.;
+  reader->SetI0(i0);
+  ITK_TEST_SET_GET_VALUE(i0, reader->GetI0());
+  // Default values, set to cover the accessors
+  constexpr double iDark = 0.;
+  reader->SetIDark(iDark);
+  ITK_TEST_SET_GET_VALUE(iDark, reader->GetIDark());
+  constexpr double airThreshold = 32000.;
+  reader->SetAirThreshold(airThreshold);
+  ITK_TEST_SET_GET_VALUE(airThreshold, reader->GetAirThreshold());
+  constexpr double scatterToPrimaryRatio = 0.;
+  reader->SetScatterToPrimaryRatio(scatterToPrimaryRatio);
+  ITK_TEST_SET_GET_VALUE(scatterToPrimaryRatio, reader->GetScatterToPrimaryRatio());
+  const ReaderType::WaterPrecorrectionVectorType waterPrecorrectionCoefficients;
+  reader->SetWaterPrecorrectionCoefficients(waterPrecorrectionCoefficients);
+  ITK_TEST_EXPECT_TRUE(waterPrecorrectionCoefficients == reader->GetWaterPrecorrectionCoefficients());
+  ITK_TEST_SET_GET_BOOLEAN(reader, ComputeLineIntegral, true);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(reader->Update());
+
+  // The ImageIO is created during the update, setting it again does not modify the reader
+  itk::ImageIOBase::Pointer imageIO = const_cast<itk::ImageIOBase *>(reader->GetImageIO());
+  ITK_TEST_EXPECT_TRUE(imageIO.IsNotNull());
+  reader->SetImageIO(imageIO);
+  ITK_TEST_SET_GET(imageIO, reader->GetImageIO());
 
   // Reference projections reader
   auto readerRef = ReaderType::New();

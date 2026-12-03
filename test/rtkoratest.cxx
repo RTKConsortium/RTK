@@ -6,6 +6,7 @@
 #include "rtkThreeDCircularProjectionGeometryXMLFile.h"
 
 #include <itkRegularExpressionSeriesFileNames.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkoratest.cxx
@@ -39,6 +40,9 @@ rtkoratest(int argc, char * argv[])
   rtk::OraGeometryReader::Pointer geoTargReader;
   geoTargReader = rtk::OraGeometryReader::New();
   geoTargReader->SetProjectionsFileNames(filenames);
+  const rtk::OraGeometryReader::MarginVectorType collimationMargin(0.);
+  geoTargReader->SetCollimationMargin(collimationMargin);
+  ITK_TEST_SET_GET_VALUE(collimationMargin, geoTargReader->GetCollimationMargin());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(geoTargReader->UpdateOutputData());
 
   // Reference geometry
@@ -46,6 +50,7 @@ rtkoratest(int argc, char * argv[])
   geoRefReader = rtk::ThreeDCircularProjectionGeometryXMLFileReader::New();
   geoRefReader->SetFilename(argv[2]);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(geoRefReader->GenerateOutputInformation())
+  ITK_TEST_EXPECT_TRUE(geoRefReader->GetModifiableGeometry() == geoRefReader->GetOutputObject());
 
   // Check geometries
   CheckGeometries(geoTargReader->GetGeometry(), geoRefReader->GetOutputObject());
@@ -76,7 +81,9 @@ rtkoratest(int argc, char * argv[])
   rtk::OraGeometryReader::Pointer geoTargReader_opti;
   geoTargReader_opti = rtk::OraGeometryReader::New();
   geoTargReader_opti->SetProjectionsFileNames(filenames_opti);
-  geoTargReader_opti->SetOptiTrackObjectID(2);
+  constexpr int optiTrackObjectID = 2;
+  geoTargReader_opti->SetOptiTrackObjectID(optiTrackObjectID);
+  ITK_TEST_SET_GET_VALUE(optiTrackObjectID, geoTargReader_opti->GetOptiTrackObjectID());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(geoTargReader_opti->UpdateOutputData());
 
   // Reference geometry
@@ -102,15 +109,20 @@ rtkoratest(int argc, char * argv[])
   spacing[1] = 2.;
   spacing[2] = 1.;
   reader->SetSpacing(spacing);
-  reader->SetOrigin(itk::MakePoint(0., 0., 0.));
+  ITK_TEST_SET_GET_VALUE(spacing, reader->GetSpacing());
+  const ReaderType::OutputImagePointType origin = itk::MakePoint(0., 0., 0.);
+  reader->SetOrigin(origin);
+  ITK_TEST_SET_GET_VALUE(origin, reader->GetOrigin());
   ReaderType::OutputImageDirectionType direction;
   direction.SetIdentity();
   reader->SetDirection(direction);
+  ITK_TEST_SET_GET_VALUE(direction, reader->GetDirection());
 
   // Create projection image filter
   auto ofm = rtk::MaskCollimationImageFilter<ImageType, ImageType>::New();
   ofm->SetInput(reader->GetOutput());
   ofm->SetGeometry(geoTargReader->GetModifiableGeometry());
+  ofm->SetRotationAxisIndex(1); // default value, no getter
 
   TRY_AND_EXIT_ON_ITK_EXCEPTION(ofm->Update());
 

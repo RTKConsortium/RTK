@@ -1,5 +1,6 @@
 #include <itkImageRegionConstIterator.h>
 #include <itkImageRegionIteratorWithIndex.h>
+#include <itkTestingMacros.h>
 #include <itksys/SystemTools.hxx>
 
 #include "rtkConstantImageSource.h"
@@ -100,6 +101,7 @@ rtkcyclicdeformationtest(int, char *[])
   auto cyclic = rtk::CyclicDeformationImageFilter<DVFSequenceImageType, DVFImageType>::New();
   cyclic->SetInput(deformationField);
   cyclic->SetSignalFilename(signalFileName);
+  ITK_TEST_SET_GET_VALUE(signalFileName, cyclic->GetSignalFilename());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(cyclic->Update());
 
   CheckVectorImageQuality<DVFImageType>(cyclic->GetOutput(), cyclic->GetOutput(), 0.4, 12, 2.0);

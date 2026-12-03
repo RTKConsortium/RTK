@@ -5,6 +5,8 @@
 #include "rtkPhaseGatingImageFilter.h"
 #include "rtkRayEllipsoidIntersectionImageFilter.h"
 
+#include "itkTestingMacros.h"
+
 #ifdef USE_CUDA
 #  include "itkCudaImage.h"
 #endif
@@ -91,10 +93,19 @@ rtkadmmtotalvariationtest(int argc, char * argv[])
   rei = REIType::New();
   auto semiprincipalaxis = itk::MakeVector(90., 90., 90.);
   auto center = itk::MakePoint(0., 0., 0.);
-  rei->SetAngle(0.);
-  rei->SetDensity(1.);
+
+  constexpr REIType::ScalarType angle = 0.;
+  rei->SetAngle(angle);
+  ITK_TEST_SET_GET_VALUE(angle, rei->GetAngle());
+  constexpr REIType::ScalarType density = 1.;
+  rei->SetDensity(density);
+  ITK_TEST_SET_GET_VALUE(density, rei->GetDensity());
   rei->SetCenter(center);
+  ITK_TEST_SET_GET_VALUE(center, rei->GetCenter());
   rei->SetAxis(semiprincipalaxis);
+  ITK_TEST_SET_GET_VALUE(semiprincipalaxis, rei->GetAxis());
+  ITK_TEST_EXPECT_TRUE(rei->GetPlaneDirections().empty());
+  ITK_TEST_EXPECT_TRUE(rei->GetPlanePositions().empty());
 
   rei->SetInput(projectionsSource->GetOutput());
   rei->SetGeometry(geometry);
@@ -113,10 +124,38 @@ rtkadmmtotalvariationtest(int argc, char * argv[])
   admmtotalvariation->SetInput(tomographySource->GetOutput());
   admmtotalvariation->SetInput(1, rei->GetOutput());
   admmtotalvariation->SetGeometry(geometry);
-  admmtotalvariation->SetAlpha(100);
-  admmtotalvariation->SetBeta(1000);
-  admmtotalvariation->SetAL_iterations(3);
-  admmtotalvariation->SetCG_iterations(2);
+  constexpr float alpha = 100;
+  admmtotalvariation->SetAlpha(alpha);
+  ITK_TEST_SET_GET_VALUE(alpha, admmtotalvariation->GetAlpha());
+  constexpr float beta = 1000;
+  admmtotalvariation->SetBeta(beta);
+  ITK_TEST_SET_GET_VALUE(beta, admmtotalvariation->GetBeta());
+  constexpr float alIterations = 3;
+  admmtotalvariation->SetAL_iterations(alIterations);
+  ITK_TEST_SET_GET_VALUE(alIterations, admmtotalvariation->GetAL_iterations());
+  constexpr float cgIterations = 2;
+  admmtotalvariation->SetCG_iterations(cgIterations);
+  ITK_TEST_SET_GET_VALUE(cgIterations, admmtotalvariation->GetCG_iterations());
+  constexpr bool disableDisplacedDetectorFilter = false;
+  admmtotalvariation->SetDisableDisplacedDetectorFilter(disableDisplacedDetectorFilter);
+  ITK_TEST_SET_GET_VALUE(disableDisplacedDetectorFilter, admmtotalvariation->GetDisableDisplacedDetectorFilter());
+
+  // Accessors of the base class, set to their default values
+  constexpr double sigmaZero = 1.5417233052142099;
+  admmtotalvariation->SetSigmaZero(sigmaZero);
+  ITK_TEST_SET_GET_VALUE(sigmaZero, admmtotalvariation->GetSigmaZero());
+  constexpr double alphaPSF = 0.016241189545787734;
+  admmtotalvariation->SetAlphaPSF(alphaPSF);
+  ITK_TEST_SET_GET_VALUE(alphaPSF, admmtotalvariation->GetAlphaPSF());
+  constexpr double sigmaZeroY = itk::NumericTraits<double>::max();
+  admmtotalvariation->SetSigmaZeroY(sigmaZeroY);
+  ITK_TEST_SET_GET_VALUE(sigmaZeroY, admmtotalvariation->GetSigmaZeroY());
+  constexpr double alphaPSFY = itk::NumericTraits<double>::max();
+  admmtotalvariation->SetAlphaPSFY(alphaPSFY);
+  ITK_TEST_SET_GET_VALUE(alphaPSFY, admmtotalvariation->GetAlphaPSFY());
+  constexpr double stepSize = 1.;
+  admmtotalvariation->SetStepSize(stepSize);
+  ITK_TEST_SET_GET_VALUE(stepSize, admmtotalvariation->GetStepSize());
 
   // In all cases except CUDA, use the Joseph forward projector
   admmtotalvariation->SetForwardProjectionFilter(ADMMTotalVariationType::FP_JOSEPH);
@@ -156,13 +195,21 @@ rtkadmmtotalvariationtest(int argc, char * argv[])
   // Generate arbitrary gating weights (select every third projection)
   auto phaseGating = rtk::PhaseGatingImageFilter<OutputImageType>::New();
 #if FAST_TESTS_NO_CHECKS
-  phaseGating->SetPhasesFileName(argv[2]);
+  const std::string phasesFileName = argv[2];
 #else
-  phaseGating->SetPhasesFileName(argv[1]);
+  const std::string phasesFileName = argv[1];
 #endif
-  phaseGating->SetGatingWindowWidth(0.20);
-  phaseGating->SetGatingWindowShape(0); // Rectangular
-  phaseGating->SetGatingWindowCenter(0.70);
+  phaseGating->SetPhasesFileName(phasesFileName);
+  ITK_TEST_SET_GET_VALUE(phasesFileName, phaseGating->GetPhasesFileName());
+  constexpr float gatingWindowWidth = 0.20;
+  phaseGating->SetGatingWindowWidth(gatingWindowWidth);
+  ITK_TEST_SET_GET_VALUE(gatingWindowWidth, phaseGating->GetGatingWindowWidth());
+  constexpr int gatingWindowShape = 0; // Rectangular
+  phaseGating->SetGatingWindowShape(gatingWindowShape);
+  ITK_TEST_SET_GET_VALUE(gatingWindowShape, phaseGating->GetGatingWindowShape());
+  constexpr float gatingWindowCenter = 0.70;
+  phaseGating->SetGatingWindowCenter(gatingWindowCenter);
+  ITK_TEST_SET_GET_VALUE(gatingWindowCenter, phaseGating->GetGatingWindowCenter());
   phaseGating->SetInputProjectionStack(rei->GetOutput());
   phaseGating->SetInputGeometry(geometry);
   phaseGating->Update();

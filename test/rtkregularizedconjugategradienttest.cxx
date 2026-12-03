@@ -5,6 +5,7 @@
 #include "rtkRegularizedConjugateGradientConeBeamReconstructionFilter.h"
 
 #include <itkAdditiveGaussianNoiseImageFilter.h>
+#include <itkTestingMacros.h>
 
 #ifdef USE_CUDA
 #  include "itkCudaImage.h"
@@ -107,17 +108,46 @@ rtkregularizedconjugategradienttest(int, char *[])
   regularizedConjugateGradient->SetInputVolume(tomographySource->GetOutput());
   regularizedConjugateGradient->SetInputProjectionStack(rei->GetOutput());
   regularizedConjugateGradient->SetInputWeights(uniformWeightsSource->GetOutput());
-  regularizedConjugateGradient->SetPreconditioned(false);
+  constexpr bool preconditioned = false;
+  regularizedConjugateGradient->SetPreconditioned(preconditioned);
+  ITK_TEST_SET_GET_VALUE(preconditioned, regularizedConjugateGradient->GetPreconditioned());
   regularizedConjugateGradient->SetGeometry(geometry);
-  regularizedConjugateGradient->SetMainLoop_iterations(2);
+  constexpr int mainLoopIterations = 2;
+  regularizedConjugateGradient->SetMainLoop_iterations(mainLoopIterations);
+  ITK_TEST_SET_GET_VALUE(mainLoopIterations, regularizedConjugateGradient->GetMainLoop_iterations());
   regularizedConjugateGradient->SetCudaConjugateGradient(false);
 
-  regularizedConjugateGradient->SetGammaTV(1);
-  regularizedConjugateGradient->SetTV_iterations(2);
+  constexpr float gammaTV = 1;
+  regularizedConjugateGradient->SetGammaTV(gammaTV);
+  ITK_TEST_SET_GET_VALUE(gammaTV, regularizedConjugateGradient->GetGammaTV());
+  constexpr int tvIterations = 2;
+  regularizedConjugateGradient->SetTV_iterations(tvIterations);
+  ITK_TEST_SET_GET_VALUE(tvIterations, regularizedConjugateGradient->GetTV_iterations());
 
-  regularizedConjugateGradient->SetSoftThresholdWavelets(0.1);
-  regularizedConjugateGradient->SetOrder(3);
-  regularizedConjugateGradient->SetNumberOfLevels(3);
+  constexpr float softThresholdWavelets = 0.1;
+  regularizedConjugateGradient->SetSoftThresholdWavelets(softThresholdWavelets);
+  ITK_TEST_SET_GET_VALUE(softThresholdWavelets, regularizedConjugateGradient->GetSoftThresholdWavelets());
+  constexpr unsigned int order = 3;
+  regularizedConjugateGradient->SetOrder(order);
+  ITK_TEST_SET_GET_VALUE(order, regularizedConjugateGradient->GetOrder());
+  constexpr unsigned int numberOfLevels = 3;
+  regularizedConjugateGradient->SetNumberOfLevels(numberOfLevels);
+  ITK_TEST_SET_GET_VALUE(numberOfLevels, regularizedConjugateGradient->GetNumberOfLevels());
+
+  // Parameters set to their default values
+  constexpr int cgIterations = 4;
+  regularizedConjugateGradient->SetCG_iterations(cgIterations);
+  ITK_TEST_SET_GET_VALUE(cgIterations, regularizedConjugateGradient->GetCG_iterations());
+  constexpr float tikhonov = 0;
+  regularizedConjugateGradient->SetTikhonov(tikhonov);
+  ITK_TEST_SET_GET_VALUE(tikhonov, regularizedConjugateGradient->GetTikhonov());
+  constexpr float gamma = 0;
+  regularizedConjugateGradient->SetGamma(gamma);
+  ITK_TEST_SET_GET_VALUE(gamma, regularizedConjugateGradient->GetGamma());
+  constexpr bool disableDisplacedDetectorFilter = false;
+  regularizedConjugateGradient->SetDisableDisplacedDetectorFilter(disableDisplacedDetectorFilter);
+  ITK_TEST_SET_GET_VALUE(disableDisplacedDetectorFilter,
+                         regularizedConjugateGradient->GetDisableDisplacedDetectorFilter());
 
   // In all cases except CUDA, use the Joseph forward projector and Voxel-based back projector
   regularizedConjugateGradient->SetForwardProjectionFilter(RegularizedCGType::FP_JOSEPH);
@@ -126,8 +156,11 @@ rtkregularizedconjugategradienttest(int, char *[])
   std::cout << "\n\n****** Case 1: Positivity + TV regularization ******" << std::endl;
 
   regularizedConjugateGradient->SetPerformPositivity(true);
+  ITK_TEST_SET_GET_VALUE(true, regularizedConjugateGradient->GetPerformPositivity());
   regularizedConjugateGradient->SetPerformTVSpatialDenoising(true);
+  ITK_TEST_SET_GET_VALUE(true, regularizedConjugateGradient->GetPerformTVSpatialDenoising());
   regularizedConjugateGradient->SetPerformWaveletsSpatialDenoising(false);
+  ITK_TEST_SET_GET_VALUE(false, regularizedConjugateGradient->GetPerformWaveletsSpatialDenoising());
 
   TRY_AND_EXIT_ON_ITK_EXCEPTION(regularizedConjugateGradient->Update());
 
@@ -180,7 +213,10 @@ rtkregularizedconjugategradienttest(int, char *[])
   regularizedConjugateGradient->SetPerformTVSpatialDenoising(false);
   regularizedConjugateGradient->SetPerformWaveletsSpatialDenoising(false);
   regularizedConjugateGradient->SetPerformSoftThresholdOnImage(true);
-  regularizedConjugateGradient->SetSoftThresholdOnImage(0.01);
+  ITK_TEST_SET_GET_VALUE(true, regularizedConjugateGradient->GetPerformSoftThresholdOnImage());
+  constexpr float softThresholdOnImage = 0.01;
+  regularizedConjugateGradient->SetSoftThresholdOnImage(softThresholdOnImage);
+  ITK_TEST_SET_GET_VALUE(softThresholdOnImage, regularizedConjugateGradient->GetSoftThresholdOnImage());
 
   TRY_AND_EXIT_ON_ITK_EXCEPTION(regularizedConjugateGradient->Update());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(dsl->Update());

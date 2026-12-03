@@ -1,6 +1,7 @@
 #include <itkConfigure.h>
 #include <itkImageFileReader.h>
 #include <itkPasteImageFilter.h>
+#include <itkTestingMacros.h>
 
 #include "rtkAmsterdamShroudImageFilter.h"
 #include "rtkConfiguration.h"
@@ -170,8 +171,13 @@ rtkamsterdamshroudtest(int argc, char * argv[])
     offset1[i] += center[i];
     offset2[i] += center[i];
   }
+  constexpr unsigned int unsharpMaskSize = 17;
+  shroudFilter->SetUnsharpMaskSize(unsharpMaskSize);
+  ITK_TEST_SET_GET_VALUE(unsharpMaskSize, shroudFilter->GetUnsharpMaskSize());
   shroudFilter->SetCorner1(offset1);
+  ITK_TEST_SET_GET_VALUE(offset1, shroudFilter->GetCorner1());
   shroudFilter->SetCorner2(offset2);
+  ITK_TEST_SET_GET_VALUE(offset2, shroudFilter->GetCorner2());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(shroudFilter->Update());
 
   // Read reference object
@@ -242,7 +248,9 @@ rtkamsterdamshroudtest(int argc, char * argv[])
   reg1DImageType::Pointer DPSignal;
   auto                    DPFilter = rtk::DPExtractShroudSignalImageFilter<reg1DPixelType, reg1DPixelType>::New();
   DPFilter->SetInput(reader2->GetOutput());
-  DPFilter->SetAmplitude(20.);
+  constexpr double amplitude = 20.;
+  DPFilter->SetAmplitude(amplitude);
+  ITK_TEST_SET_GET_VALUE(amplitude, DPFilter->GetAmplitude());
   DPFilter->Update();
   DPSignal = DPFilter->GetOutput();
 
@@ -284,6 +292,7 @@ rtkamsterdamshroudtest(int argc, char * argv[])
   phaseFilt->SetMovingAverageSize(3);
   std::cout << "Moving average size is " << phaseFilt->GetMovingAverageSize() << std::endl;
   phaseFilt->SetModel(PhaseType::LOCAL_PHASE);
+  ITK_TEST_SET_GET_VALUE(PhaseType::LOCAL_PHASE, phaseFilt->GetModel());
   phaseFilt->Update();
   reg1DImageType * phase = phaseFilt->GetOutput();
 
@@ -312,6 +321,7 @@ rtkamsterdamshroudtest(int argc, char * argv[])
 
   phaseFilt->SetModel(PhaseType::LINEAR_BETWEEN_MAXIMA);
   phaseFilt->Update();
+  ITK_TEST_EXPECT_TRUE(!phaseFilt->GetMaximaPositions().empty());
 
   float refMaxPhase[100] = { 0.77f, 0.81f, 0.85f, 0.88f, 0.92f, 0.96f, 0.00f, 0.04f, 0.08f, 0.12f, 0.15f, 0.19f, 0.23f,
                              0.27f, 0.31f, 0.35f, 0.38f, 0.42f, 0.46f, 0.50f, 0.54f, 0.58f, 0.62f, 0.65f, 0.69f, 0.73f,
@@ -337,6 +347,7 @@ rtkamsterdamshroudtest(int argc, char * argv[])
 
   phaseFilt->SetModel(PhaseType::LINEAR_BETWEEN_MINIMA);
   phaseFilt->Update();
+  ITK_TEST_EXPECT_TRUE(!phaseFilt->GetMinimaPositions().empty());
 
   float refMinPhase[100] = { 0.24f, 0.28f, 0.32f, 0.36f, 0.40f, 0.44f, 0.48f, 0.52f, 0.56f, 0.60f, 0.64f, 0.68f, 0.72f,
                              0.76f, 0.80f, 0.84f, 0.88f, 0.92f, 0.96f, 0.00f, 0.04f, 0.08f, 0.12f, 0.16f, 0.20f, 0.24f,
