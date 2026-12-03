@@ -46,7 +46,7 @@ FDKConeBeamReconstructionFilter<TInputImage, TOutputImage, TFFTPrecision>::FDKCo
   m_ExtractFilter->SetDirectionCollapseToSubmatrix();
   m_WeightFilter->InPlaceOn();
 
-  // Default to one projection per subset when FFTW is not available
+  // Default to two projections per subset when FFTW is not available
 #if !defined(USE_FFTWD)
   if (typeid(TFFTPrecision).name() == typeid(double).name())
     m_ProjectionSubsetSize = 2;

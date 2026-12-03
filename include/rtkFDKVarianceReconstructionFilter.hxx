@@ -48,7 +48,7 @@ FDKVarianceReconstructionFilter<TInputImage, TOutputImage, TFFTPrecision>::FDKVa
   m_WeightFilter1->InPlaceOn();
   m_WeightFilter2->InPlaceOn();
 
-  // Default to one projection per subset when FFTW is not available
+  // Default to two projections per subset when FFTW is not available
 #if !defined(USE_FFTWD)
   if (typeid(TFFTPrecision).name() == typeid(double).name())
     m_ProjectionSubsetSize = 2;
