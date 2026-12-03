@@ -218,12 +218,12 @@ protected:
   typename DivideFilterType::Pointer                m_DivideFilter;
   typename RayBoxIntersectionFilterType::Pointer    m_RayBoxFilter;
 
-  bool   m_EnforcePositivity;
-  double m_TruncationCorrection;
-  double m_HannCutFrequency;
-  double m_HannCutFrequencyY;
-  double m_ProjectionSubsetSize;
-  bool   m_DisableDisplacedDetectorFilter;
+  bool         m_EnforcePositivity;
+  double       m_TruncationCorrection;
+  double       m_HannCutFrequency;
+  double       m_HannCutFrequencyY;
+  unsigned int m_ProjectionSubsetSize;
+  bool         m_DisableDisplacedDetectorFilter;
 
 private:
   /** Number of iterations */
