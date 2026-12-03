@@ -91,7 +91,7 @@ public:
   }
 
   /** Get / Set the number of cone-beam projection images processed
-      simultaneously. Default is 4. */
+      simultaneously. Default is 16, or 2 without FFTW. */
   itkGetMacro(ProjectionSubsetSize, unsigned int);
   itkSetMacro(ProjectionSubsetSize, unsigned int);
 

@@ -174,7 +174,8 @@ public:
   itkGetMacro(HannCutFrequencyY, double);
   itkSetMacro(HannCutFrequencyY, double);
 
-  /** Get / Set the number of iterations. Default is 3. */
+  /** Get / Set the number of cone-beam projection images processed
+      simultaneously. Default is 16. */
   itkGetMacro(ProjectionSubsetSize, unsigned int);
   itkSetMacro(ProjectionSubsetSize, unsigned int);
 
