@@ -235,6 +235,13 @@ if(NOT ITK_SOURCE_DIR)
   endif()
   include(ITKModuleExternal)
 
+  # Exclude test code from coverage results, as ITK does for its own modules
+  configure_file(
+    ${RTK_SOURCE_DIR}/cmake/CTestCustom.cmake
+    ${CMAKE_BINARY_DIR}/CTestCustom.cmake
+    COPYONLY
+  )
+
   # Add third party to RTK build targets.
   # This must be done after RTK has been loaded by ITK to make sure
   # ${itk-module} variables are defined for RTK.
