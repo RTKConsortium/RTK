@@ -11,6 +11,7 @@
 
 #include <rtkConstantImageSource.h>
 #include <rtkFDKConeBeamReconstructionFilter.h>
+#include <rtkIOFactories.h>
 #include <rtkParkerShortScanImageFilter.h>
 #include <rtkProjectionsReader.h>
 #include <rtkSheppLoganPhantomFilter.h>
@@ -76,114 +77,129 @@ Acquisition()
 int
 main(int, char *[])
 {
-  // Launch the simulated acquisition
+  // Register the RTK IO factories before starting the acquisition thread.
+  // The registration modifies the list of ITK factories, which would race
+  // with the creation of ITK objects in the acquisition thread if done by the
+  // first update of the projections reader.
+  rtk::RegisterIOFactories();
+
+  // Launch the simulated acquisition. The acquisition thread must be joined
+  // before returning, including after a failure of the reconstruction.
   std::thread acquisitionThread(Acquisition);
-
-  // Create the geometry for reconstruction
-  auto geometryRec = rtk::ThreeDCircularProjectionGeometry::New();
-  for (int i = 0; i < numProjections; ++i)
+  int         status = EXIT_SUCCESS;
+  try
   {
-    geometryRec->AddProjection(sid, sdd, i * arc / numProjections);
-  }
+    // Create the geometry for reconstruction
+    auto geometryRec = rtk::ThreeDCircularProjectionGeometry::New();
+    for (int i = 0; i < numProjections; ++i)
+    {
+      geometryRec->AddProjection(sid, sdd, i * arc / numProjections);
+    }
 
-  // Create the reconstruction pipeline
-  auto reader = rtk::ProjectionsReader<ImageType>::New();
-  auto extractor = itk::ExtractImageFilter<ImageType, ImageType>::New();
-  extractor->SetInput(reader->GetOutput());
+    // Create the reconstruction pipeline
+    auto reader = rtk::ProjectionsReader<ImageType>::New();
+    auto extractor = itk::ExtractImageFilter<ImageType, ImageType>::New();
+    extractor->SetInput(reader->GetOutput());
 
-  double originValue = origin * sid / sdd;
-  double spacingValue = spacing * sid / sdd;
+    double originValue = origin * sid / sdd;
+    double spacingValue = spacing * sid / sdd;
 
 #ifdef RTK_USE_CUDA
-  using CudaImageType = itk::CudaImage<float, 3>;
-  // Use CUDA for Parker short scan image filter
-  auto parker = rtk::CudaParkerShortScanImageFilter::New();
-  parker->SetGeometry(geometryRec);
+    using CudaImageType = itk::CudaImage<float, 3>;
+    // Use CUDA for Parker short scan image filter
+    auto parker = rtk::CudaParkerShortScanImageFilter::New();
+    parker->SetGeometry(geometryRec);
 
-  auto reconstructionSource = rtk::ConstantImageSource<CudaImageType>::New();
-  reconstructionSource->SetOrigin(itk::MakePoint(originValue, originValue, originValue));
-  reconstructionSource->SetSpacing(itk::MakeVector(spacingValue, spacingValue, spacingValue));
-  reconstructionSource->SetSize(itk::MakeSize(imageSize, imageSize, imageSize));
-  auto fdk = rtk::CudaFDKConeBeamReconstructionFilter::New();
+    auto reconstructionSource = rtk::ConstantImageSource<CudaImageType>::New();
+    reconstructionSource->SetOrigin(itk::MakePoint(originValue, originValue, originValue));
+    reconstructionSource->SetSpacing(itk::MakeVector(spacingValue, spacingValue, spacingValue));
+    reconstructionSource->SetSize(itk::MakeSize(imageSize, imageSize, imageSize));
+    auto fdk = rtk::CudaFDKConeBeamReconstructionFilter::New();
 #else
-  // Use CPU for Parker short scan image filter
-  auto parker = rtk::ParkerShortScanImageFilter<ImageType>::New();
-  parker->SetInput(extractor->GetOutput());
-  parker->SetGeometry(geometryRec);
+    // Use CPU for Parker short scan image filter
+    auto parker = rtk::ParkerShortScanImageFilter<ImageType>::New();
+    parker->SetInput(extractor->GetOutput());
+    parker->SetGeometry(geometryRec);
 
-  auto reconstructionSource = rtk::ConstantImageSource<ImageType>::New();
-  reconstructionSource->SetOrigin(itk::MakePoint(originValue, originValue, originValue));
-  reconstructionSource->SetSpacing(itk::MakeVector(spacingValue, spacingValue, spacingValue));
-  reconstructionSource->SetSize(itk::MakeSize(imageSize, imageSize, imageSize));
-  auto fdk = rtk::FDKConeBeamReconstructionFilter<ImageType>::New();
+    auto reconstructionSource = rtk::ConstantImageSource<ImageType>::New();
+    reconstructionSource->SetOrigin(itk::MakePoint(originValue, originValue, originValue));
+    reconstructionSource->SetSpacing(itk::MakeVector(spacingValue, spacingValue, spacingValue));
+    reconstructionSource->SetSize(itk::MakeSize(imageSize, imageSize, imageSize));
+    auto fdk = rtk::FDKConeBeamReconstructionFilter<ImageType>::New();
 #endif
 
-  fdk->SetGeometry(geometryRec);
-  fdk->SetInput(0, reconstructionSource->GetOutput());
-  fdk->SetInput(1, parker->GetOutput());
+    fdk->SetGeometry(geometryRec);
+    fdk->SetInput(0, reconstructionSource->GetOutput());
+    fdk->SetInput(1, parker->GetOutput());
 
-  // Online reconstruction loop
-  int                      reconstructedProjectionsCount = 0;
-  std::vector<std::string> projectionFileNames(numProjections, "projection_000.mha");
+    // Online reconstruction loop
+    int                      reconstructedProjectionsCount = 0;
+    std::vector<std::string> projectionFileNames(numProjections, "projection_000.mha");
 
-  while (reconstructedProjectionsCount != numProjections)
-  {
-    if (reconstructedProjectionsCount < AcquiredProjectionsCount)
+    while (reconstructedProjectionsCount != numProjections)
     {
-      std::cout << "Processing projection #" << reconstructedProjectionsCount << "\r";
-
-      if (reconstructedProjectionsCount == 0)
+      if (reconstructedProjectionsCount < AcquiredProjectionsCount)
       {
-        reader->SetFileNames(projectionFileNames);
-        reader->UpdateOutputInformation();
+        std::cout << "Processing projection #" << reconstructedProjectionsCount << "\r";
+
+        if (reconstructedProjectionsCount == 0)
+        {
+          reader->SetFileNames(projectionFileNames);
+          reader->UpdateOutputInformation();
+        }
+        else
+        {
+          // Create filename for the next projection
+          std::ostringstream filename;
+          filename << "projection_" << std::setw(3) << std::setfill('0') << reconstructedProjectionsCount << ".mha";
+          projectionFileNames[reconstructedProjectionsCount] = filename.str();
+          reader->SetFileNames(projectionFileNames);
+
+          // Disconnect the pipeline to allow for proper reconstruction
+#ifdef RTK_USE_CUDA
+          CudaImageType::Pointer reconstructedImage = fdk->GetOutput();
+#else
+          ImageType::Pointer reconstructedImage = fdk->GetOutput();
+#endif
+          reconstructedImage->DisconnectPipeline();
+          fdk->SetInput(reconstructedImage);
+        }
+
+        // Extract and read the new projection
+        auto extractedRegion = reader->GetOutput()->GetLargestPossibleRegion();
+        extractedRegion.SetIndex(2, reconstructedProjectionsCount);
+        extractedRegion.SetSize(2, 1);
+        extractor->SetExtractionRegion(extractedRegion);
+        extractor->UpdateLargestPossibleRegion();
+
+#ifdef RTK_USE_CUDA
+        // Prepare projection for CUDA processing
+        auto projection = CudaImageType::New();
+        projection->SetPixelContainer(extractor->GetOutput()->GetPixelContainer());
+        projection->CopyInformation(extractor->GetOutput());
+        projection->SetBufferedRegion(extractor->GetOutput()->GetBufferedRegion());
+        projection->SetRequestedRegion(extractor->GetOutput()->GetRequestedRegion());
+        parker->SetInput(projection);
+#endif
+
+        fdk->Update();
+        reconstructedProjectionsCount++;
       }
       else
       {
-        // Create filename for the next projection
-        std::ostringstream filename;
-        filename << "projection_" << std::setw(3) << std::setfill('0') << reconstructedProjectionsCount << ".mha";
-        projectionFileNames[reconstructedProjectionsCount] = filename.str();
-        reader->SetFileNames(projectionFileNames);
-
-        // Disconnect the pipeline to allow for proper reconstruction
-#ifdef RTK_USE_CUDA
-        CudaImageType::Pointer reconstructedImage = fdk->GetOutput();
-#else
-        ImageType::Pointer reconstructedImage = fdk->GetOutput();
-#endif
-        reconstructedImage->DisconnectPipeline();
-        fdk->SetInput(reconstructedImage);
+        // Sleep briefly to avoid busy waiting
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
       }
-
-      // Extract and read the new projection
-      auto extractedRegion = reader->GetOutput()->GetLargestPossibleRegion();
-      extractedRegion.SetIndex(2, reconstructedProjectionsCount);
-      extractedRegion.SetSize(2, 1);
-      extractor->SetExtractionRegion(extractedRegion);
-      extractor->UpdateLargestPossibleRegion();
-
-#ifdef RTK_USE_CUDA
-      // Prepare projection for CUDA processing
-      auto projection = CudaImageType::New();
-      projection->SetPixelContainer(extractor->GetOutput()->GetPixelContainer());
-      projection->CopyInformation(extractor->GetOutput());
-      projection->SetBufferedRegion(extractor->GetOutput()->GetBufferedRegion());
-      projection->SetRequestedRegion(extractor->GetOutput()->GetRequestedRegion());
-      parker->SetInput(projection);
-#endif
-
-      fdk->Update();
-      reconstructedProjectionsCount++;
     }
-    else
-    {
-      // Sleep briefly to avoid busy waiting
-      std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    }
+
+    itk::WriteImage(fdk->GetOutput(), "fdk.mha");
   }
-
+  catch (const std::exception & e)
+  {
+    std::cerr << e.what() << std::endl;
+    status = EXIT_FAILURE;
+  }
   acquisitionThread.join();
-  itk::WriteImage(fdk->GetOutput(), "fdk.mha");
 
-  return 0;
+  return status;
 }
