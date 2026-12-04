@@ -93,12 +93,12 @@ kernel_fdk_3Dgrid(const float * dev_vol_in, float * dev_vol_out, cudaTextureObje
 ///////////////////////////////////////////////////////////////////////////
 // FUNCTION: CUDA_back_project /////////////////////////////
 void
-CUDA_reconstruct_conebeam(itk::SizeValueType proj_size[3],
-                          itk::SizeValueType vol_size[3],
-                          float *            matrices,
-                          const float *      dev_vol_in,
-                          float *            dev_vol_out,
-                          const float *      dev_proj)
+CUDA_reconstruct_conebeam(itk::SizeValueType  proj_size[3],
+                          itk::SizeValueType  vol_size[3],
+                          float *             matrices,
+                          const float *       dev_vol_in,
+                          float *             dev_vol_out,
+                          cudaTextureObject_t tex_proj)
 {
   // Copy the size of inputs into constant memory
   const SizeValueType3 dev_proj_size = make_ulonglong3(proj_size[0], proj_size[1], proj_size[2]);
@@ -126,14 +126,6 @@ CUDA_reconstruct_conebeam(itk::SizeValueType proj_size[3],
   dim3 dimGrid = dim3(blocksInX, blocksInY, blocksInZ);
   dim3 dimBlock = dim3(tBlock_x, tBlock_y, tBlock_z);
 
-  cudaArray *         array_proj;
-  cudaTextureObject_t tex_proj;
-  prepareScalarTextureObject(proj_size, dev_proj, array_proj, tex_proj, true);
   kernel_fdk_3Dgrid<<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, tex_proj);
-
-  // Cleanup
-  cudaFreeArray((cudaArray *)array_proj);
-  CUDA_CHECK_ERROR;
-  cudaDestroyTextureObject(tex_proj);
   CUDA_CHECK_ERROR;
 }

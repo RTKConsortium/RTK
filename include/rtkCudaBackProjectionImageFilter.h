@@ -28,6 +28,7 @@
 
 #  include <itkCudaImage.h>
 #  include <itkCudaInPlaceImageFilter.h>
+#  include <itkCudaTextureManager.h>
 
 namespace rtk
 {
@@ -76,6 +77,9 @@ protected:
 
   virtual void
   GPUGenerateData();
+
+private:
+  itk::CudaTextureManager::Pointer m_ProjectionTexture;
 };
 
 } // end namespace rtk

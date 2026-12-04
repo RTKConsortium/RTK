@@ -28,6 +28,7 @@
 #  include <itkCudaImage.h>
 #  include <itkWarpImageFilter.h>
 #  include <itkCudaImageToImageFilter.h>
+#  include <itkCudaTextureManager.h>
 
 #  include "rtkCudaExternTemplates.h"
 
@@ -91,6 +92,10 @@ protected:
 
   virtual void
   GPUGenerateData();
+
+private:
+  itk::CudaTextureManager::Pointer m_InputTexture;
+  itk::CudaTextureManager::Pointer m_DVFTexture;
 };
 
 } // end namespace rtk

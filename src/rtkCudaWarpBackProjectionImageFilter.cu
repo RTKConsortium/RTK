@@ -183,20 +183,19 @@ kernel_warp_back_project_3Dgrid_cylindrical_detector(const float *       dev_vol
 ///////////////////////////////////////////////////////////////////////////
 // FUNCTION: CUDA_back_project /////////////////////////////
 void
-CUDA_warp_back_project(itk::SizeValueType projSize[3],
-                       itk::SizeValueType volSize[3],
-                       itk::SizeValueType dvf_size[3],
-                       float *            matrices,
-                       float *            volIndexToProjPPs,
-                       float *            projPPToProjIndex,
-                       const float *      dev_vol_in,
-                       float *            dev_vol_out,
-                       const float *      dev_proj,
-                       const float *      dev_input_dvf,
-                       float              IndexInputToIndexDVFMatrix[12],
-                       float              PPInputToIndexInputMatrix[12],
-                       float              IndexInputToPPInputMatrix[12],
-                       double             radiusCylindricalDetector)
+CUDA_warp_back_project(itk::SizeValueType        projSize[3],
+                       itk::SizeValueType        volSize[3],
+                       float *                   matrices,
+                       float *                   volIndexToProjPPs,
+                       float *                   projPPToProjIndex,
+                       const float *             dev_vol_in,
+                       float *                   dev_vol_out,
+                       cudaTextureObject_t       tex_proj,
+                       const cudaTextureObject_t tex_dvf[3],
+                       float                     IndexInputToIndexDVFMatrix[12],
+                       float                     PPInputToIndexInputMatrix[12],
+                       float                     IndexInputToPPInputMatrix[12],
+                       double                    radiusCylindricalDetector)
 {
   // Copy the size of inputs into constant memory
   const SizeValueType3 dev_projSize = make_ulonglong3(projSize[0], projSize[1], projSize[2]);
@@ -209,15 +208,6 @@ CUDA_warp_back_project(itk::SizeValueType projSize[3],
   cudaMemcpyToSymbol(c_volIndexToProjPP, &(volIndexToProjPPs[0]), 12 * sizeof(float) * projSize[2]);
   cudaMemcpyToSymbol(c_projPPToProjIndex, &(projPPToProjIndex[0]), 9 * sizeof(float));
 
-  // Prepare proj texture
-  cudaArray *         array_proj;
-  cudaTextureObject_t tex_proj;
-  prepareScalarTextureObject(projSize, dev_proj, array_proj, tex_proj, true);
-
-  // Prepare DVF textures
-  std::vector<cudaArray *>         DVFComponentArrays;
-  std::vector<cudaTextureObject_t> tex_dvf;
-  prepareVectorTextureObject(dvf_size, dev_input_dvf, DVFComponentArrays, 3, tex_dvf, false);
 
   // Copy matrices into constant memory
   cudaMemcpyToSymbol(
@@ -254,18 +244,5 @@ CUDA_warp_back_project(itk::SizeValueType projSize[3],
   else
     kernel_warp_back_project_3Dgrid_cylindrical_detector<<<dimGrid, dimBlock>>>(
       dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, tex_dvf[0], tex_dvf[1], tex_dvf[2], tex_proj);
-  CUDA_CHECK_ERROR;
-
-  // Cleanup
-  for (unsigned int c = 0; c < 3; c++)
-  {
-    cudaFreeArray(DVFComponentArrays[c]);
-    CUDA_CHECK_ERROR;
-    cudaDestroyTextureObject(tex_dvf[c]);
-    CUDA_CHECK_ERROR;
-  }
-  cudaFreeArray((cudaArray *)array_proj);
-  CUDA_CHECK_ERROR;
-  cudaDestroyTextureObject(tex_proj);
   CUDA_CHECK_ERROR;
 }

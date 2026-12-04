@@ -52,6 +52,8 @@ __constant__ float
   c_translatedVolumeTransformMatrices[SLAB_SIZE * 12]; // Can process stacks of at most SLAB_SIZE projections
 __constant__ float c_sourcePos[SLAB_SIZE * 3];         // Can process stacks of at most SLAB_SIZE projections
 
+__constant__ cudaTextureObject_t c_volTextures[3]; // One texture per component
+
 
 //_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_
 // K E R N E L S -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_
@@ -61,7 +63,7 @@ __constant__ float c_sourcePos[SLAB_SIZE * 3];         // Can process stacks of 
 // KERNEL kernel_forwardProject
 template <unsigned int VVectorLength>
 __global__ void
-kernel_forwardProject(const float * dev_proj_in, float * dev_proj_out, cudaTextureObject_t * dev_tex_vol)
+kernel_forwardProject(const float * dev_proj_in, float * dev_proj_out)
 {
   itk::SizeValueType i = blockIdx.x * blockDim.x + threadIdx.x;
   itk::SizeValueType j = blockIdx.y * blockDim.y + threadIdx.y;
@@ -134,7 +136,7 @@ kernel_forwardProject(const float * dev_proj_in, float * dev_proj_out, cudaTextu
       {
         // Read from 3D texture from volume(s)
         for (unsigned int c = 0; c < VVectorLength; c++)
-          sample[c] = tex3D<float>(dev_tex_vol[c], pos.x, pos.y, pos.z);
+          sample[c] = tex3D<float>(c_volTextures[c], pos.x, pos.y, pos.z);
 
         // Accumulate
         for (unsigned int c = 0; c < VVectorLength; c++)
@@ -160,20 +162,20 @@ kernel_forwardProject(const float * dev_proj_in, float * dev_proj_out, cudaTextu
 ///////////////////////////////////////////////////////////////////////////
 // FUNCTION: CUDA_forward_project() //////////////////////////////////
 void
-CUDA_forward_project(itk::SizeValueType projSize[3],
-                     itk::SizeValueType volSize[3],
-                     float *            translatedProjectionIndexTransformMatrices,
-                     float *            translatedVolumeTransformMatrices,
-                     const float *      dev_proj_in,
-                     float *            dev_proj_out,
-                     const float *      dev_vol,
-                     float              t_step,
-                     float *            source_positions,
-                     float              radiusCylindricalDetector,
-                     float              box_min[3],
-                     float              box_max[3],
-                     float              spacing[3],
-                     unsigned int       vectorLength)
+CUDA_forward_project(itk::SizeValueType          projSize[3],
+                     itk::SizeValueType          volSize[3],
+                     float *                     translatedProjectionIndexTransformMatrices,
+                     float *                     translatedVolumeTransformMatrices,
+                     const float *               dev_proj_in,
+                     float *                     dev_proj_out,
+                     const cudaTextureObject_t * tex_vol,
+                     float                       t_step,
+                     float *                     source_positions,
+                     float                       radiusCylindricalDetector,
+                     float                       box_min[3],
+                     float                       box_max[3],
+                     float                       spacing[3],
+                     unsigned int                vectorLength)
 {
   // Constant memory
   const SizeValueType3 dev_projSize = make_ulonglong3(projSize[0], projSize[1], projSize[2]);
@@ -185,6 +187,7 @@ CUDA_forward_project(itk::SizeValueType projSize[3],
   cudaMemcpyToSymbol(c_volSize, &dev_volSize, sizeof(dev_volSize));
   cudaMemcpyToSymbol(c_tStep, &t_step, sizeof(float));
   cudaMemcpyToSymbol(c_radius, &radiusCylindricalDetector, sizeof(float));
+  cudaMemcpyToSymbol(c_volTextures, tex_vol, vectorLength * sizeof(cudaTextureObject_t));
 
   dim3 dimBlock = dim3(16, 16, 1);
   dim3 dimGrid = dim3(iDivUp(projSize[0], dimBlock.x), iDivUp(projSize[1], dimBlock.x));
@@ -199,16 +202,6 @@ CUDA_forward_project(itk::SizeValueType projSize[3],
   cudaMemcpyToSymbol(
     c_translatedVolumeTransformMatrices, &(translatedVolumeTransformMatrices[0]), 12 * sizeof(float) * projSize[2]);
 
-  // Prepare texture objects
-  std::vector<cudaArray *>         volComponentArrays;
-  std::vector<cudaTextureObject_t> tex_vol;
-  prepareVectorTextureObject(volSize, dev_vol, volComponentArrays, vectorLength, tex_vol, false, cudaAddressModeClamp);
-
-  // Copy them to a device pointer, since it will have to be de-referenced in the kernels
-  cudaTextureObject_t * dev_tex_vol;
-  cudaMalloc(&dev_tex_vol, vectorLength * sizeof(cudaTextureObject_t));
-  cudaMemcpy(dev_tex_vol, tex_vol.data(), vectorLength * sizeof(cudaTextureObject_t), cudaMemcpyHostToDevice);
-
   // Run the kernel. Since "vectorLength" is passed as a function argument, not as a template argument,
   // the compiler can't assume it's constant, and a dirty trick has to be used.
   // I did not manage to make CUDA_forward_project templated over vectorLength,
@@ -216,15 +209,15 @@ CUDA_forward_project(itk::SizeValueType projSize[3],
   switch (vectorLength)
   {
     case 1:
-      kernel_forwardProject<1><<<dimGrid, dimBlock>>>(dev_proj_in, dev_proj_out, dev_tex_vol);
+      kernel_forwardProject<1><<<dimGrid, dimBlock>>>(dev_proj_in, dev_proj_out);
       break;
 
     case 2:
-      kernel_forwardProject<2><<<dimGrid, dimBlock>>>(dev_proj_in, dev_proj_out, dev_tex_vol);
+      kernel_forwardProject<2><<<dimGrid, dimBlock>>>(dev_proj_in, dev_proj_out);
       break;
 
     case 3:
-      kernel_forwardProject<3><<<dimGrid, dimBlock>>>(dev_proj_in, dev_proj_out, dev_tex_vol);
+      kernel_forwardProject<3><<<dimGrid, dimBlock>>>(dev_proj_in, dev_proj_out);
       break;
 
     default:
@@ -232,16 +225,5 @@ CUDA_forward_project(itk::SizeValueType projSize[3],
       itkGenericExceptionMacro("Vector length " << vectorLength << " is not supported.");
     }
   }
-  CUDA_CHECK_ERROR;
-
-  // Cleanup
-  for (unsigned int c = 0; c < vectorLength; c++)
-  {
-    cudaFreeArray((cudaArray *)volComponentArrays[c]);
-    CUDA_CHECK_ERROR;
-    cudaDestroyTextureObject(tex_vol[c]);
-    CUDA_CHECK_ERROR;
-  }
-  cudaFree(dev_tex_vol);
   CUDA_CHECK_ERROR;
 }

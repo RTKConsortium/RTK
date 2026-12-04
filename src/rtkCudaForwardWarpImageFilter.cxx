@@ -29,7 +29,9 @@
 namespace rtk
 {
 
-CudaForwardWarpImageFilter ::CudaForwardWarpImageFilter() = default;
+CudaForwardWarpImageFilter ::CudaForwardWarpImageFilter()
+  : m_DVFTexture(itk::CudaTextureManager::New())
+{}
 
 void
 CudaForwardWarpImageFilter ::GPUGenerateData()
@@ -64,38 +66,11 @@ CudaForwardWarpImageFilter ::GPUGenerateData()
   outputVolumeSize[1] = this->GetOutput()->GetBufferedRegion().GetSize()[1];
   outputVolumeSize[2] = this->GetOutput()->GetBufferedRegion().GetSize()[2];
 
-  // Split the DVF into three images (one per component)
-  auto                  xCompDVF = ImageType::New();
-  auto                  yCompDVF = ImageType::New();
-  auto                  zCompDVF = ImageType::New();
-  ImageType::RegionType largest = this->GetDisplacementField()->GetLargestPossibleRegion();
-  xCompDVF->SetRegions(largest);
-  yCompDVF->SetRegions(largest);
-  zCompDVF->SetRegions(largest);
-  xCompDVF->Allocate();
-  yCompDVF->Allocate();
-  zCompDVF->Allocate();
-  itk::ImageRegionIterator<ImageType>    itxComp(xCompDVF, largest);
-  itk::ImageRegionIterator<ImageType>    ityComp(yCompDVF, largest);
-  itk::ImageRegionIterator<ImageType>    itzComp(zCompDVF, largest);
-  itk::ImageRegionConstIterator<DVFType> itDVF(this->GetDisplacementField(), largest);
-  while (!itDVF.IsAtEnd())
-  {
-    itxComp.Set(itDVF.Get()[0]);
-    ityComp.Set(itDVF.Get()[1]);
-    itzComp.Set(itDVF.Get()[2]);
-    ++itxComp;
-    ++ityComp;
-    ++itzComp;
-    ++itDVF;
-  }
-
   const float * pinVol =
     static_cast<const float *>(this->GetInput(0)->GetCudaDataManager()->GetConstGPUBufferPointer());
   float *       poutVol = static_cast<float *>(this->GetOutput()->GetCudaDataManager()->GetGPUBufferPointer());
-  const float * pinxDVF = static_cast<const float *>(xCompDVF->GetCudaDataManager()->GetConstGPUBufferPointer());
-  const float * pinyDVF = static_cast<const float *>(yCompDVF->GetCudaDataManager()->GetConstGPUBufferPointer());
-  const float * pinzDVF = static_cast<const float *>(zCompDVF->GetCudaDataManager()->GetConstGPUBufferPointer());
+  const float * pDVF =
+    static_cast<const float *>(this->GetDisplacementField()->GetCudaDataManager()->GetConstGPUBufferPointer());
 
   // Transform matrices that we will need during the ForwardWarping process
   indexInputToPPInputMatrix =
@@ -126,24 +101,20 @@ CudaForwardWarpImageFilter ::GPUGenerateData()
   else
     itkGenericExceptionMacro(<< "In rtkCudaForwardWarpImageFilter: unknown interpolator");
 
+  constexpr unsigned int dvfComponents = itk::PixelTraits<DVFType::PixelType>::Dimension;
+  m_DVFTexture->Upload(itk::Size<3>{ { inputDVFSize[0], inputDVFSize[1], inputDVFSize[2] } }, pDVF, dvfComponents);
+  const auto dvfTextures = m_DVFTexture->GetTextures<dvfComponents>();
+
   // Run on GPU
   CUDA_ForwardWarp(inputVolumeSize,
-                   inputDVFSize,
                    outputVolumeSize,
                    fIndexInputToPPInputMatrix,
                    fIndexInputToIndexDVFMatrix,
                    fPPOutputToIndexOutputMatrix,
                    pinVol,
-                   pinxDVF,
-                   pinyDVF,
-                   pinzDVF,
+                   dvfTextures.m_Handles,
                    poutVol,
                    isLinear);
-
-  // Get rid of the intermediate images used to split the DVF into three components
-  xCompDVF = nullptr;
-  yCompDVF = nullptr;
-  zCompDVF = nullptr;
 }
 
 } // end namespace rtk
