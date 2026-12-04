@@ -1,5 +1,21 @@
 itk_wrap_module(RTK)
 
+# Only load the ITK modules used by RTK's wrapping to speed up its import.
+set(
+  WRAPPER_LIBRARY_DEPENDS
+  ITKCommon
+  ITKImageFilterBase
+  ITKImageFunction
+  ITKFFT
+  ITKIOImageBase
+  ITKIOGDCM
+  ITKIOMeta
+  ITKBridgeNumPy
+)
+if(RTK_USE_CUDA)
+  list(APPEND WRAPPER_LIBRARY_DEPENDS CudaCommon)
+endif()
+
 set(
   WRAPPER_SUBMODULE_ORDER
   itkFixedArrayRTK
