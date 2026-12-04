@@ -1,3 +1,5 @@
+import itk
+
 __all__ = [
     "add_rtkprojectors_group",
     "SetForwardProjectionFromArgParse",
