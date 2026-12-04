@@ -36,7 +36,11 @@ namespace rtk
 {
 
 template <class ImageType>
-CudaBackProjectionImageFilter<ImageType>::CudaBackProjectionImageFilter() = default;
+CudaBackProjectionImageFilter<ImageType>::CudaBackProjectionImageFilter()
+  : m_ProjectionTexture(itk::CudaTextureManager::New())
+{
+  m_ProjectionTexture->SetTextureType(cudaTextureType2DLayered);
+}
 
 template <class ImageType>
 void
@@ -133,12 +137,16 @@ CudaBackProjectionImageFilter<ImageType>::GPUGenerateData()
     }
   }
 
-  const unsigned int vectorLength = itk::PixelTraits<typename ImageType::PixelType>::Dimension;
+  constexpr unsigned int vectorLength = itk::PixelTraits<typename ImageType::PixelType>::Dimension;
 
   for (unsigned int i = 0; i < nProj; i += SLAB_SIZE)
   {
     // If nProj is not a multiple of SLAB_SIZE, the last slab will contain less than SLAB_SIZE projections
     projectionSize[2] = std::min(nProj - i, static_cast<unsigned int>(SLAB_SIZE));
+    m_ProjectionTexture->Upload(itk::Size<3>{ { projectionSize[0], projectionSize[1], projectionSize[2] } },
+                                stackGPUPointer + projSize * i,
+                                vectorLength);
+    const auto projectionTextures = m_ProjectionTexture->GetTextures<vectorLength>();
 
     // Run the back projection with a slab of SLAB_SIZE or less projections
     CUDA_back_project(projectionSize,
@@ -148,7 +156,7 @@ CudaBackProjectionImageFilter<ImageType>::GPUGenerateData()
                       fprojPPToProjIndex,
                       pin,
                       pout,
-                      stackGPUPointer + projSize * i,
+                      projectionTextures.m_Handles,
                       this->GetGeometry()->GetRadiusCylindricalDetector(),
                       vectorLength);
 

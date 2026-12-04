@@ -102,26 +102,14 @@ kernel_3Dgrid(float *             dev_vol_out,
 ///////////////////////////////////////////////////////////////////////////
 // FUNCTION: CUDA_warp /////////////////////////////
 void
-CUDA_warp(itk::SizeValueType input_vol_dim[3],
-          itk::SizeValueType input_dvf_dim[3],
-          itk::SizeValueType output_vol_dim[3],
-          float              IndexOutputToPPOutputMatrix[12],
-          float              IndexOutputToIndexDVFMatrix[12],
-          float              PPInputToIndexInputMatrix[12],
-          const float *      dev_input_vol,
-          float *            dev_output_vol,
-          const float *      dev_DVF,
-          bool               isLinear)
+CUDA_warp(itk::SizeValueType        output_vol_dim[3],
+          float                     IndexOutputToPPOutputMatrix[12],
+          float                     IndexOutputToIndexDVFMatrix[12],
+          float                     PPInputToIndexInputMatrix[12],
+          cudaTextureObject_t       tex_input_vol,
+          float *                   dev_output_vol,
+          const cudaTextureObject_t tex_dvf[3])
 {
-  // Prepare DVF textures
-  std::vector<cudaArray *>         DVFComponentArrays;
-  std::vector<cudaTextureObject_t> tex_dvf;
-  prepareVectorTextureObject(input_dvf_dim, dev_DVF, DVFComponentArrays, 3, tex_dvf, false);
-
-  // Prepare volume texture
-  cudaArray *         array_input_vol;
-  cudaTextureObject_t tex_input_vol;
-  prepareScalarTextureObject(output_vol_dim, dev_input_vol, array_input_vol, tex_input_vol, false, isLinear);
 
   // Copy matrices into constant memory
   cudaMemcpyToSymbol(
@@ -151,18 +139,5 @@ CUDA_warp(itk::SizeValueType input_vol_dim[3],
                                        tex_dvf[1],
                                        tex_dvf[2],
                                        tex_input_vol);
-  CUDA_CHECK_ERROR;
-
-  // Cleanup
-  for (unsigned int c = 0; c < 3; c++)
-  {
-    cudaFreeArray(DVFComponentArrays[c]);
-    CUDA_CHECK_ERROR;
-    cudaDestroyTextureObject(tex_dvf[c]);
-    CUDA_CHECK_ERROR;
-  }
-  cudaFreeArray(array_input_vol);
-  CUDA_CHECK_ERROR;
-  cudaDestroyTextureObject(tex_input_vol);
   CUDA_CHECK_ERROR;
 }

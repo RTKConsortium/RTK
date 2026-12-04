@@ -46,6 +46,8 @@ __constant__ float          c_projPPToProjIndex[9];
 __constant__ SizeValueType3 c_projSize;
 __constant__ SizeValueType3 c_volSize;
 
+__constant__ cudaTextureObject_t c_projTextures[9]; // One texture per component
+
 //_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_
 // K E R N E L S -_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_
 //_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_( S T A R T )_
@@ -53,7 +55,7 @@ __constant__ SizeValueType3 c_volSize;
 
 template <unsigned int VVectorLength, bool VIsCylindrical>
 __global__ void
-kernel_backProject(const float * dev_vol_in, float * dev_vol_out, float radius, cudaTextureObject_t * dev_tex_proj)
+kernel_backProject(const float * dev_vol_in, float * dev_vol_out, float radius)
 {
   itk::IndexValueType i = __umul24(blockIdx.x, blockDim.x) + threadIdx.x;
   itk::IndexValueType j = __umul24(blockIdx.y, blockDim.y) + threadIdx.y;
@@ -106,7 +108,7 @@ kernel_backProject(const float * dev_vol_in, float * dev_vol_out, float radius, 
 
     // Get texture point, clip left to GPU, and accumulate in voxel_data
     for (unsigned int c = 0; c < VVectorLength; c++)
-      voxel_data[c] += tex2DLayered<float>(dev_tex_proj[c], ip.x, ip.y, proj);
+      voxel_data[c] += tex2DLayered<float>(c_projTextures[c], ip.x, ip.y, proj);
   }
 
   // Place it into the volume
@@ -123,22 +125,23 @@ kernel_backProject(const float * dev_vol_in, float * dev_vol_out, float radius, 
 ///////////////////////////////////////////////////////////////////////////
 // FUNCTION: CUDA_back_project /////////////////////////////
 void
-CUDA_back_project(itk::SizeValueType projSize[3],
-                  itk::SizeValueType volSize[3],
-                  float *            matrices,
-                  float *            volIndexToProjPPs,
-                  float *            projPPToProjIndex,
-                  const float *      dev_vol_in,
-                  float *            dev_vol_out,
-                  const float *      dev_proj,
-                  double             radiusCylindricalDetector,
-                  unsigned int       vectorLength)
+CUDA_back_project(itk::SizeValueType          projSize[3],
+                  itk::SizeValueType          volSize[3],
+                  float *                     matrices,
+                  float *                     volIndexToProjPPs,
+                  float *                     projPPToProjIndex,
+                  const float *               dev_vol_in,
+                  float *                     dev_vol_out,
+                  const cudaTextureObject_t * tex_proj,
+                  double                      radiusCylindricalDetector,
+                  unsigned int                vectorLength)
 {
   // Copy the size of inputs into constant memory
   const SizeValueType3 dev_projSize = make_ulonglong3(projSize[0], projSize[1], projSize[2]);
   cudaMemcpyToSymbol(c_projSize, &dev_projSize, sizeof(dev_projSize));
   const SizeValueType3 dev_volSize = make_ulonglong3(volSize[0], volSize[1], volSize[2]);
   cudaMemcpyToSymbol(c_volSize, &dev_volSize, sizeof(dev_volSize));
+  cudaMemcpyToSymbol(c_projTextures, tex_proj, vectorLength * sizeof(cudaTextureObject_t));
 
   // Copy the projection matrices into constant memory
   cudaMemcpyToSymbol(c_matrices, &(matrices[0]), 12 * sizeof(float) * projSize[2]);
@@ -163,16 +166,6 @@ CUDA_back_project(itk::SizeValueType projSize[3],
   dim3 dimBlock = dim3(tBlock_x, tBlock_y, tBlock_z);
   CUDA_CHECK_ERROR;
 
-  // Prepare texture objects (needs an array of cudaTextureObjects on the host as "tex_proj" argument)
-  std::vector<cudaArray *>         projComponentArrays;
-  std::vector<cudaTextureObject_t> tex_proj;
-  prepareVectorTextureObject(projSize, dev_proj, projComponentArrays, vectorLength, tex_proj, true);
-
-  // Copy them to a device pointer, since it will have to be de-referenced in the kernels
-  cudaTextureObject_t * dev_tex_proj;
-  cudaMalloc(&dev_tex_proj, vectorLength * sizeof(cudaTextureObject_t));
-  cudaMemcpy(dev_tex_proj, tex_proj.data(), vectorLength * sizeof(cudaTextureObject_t), cudaMemcpyHostToDevice);
-
   // Run the kernel. Since "vectorLength" is passed as a function argument, not as a template argument,
   // the compiler can't assume it's constant, and a dirty trick has to be used.
   // I did not manage to make CUDA_forward_project templated over vectorLength,
@@ -183,47 +176,37 @@ CUDA_back_project(itk::SizeValueType projSize[3],
   {
     case 1:
       if (radiusCylindricalDetector == 0)
-        kernel_backProject<1, false>
-          <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
+        kernel_backProject<1, false><<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector);
       else
-        kernel_backProject<1, true>
-          <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
+        kernel_backProject<1, true><<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector);
       break;
 
     case 2:
       if (radiusCylindricalDetector == 0)
-        kernel_backProject<2, false>
-          <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
+        kernel_backProject<2, false><<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector);
       else
-        kernel_backProject<2, true>
-          <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
+        kernel_backProject<2, true><<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector);
       break;
 
     case 3:
       if (radiusCylindricalDetector == 0)
-        kernel_backProject<3, false>
-          <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
+        kernel_backProject<3, false><<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector);
       else
-        kernel_backProject<3, true>
-          <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
+        kernel_backProject<3, true><<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector);
       break;
 
     case 4:
       if (radiusCylindricalDetector == 0)
-        kernel_backProject<4, false>
-          <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
+        kernel_backProject<4, false><<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector);
       else
-        kernel_backProject<4, true>
-          <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
+        kernel_backProject<4, true><<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector);
       break;
 
     case 9:
       if (radiusCylindricalDetector == 0)
-        kernel_backProject<9, false>
-          <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
+        kernel_backProject<9, false><<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector);
       else
-        kernel_backProject<9, true>
-          <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
+        kernel_backProject<9, true><<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector);
       break;
 
     default:
@@ -231,16 +214,5 @@ CUDA_back_project(itk::SizeValueType projSize[3],
       itkGenericExceptionMacro("Vector length " << vectorLength << " is not supported.");
     }
   }
-  CUDA_CHECK_ERROR;
-
-  // Cleanup
-  for (unsigned int c = 0; c < vectorLength; c++)
-  {
-    cudaFreeArray(projComponentArrays[c]);
-    CUDA_CHECK_ERROR;
-    cudaDestroyTextureObject(tex_proj[c]);
-    CUDA_CHECK_ERROR;
-  }
-  cudaFree(dev_tex_proj);
   CUDA_CHECK_ERROR;
 }

@@ -29,7 +29,10 @@
 namespace rtk
 {
 
-CudaWarpImageFilter ::CudaWarpImageFilter() = default;
+CudaWarpImageFilter ::CudaWarpImageFilter()
+  : m_InputTexture(itk::CudaTextureManager::New())
+  , m_DVFTexture(itk::CudaTextureManager::New())
+{}
 
 void
 CudaWarpImageFilter ::GPUGenerateData()
@@ -99,17 +102,20 @@ CudaWarpImageFilter ::GPUGenerateData()
   else
     itkGenericExceptionMacro(<< "In rtkCudaWarpImageFilter: unknown interpolator");
 
+  constexpr unsigned int dvfComponents = itk::PixelTraits<DVFType::PixelType>::Dimension;
+  m_DVFTexture->Upload(itk::Size<3>{ { inputDVFSize[0], inputDVFSize[1], inputDVFSize[2] } }, pDVF, dvfComponents);
+  const auto dvfTextures = m_DVFTexture->GetTextures<dvfComponents>();
+  m_InputTexture->SetFilterMode(isLinear ? cudaFilterModeLinear : cudaFilterModePoint);
+  m_InputTexture->Upload(itk::Size<3>{ { outputVolumeSize[0], outputVolumeSize[1], outputVolumeSize[2] } }, pinVol);
+
   // Run on GPU
-  CUDA_warp(inputVolumeSize,
-            inputDVFSize,
-            outputVolumeSize,
+  CUDA_warp(outputVolumeSize,
             fIndexOutputToPPOutputMatrix,
             fIndexOutputToIndexDVFMatrix,
             fPPInputToIndexInputMatrix,
-            pinVol,
+            m_InputTexture->GetTexture(),
             poutVol,
-            pDVF,
-            isLinear);
+            dvfTextures.m_Handles);
 }
 
 } // end namespace rtk

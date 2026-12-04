@@ -25,6 +25,7 @@
 
 #  include "rtkForwardProjectionImageFilter.h"
 #  include "itkCudaInPlaceImageFilter.h"
+#  include "itkCudaTextureManager.h"
 #  include "itkCudaUtil.h"
 #  include "RTKExport.h"
 
@@ -112,7 +113,9 @@ protected:
   GPUGenerateData();
 
 private:
-  double m_StepSize;
+  double                           m_StepSize;
+  itk::CudaTextureManager::Pointer m_VolumeTexture;
+  itk::CudaTextureManager::Pointer m_DVFTexture;
 }; // end of class
 
 } // end namespace rtk
