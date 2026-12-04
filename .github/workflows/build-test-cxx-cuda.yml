@@ -4,7 +4,7 @@ on: [push,pull_request]
 
 env:
   itk-git-tag: "v5.4.8"
-  itk-module-deps: "CudaCommon@main"
+  itk-module-deps: "CudaCommon@CudaTextureManager"
 
 concurrency:
   group: '${{ github.workflow }}@${{ github.head_ref || github.run_id }}'
@@ -48,6 +48,12 @@ jobs:
         git clone https://github.com/InsightSoftwareConsortium/ITK.git
         cd ITK
         git checkout ${{ env.itk-git-tag }}
+
+    # Temporary, until RTKConsortium/ITKCudaCommon#131 is merged: ITK only overrides the
+    # tag of a remote module, so clone the branch, which ITK keeps since it is checked out.
+    - name: Download CudaCommon
+      run: |
+        git clone -b CudaTextureManager https://github.com/axel-grc/ITKCudaCommon.git ../ITK/Modules/Remote/CudaCommon
 
     - name: Build ITK
       if: matrix.os != 'windows'
