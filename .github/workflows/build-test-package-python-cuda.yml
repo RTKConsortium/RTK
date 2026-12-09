@@ -71,7 +71,10 @@ jobs:
         LIBCUBLAS=`basename /home/srit/Downloads/cuda${CUDA_VERSION}/targets/x86_64-linux/lib/libcublas.so.${CUDA_VERSION_MAJOR}*`
         LIBCUBLASLT=`basename /home/srit/Downloads/cuda${CUDA_VERSION}/targets/x86_64-linux/lib/libcublasLt.so.${CUDA_VERSION_MAJOR}*`
         LIBCUFFT=`basename /home/srit/Downloads/cuda${CUDA_VERSION}/targets/x86_64-linux/lib/libcufft.so.$((${CUDA_VERSION_MAJOR}-1))*`
-        sed -i "s/dependencies = \[/dependencies = [ \"itk-cudacommon-cuda${CUDA_VERSION}  == 2.2.*\",/g" pyproject.toml
+        # Restrict cuda-toolkit, and so the CUDA libraries of the cuda extra, to the
+        # CUDA major version of the build, e.g. ">= 12.8, < 13" for CUDA 12.8.
+        CUDA_TOOLKIT_RANGE=">= ${CUDA_VERSION_MAJOR}.${CUDA_VERSION_MINOR}, < $((CUDA_VERSION_MAJOR + 1))"
+        sed -i "s/dependencies = \[/dependencies = [ \"itk-cudacommon-cuda${CUDA_VERSION}  == 2.2.*\", \"cuda-toolkit ${CUDA_TOOLKIT_RANGE}\",/g" pyproject.toml
         sed -i "s/itk-rtk/itk-rtk-cuda${CUDA_VERSION}/g" pyproject.toml
 
         ./dockcross-manylinux-download-cache-and-build-module-wheels.sh "${CMAKE_OPTIONS[@]}" -x "libcuda.so.1;${LIBCUDART};${LIBCUBLAS};${LIBCUBLASLT};${LIBCUFFT}" cp3${{ matrix.python3-minor-version }}
@@ -184,7 +187,10 @@ jobs:
         $PACKAGE_NAME = "itk-rtk-cuda${CUDA_VERSION}"
         $PYPROJECT_CONTENT = Get-Content -Path pyproject.toml
         $PYPROJECT_CONTENT = $PYPROJECT_CONTENT -replace "itk-rtk", $PACKAGE_NAME
-        $PYPROJECT_CONTENT = $PYPROJECT_CONTENT -replace "dependencies = \[","dependencies = [""itk-cudacommon-cuda${CUDA_VERSION}  == 2.2.*"","
+        # Restrict cuda-toolkit, and so the CUDA libraries of the cuda extra, to the
+        # CUDA major version of the build, e.g. ">= 12.8, < 13" for CUDA 12.8.
+        $CUDA_TOOLKIT_RANGE = ">= ${CUDA_VERSION_MAJOR}.${CUDA_VERSION_MINOR}, < $([int]$CUDA_VERSION_MAJOR + 1)"
+        $PYPROJECT_CONTENT = $PYPROJECT_CONTENT -replace "dependencies = \[","dependencies = [""itk-cudacommon-cuda${CUDA_VERSION}  == 2.2.*"", ""cuda-toolkit ${CUDA_TOOLKIT_RANGE}"","
         $PYPROJECT_CONTENT | Set-Content -Path pyproject.toml
 
         # Use the same Turing target as the Linux wheels.
@@ -269,34 +275,23 @@ jobs:
       run: |
         python -m venv .test-venv
         CUDA_VERSION="${{ matrix.cuda-version }}"
-        CUDA_VERSION_MAJOR=$(echo "$CUDA_VERSION" | cut -b1-2)
-        CUDA_VERSION_MINOR=$(echo "$CUDA_VERSION" | cut -b3-)
         if [[ "${{ matrix.os }}" == "linux" ]]; then
-          export LD_LIBRARY_PATH="/home/srit/Downloads/cuda${CUDA_VERSION}/targets/x86_64-linux/lib:$LD_LIBRARY_PATH"
           source .test-venv/bin/activate
           wheel=$(find wheels -name "itk_rtk_cuda${CUDA_VERSION}*cp311-*manylinux_2_28_x86_64.whl" -type f | head -1)
         else
-          CUDA_BIN_PATH="C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v${CUDA_VERSION_MAJOR}.${CUDA_VERSION_MINOR}/bin"
-          export PATH="$(cygpath -u "$CUDA_BIN_PATH"):$PATH"
-          if [[ "$CUDA_VERSION_MAJOR" -ge 13 ]]; then
-            CUDA_BIN_PATH="${CUDA_BIN_PATH}/x64"
-          fi
-          export PATH="$(cygpath -u "$CUDA_BIN_PATH"):$PATH"
           source .test-venv/Scripts/activate
-
-          # Register the CUDA DLL directory via a .pth file so site.py adds it to the
-          # process DLL search path before any extension module is loaded.
-          site_packages=$(python -c "import sysconfig; print(sysconfig.get_path('purelib'))")
-          echo "import os; os._rtk_cuda_dll_directory = os.add_dll_directory('${CUDA_BIN_PATH}')" > "${site_packages}/cuda_dll.pth"
           wheel=$(find wheels -name "itk_rtk_cuda${CUDA_VERSION}*cp311-*win_amd64.whl" -type f | head -1)
         fi
 
         # Ensure virtualenv is deactivated and removed on script exit
         trap 'deactivate; rm -rf .test-venv' EXIT
 
-        echo "Installing wheel: $wheel"
+        # Use the CUDA libraries of the cuda extra instead of the runner's CUDA.
+        # pip's cache keeps them on the self-hosted runners, so they are
+        # downloaded once and then only installed.
+        echo "Installing wheel: ${wheel}[cuda]"
         python -m pip install --upgrade pip
-        python -m pip install --group test "$wheel"
+        python -m pip install --group test "${wheel}[cuda]"
 
         # Run tests with warning detection.
         # SWIG < 4.4 triggers the Py_LIMITED_API "builtin type swig…" warning when

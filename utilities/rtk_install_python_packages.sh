@@ -4,7 +4,8 @@
 # ITK Python package). Symlinks hand-written Python to the source (live edits)
 # and makes DEST_DIR importable via a .pth. Does not build ITK; ITK_DIR is the
 # ITK build tree (with Python wrapping). When RTK_USE_CUDA=ON, CudaCommon's
-# wrapping must already be in DEST_DIR. CMAKE_BUILD_TYPE (Release by default)
+# wrapping must already be in DEST_DIR, and cuda-pathfinder is installed with
+# pip. CMAKE_BUILD_TYPE (Release by default)
 # should match the configuration of ITK.
 # Set inputs via environment variables, e.g.:
 #   ITK_DIR=/path/to/itk/build DEST_DIR=/path/to/python_packages \
@@ -87,6 +88,10 @@ if [ "$RTK_USE_CUDA" = "ON" ]; then
     echo "and run this script again." >&2
     exit 1
   fi
+
+  # The CUDA wrapping loads the CUDA libraries with cuda-pathfinder, a
+  # dependency of the pip packages that CMake does not install.
+  "$PYTHON" -c "import cuda.pathfinder" 2>/dev/null || "$PYTHON" -m pip install "cuda-pathfinder>=1.3.4,==1.*"
 fi
 
 # Configure, build and install RTK. PY_SITE_PACKAGES_PATH merges the wrapping

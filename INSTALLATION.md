@@ -52,9 +52,13 @@ python -m pip install itk-rtk
 ```
 The same operating systems and Python versions are supported as ITK's packages, see the list on [Pypi](https://pypi.org/project/itk-rtk).
 
-We also provide pre-compiled [CUDA](https://developer.nvidia.com/cuda-toolkit) packages for Windows and Linux. They require an installed version of CUDA compatible with the package. Currently, RTK is available for CUDA 12.4 on Windows and Linux via:
+We also provide pre-compiled [CUDA](https://developer.nvidia.com/cuda-toolkit) packages for Windows and Linux. Currently, RTK is available for CUDA 12.8 and 13.0 on Windows and Linux, as `itk-rtk-cuda128` and `itk-rtk-cuda130`. For example, for CUDA 12.8:
 ```
-python -m pip install itk-rtk-cuda124
+python -m pip install itk-rtk-cuda128
+```
+These packages require an NVIDIA driver supporting their CUDA version and the CUDA libraries of that version, either from a CUDA installation or from NVIDIA's Python packages, which the `cuda` extra installs:
+```
+python -m pip install "itk-rtk-cuda128[cuda]"
 ```
 **Note**: the official PyPI packages are built from the [latest RTK release](https://github.com/RTKConsortium/RTK/releases/latest) and may not include features described in the latest documentation. If you install from PyPI, consult the corresponding [stable documentation](https://docs.openrtk.org/en/stable/index.html).
 

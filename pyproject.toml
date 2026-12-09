@@ -45,6 +45,10 @@ gui = [
     "pyvista",
     "matplotlib"
 ]
+# CUDA libraries from NVIDIA's Python packages instead of a CUDA installation,
+# for the packages built with CUDA. Their dependency on cuda-toolkit, a package
+# without libraries, restricts it to the CUDA major version of their build.
+cuda = ["cuda-toolkit[cudart,cublas,cufft]"]
 
 [project.scripts]
 rtkadmmtotalvariation = "itk.rtkadmmtotalvariation:main"
