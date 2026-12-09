@@ -18,14 +18,9 @@ jobs:
     strategy:
       max-parallel: 2
       matrix:
-        python3-minor-version: ${{ github.event_name == 'pull_request' && fromJSON('["11"]') || fromJSON('["9","10","11"]') }}
-        manylinux-platform: ${{ github.event_name == 'pull_request' && fromJSON('["_2_28-x64"]') || fromJSON('["_2_28-x64","2014-x64"]') }}
-        cuda-version: ${{ github.event_name == 'pull_request' && fromJSON('["128"]') || fromJSON('["118","128","130"]') }}
-        exclude:
-          - manylinux-platform: "2014-x64"
-            cuda-version: "128"
-          - manylinux-platform: "2014-x64"
-            cuda-version: "130"
+        python3-minor-version: ${{ github.event_name == 'pull_request' && fromJSON('["11"]') || fromJSON('["10","11"]') }}
+        manylinux-platform: ["_2_28-x64"]
+        cuda-version: ${{ github.event_name == 'pull_request' && fromJSON('["128"]') || fromJSON('["128","130"]') }}
 
     steps:
     - uses: actions/checkout@v5
@@ -65,10 +60,6 @@ jobs:
         fi
 
         MANYLINUX_PLATFORM=${{ matrix.manylinux-platform }}
-        if test ${MANYLINUX_PLATFORM} == "_2_28-x64" && test ${CUDA_VERSION} -lt 120; then
-          export IMAGE_TAG=20230106-1aeaea0
-          CMAKE_OPTIONS="${CMAKE_OPTIONS} -DITK_USE_PYTHON_LIMITED_API=FALSE"
-        fi
         CMAKE_OPTIONS=(--cmake_options "${CMAKE_OPTIONS}")
         echo "Manylinux platform ${MANYLINUX_PLATFORM}"
         rm -rf ITKPythonPackage
@@ -114,7 +105,7 @@ jobs:
     strategy:
       max-parallel: 2
       matrix:
-        python3-minor-version: ${{ github.event_name == 'pull_request' && fromJSON('["11"]') || fromJSON('["9","10","11"]') }}
+        python3-minor-version: ${{ github.event_name == 'pull_request' && fromJSON('["11"]') || fromJSON('["10","11"]') }}
         cuda-version: ${{ github.event_name == 'pull_request' && fromJSON('["128"]') || fromJSON('["128","130"]') }}
 
     steps:
@@ -257,10 +248,7 @@ jobs:
     strategy:
       matrix:
         os: [linux, windows]
-        cuda-version: ${{ github.event_name == 'pull_request' && fromJSON('["128"]') || fromJSON('["118","128","130"]') }}
-        exclude:
-          - os: windows
-            cuda-version: "118"
+        cuda-version: ${{ github.event_name == 'pull_request' && fromJSON('["128"]') || fromJSON('["128","130"]') }}
     runs-on: [self-hosted, "${{ matrix.os }}"]
 
     steps:
