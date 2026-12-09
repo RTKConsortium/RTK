@@ -47,6 +47,10 @@ class ITK_TEMPLATE_EXPORT ParkerShortScanImageFilter : public itk::InPlaceImageF
 public:
   ITK_DISALLOW_COPY_AND_MOVE(ParkerShortScanImageFilter);
 
+  /** The third dimension indexes the projections. */
+  static_assert(TInputImage::ImageDimension == 3 && TOutputImage::ImageDimension == 3,
+                "ParkerShortScanImageFilter requires 3D images.");
+
   /** Standard class type alias. */
   using Self = ParkerShortScanImageFilter;
   using Superclass = itk::ImageToImageFilter<TInputImage, TOutputImage>;
