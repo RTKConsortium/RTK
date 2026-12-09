@@ -42,6 +42,10 @@ class ITK_TEMPLATE_EXPORT MaskCollimationImageFilter : public itk::InPlaceImageF
 public:
   ITK_DISALLOW_COPY_AND_MOVE(MaskCollimationImageFilter);
 
+  /** The third dimension indexes the projections. */
+  static_assert(TInputImage::ImageDimension == 3 && TOutputImage::ImageDimension == 3,
+                "MaskCollimationImageFilter requires 3D images.");
+
   /** Standard class type alias. */
   using Self = MaskCollimationImageFilter;
   using Superclass = itk::InPlaceImageFilter<TInputImage, TOutputImage>;

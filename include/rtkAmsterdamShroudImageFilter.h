@@ -84,6 +84,9 @@ class ITK_TEMPLATE_EXPORT AmsterdamShroudImageFilter
 public:
   ITK_DISALLOW_COPY_AND_MOVE(AmsterdamShroudImageFilter);
 
+  /** The third dimension indexes the projections. */
+  static_assert(TInputImage::ImageDimension == 3, "AmsterdamShroudImageFilter requires 3D input images.");
+
   /** Standard class type alias. */
   using Self = AmsterdamShroudImageFilter;
   using Superclass = itk::ImageToImageFilter<TInputImage, itk::Image<double, TInputImage::ImageDimension - 1>>;
