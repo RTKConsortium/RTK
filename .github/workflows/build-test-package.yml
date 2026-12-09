@@ -14,7 +14,7 @@ jobs:
     uses: InsightSoftwareConsortium/ITKRemoteModuleBuildTestPackageAction/.github/workflows/build-test-package-python.yml@v5.4.8
     with:
       cmake-options: '-DRTK_BUILD_APPLICATIONS:BOOL=OFF'
-      python3-minor-versions: ${{ github.event_name == 'pull_request' && '["11"]' || '["9","10","11"]' }}
+      python3-minor-versions: ${{ github.event_name == 'pull_request' && '["11"]' || '["10","11"]' }}
       itk-python-package-tag: 'release-5.4'
     secrets:
       pypi_password: ${{ secrets.pypi_password }}
