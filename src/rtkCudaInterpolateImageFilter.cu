@@ -25,7 +25,6 @@
 // cuda includes
 #include <cuda.h>
 #include <cublas_v2.h>
-#include <limits>
 #include <cuda_runtime.h>
 
 void
@@ -37,13 +36,6 @@ CUDA_interpolation(const itk::SizeValueType inputSize[4],
 {
   // CUDA device pointers
   itk::SizeValueType nVoxelsOutput = inputSize[0] * inputSize[1] * inputSize[2];
-
-#if CUBLAS_VER_MAJOR < 12
-  if (nVoxelsOutput > static_cast<itk::SizeValueType>(std::numeric_limits<int>::max()))
-  {
-    itkGenericExceptionMacro(<< "Operations with more than INT_MAX elements require cuBLAS 12 or newer.");
-  }
-#endif
 
   cublasHandle_t handle;
   cublasCreate(&handle);
@@ -61,11 +53,7 @@ CUDA_interpolation(const itk::SizeValueType inputSize[4],
       const float * p = input + phase * nVoxelsOutput;
 
       // Add "weight" times the "phase"-th volume in the input to the output
-#if CUBLAS_VER_MAJOR < 12
-      cublasSaxpy(handle, (int)nVoxelsOutput, &weight, p, 1, output, 1);
-#else
       cublasSaxpy_64(handle, nVoxelsOutput, &weight, p, 1, output, 1);
-#endif
     }
   }
 
