@@ -25,7 +25,6 @@
 // cuda includes
 #include <cuda.h>
 #include <cublas_v2.h>
-#include <limits>
 #include <cuda_runtime.h>
 
 void
@@ -36,13 +35,6 @@ CUDA_splat(const itk::SizeValueType outputSize[4],
            float **                 weights)
 {
   size_t numel = static_cast<size_t>(outputSize[0]) * outputSize[1] * outputSize[2];
-
-#if CUBLAS_VER_MAJOR < 12
-  if (numel > static_cast<size_t>(std::numeric_limits<int>::max()))
-  {
-    itkGenericExceptionMacro(<< "Operations with more than INT_MAX elements require cuBLAS 12 or newer.");
-  }
-#endif
 
   cublasHandle_t handle;
   cublasCreate(&handle);
@@ -56,11 +48,7 @@ CUDA_splat(const itk::SizeValueType outputSize[4],
       float * p = output + phase * numel;
 
       // Add "weight" times the input to the "phase"-th volume in the output
-#if CUBLAS_VER_MAJOR < 12
-      cublasSaxpy(handle, (int)numel, &weight, input, 1, p, 1);
-#else
       cublasSaxpy_64(handle, numel, &weight, input, 1, p, 1);
-#endif
     }
   }
 
