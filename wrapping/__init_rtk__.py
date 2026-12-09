@@ -1,8 +1,20 @@
+import contextlib
 import sys
 import importlib
 
 itk_module = sys.modules["itk"]
 rtk_module = getattr(itk_module, "RTK")
+
+# Only RTK built with CUDA depends on CudaCommon.
+if "CudaCommon" in importlib.import_module("itk.Configuration.RTKConfig").depends:
+    from cuda.pathfinder import DynamicLibNotFoundError, load_nvidia_dynamic_lib
+
+    # Load the CUDA runtime, cuBLAS and cuFFT before the wrapped libraries that
+    # need them: from NVIDIA's Python packages (ctk extra) if installed,
+    # otherwise from conda or the system.
+    for cuda_library in ("cudart", "cublas", "cufft"):
+        with contextlib.suppress(DynamicLibNotFoundError):
+            load_nvidia_dynamic_lib(cuda_library)
 
 # Load the CMake-generated version and assign it to `itk.RTK.__version__`.
 rtk_version = importlib.import_module("itk.rtkConfig").RTK_GLOBAL_VERSION_STRING
