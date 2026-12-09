@@ -55,19 +55,11 @@ CUDA_linear_interpolate_along_fourth_dimension(itk::SizeValueType inputSize[4],
 
   // Add it weightInf times the frameInf to the output
   const float * pinf = input + frameInf * numel;
-#if CUDA_VERSION < 12000
-  cublasSaxpy(handle, (int)numel, &wInf, pinf, 1, output, 1);
-#else
   cublasSaxpy_64(handle, numel, &wInf, pinf, 1, output, 1);
-#endif
 
   // Add it weightSup times the frameSup to the output
   const float * psup = input + frameSup * numel;
-#if CUDA_VERSION < 12000
-  cublasSaxpy(handle, (int)numel, &wSup, psup, 1, output, 1);
-#else
   cublasSaxpy_64(handle, numel, &wSup, psup, 1, output, 1);
-#endif
 
   // Destroy Cublas context
   cublasDestroy(handle);
