@@ -42,6 +42,7 @@ rtkvariancereconstructiontest(int, char *[])
   // Constant image sources
   using ConstantImageSourceType = rtk::ConstantImageSource<OutputImageType>;
   auto tomographySource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
   auto origin = itk::MakePoint(-7.5, 0., -7.5);
 #if FAST_TESTS_NO_CHECKS
   auto size = itk::MakeSize(2, 2, 2);
@@ -76,6 +77,7 @@ rtkvariancereconstructiontest(int, char *[])
 
   // Shepp Logan projections filter
   auto slp = rtk::SheppLoganPhantomFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(slp, SheppLoganPhantomFilter, ProjectGeometricPhantomImageFilter);
   slp->SetInput(projectionsSource->GetOutput());
   slp->SetGeometry(geometry);
   slp->SetPhantomScale(8.);
@@ -103,6 +105,7 @@ rtkvariancereconstructiontest(int, char *[])
 
   // FDK reconstruction
   auto feldkamp = rtk::FDKConeBeamReconstructionFilter<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(feldkamp, FDKConeBeamReconstructionFilter, InPlaceImageFilter);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(tomographySource->Update());
   feldkamp->SetInput(0, tomographySource->GetOutput());
   feldkamp->SetInput(1, noisy->GetOutput());
@@ -146,6 +149,7 @@ rtkvariancereconstructiontest(int, char *[])
   TRY_AND_EXIT_ON_ITK_EXCEPTION(addSquare->Update());
 
   auto variance = rtk::FDKVarianceReconstructionFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(variance, FDKVarianceReconstructionFilter, InPlaceImageFilter);
   variance->SetGeometry(geometry);
   variance->SetInput(0, tomographySource->GetOutput());
   variance->SetInput(1, slp->GetOutput());

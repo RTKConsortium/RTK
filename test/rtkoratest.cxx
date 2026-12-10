@@ -39,6 +39,7 @@ rtkoratest(int argc, char * argv[])
   filenames.emplace_back(argv[1]);
   rtk::OraGeometryReader::Pointer geoTargReader;
   geoTargReader = rtk::OraGeometryReader::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(geoTargReader, OraGeometryReader, LightProcessObject);
   geoTargReader->SetProjectionsFileNames(filenames);
   const rtk::OraGeometryReader::MarginVectorType collimationMargin(0.);
   geoTargReader->SetCollimationMargin(collimationMargin);
@@ -48,6 +49,7 @@ rtkoratest(int argc, char * argv[])
   // Reference geometry
   rtk::ThreeDCircularProjectionGeometryXMLFileReader::Pointer geoRefReader;
   geoRefReader = rtk::ThreeDCircularProjectionGeometryXMLFileReader::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(geoRefReader, ThreeDCircularProjectionGeometryXMLFileReader, LightProcessObject);
   geoRefReader->SetFilename(argv[2]);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(geoRefReader->GenerateOutputInformation())
   ITK_TEST_EXPECT_TRUE(geoRefReader->GetModifiableGeometry() == geoRefReader->GetOutputObject());
@@ -103,6 +105,7 @@ rtkoratest(int argc, char * argv[])
   // Projections reader
   using ReaderType = rtk::ProjectionsReader<ImageType>;
   auto reader = ReaderType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(reader, ProjectionsReader, ImageSource);
   reader->SetFileNames(filenames);
   ReaderType::OutputImageSpacingType spacing;
   spacing[0] = 1.;
@@ -120,6 +123,7 @@ rtkoratest(int argc, char * argv[])
 
   // Create projection image filter
   auto ofm = rtk::MaskCollimationImageFilter<ImageType, ImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(ofm, MaskCollimationImageFilter, InPlaceImageFilter);
   ofm->SetInput(reader->GetOutput());
   ofm->SetGeometry(geoTargReader->GetModifiableGeometry());
   ofm->SetRotationAxisIndex(1); // default value, no getter

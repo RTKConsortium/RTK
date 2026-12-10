@@ -44,6 +44,8 @@ rtkconjugategradientreconstructiontest(int, char *[])
   // Constant image sources
   using ConstantImageSourceType = rtk::ConstantImageSource<OutputImageType>;
   auto tomographySource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
+
   auto origin = itk::MakePoint(-127., -127., -127.);
 #if FAST_TESTS_NO_CHECKS
   auto spacing = itk::MakeVector(252., 252., 252.);
@@ -81,6 +83,8 @@ rtkconjugategradientreconstructiontest(int, char *[])
   REIType::Pointer rei;
 
   rei = REIType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(rei, RayEllipsoidIntersectionImageFilter, RayConvexIntersectionImageFilter);
+
   rei->SetAngle(0.);
   rei->SetDensity(1.);
   rei->SetCenter({});
@@ -93,12 +97,17 @@ rtkconjugategradientreconstructiontest(int, char *[])
 
   // Create REFERENCE object (3D ellipsoid).
   auto dsl = rtk::DrawEllipsoidImageFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dsl, DrawEllipsoidImageFilter, DrawConvexImageFilter);
+
   dsl->SetInput(tomographySource->GetOutput());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(dsl->Update())
 
   // ConjugateGradient reconstruction filtering
   using ConjugateGradientType = rtk::ConjugateGradientConeBeamReconstructionFilter<OutputImageType>;
   auto conjugategradient = ConjugateGradientType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(
+    conjugategradient, ConjugateGradientConeBeamReconstructionFilter, IterativeConeBeamReconstructionFilter);
+
   conjugategradient->SetInput(tomographySource->GetOutput());
   conjugategradient->SetInput(1, rei->GetOutput());
   conjugategradient->SetGeometry(geometry);

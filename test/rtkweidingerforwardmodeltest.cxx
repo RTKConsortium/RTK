@@ -98,6 +98,7 @@ rtkweidingerforwardmodeltest(int argc, char * argv[])
                                                                 TMeasuredProjections,
                                                                 TIncidentSpectrum,
                                                                 TProjections>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(weidingerForward, WeidingerForwardModelImageFilter, ImageToImageFilter);
 
   // Set its inputs
   weidingerForward->SetInputDecomposedProjections(decomposedProjectionsReader->GetOutput());

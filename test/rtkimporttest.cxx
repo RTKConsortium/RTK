@@ -113,6 +113,7 @@ rtkimporttest(int, char *[])
 
   using VolImportType = rtk::ImportImageFilter<itk::Image<unsigned int, 2>>;
   auto vol = VolImportType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(vol, ImportImageFilter, ImageSource);
   vol->SetRegion(volRegion);
   const VolImportType::SpacingType spacing = itk::MakeVector(1.0, 1.0);
   vol->SetSpacing(spacing);

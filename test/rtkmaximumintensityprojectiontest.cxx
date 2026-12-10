@@ -9,6 +9,7 @@
 #include <itkImageRegionIterator.h>
 #include <itkImageRegionSplitterDirection.h>
 #include <itkShiftScaleImageFilter.h>
+#include <itkTestingMacros.h>
 
 
 /**
@@ -33,6 +34,7 @@ rtkmaximumintensityprojectiontest(int, char *[])
   using ConstantImageSourceType = rtk::ConstantImageSource<OutputImageType>;
   // Create MIP Forward Projector volume input.
   auto volInput = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(volInput, ConstantImageSource, ImageSource);
 
   auto origin = itk::MakePoint(0., 0., 0.);
   auto size = itk::MakeSize(64, 64, 64);
@@ -60,6 +62,7 @@ rtkmaximumintensityprojectiontest(int, char *[])
   std::cout << "\n\n****** Case 1: JosephForwardProjection filter with custom MIP functions ******" << std::endl;
   using JFPType = rtk::JosephForwardProjectionImageFilter<OutputImageType, OutputImageType>;
   auto jfp = rtk::JosephForwardProjectionImageFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(jfp, JosephForwardProjectionImageFilter, ForwardProjectionImageFilter);
   jfp->SetInput(projInput->GetOutput());
   jfp->SetInput(1, volInput->GetOutput());
 
@@ -129,6 +132,7 @@ rtkmaximumintensityprojectiontest(int, char *[])
   std::cout << "\n\n****** Case 2: MaximumIntensityProjection (MIP) filter ******" << std::endl;
   using MIPType = rtk::MaximumIntensityProjectionImageFilter<OutputImageType, OutputImageType>;
   MIPType::Pointer mipfp = MIPType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(mipfp, MaximumIntensityProjectionImageFilter, JosephForwardProjectionImageFilter);
   mipfp->SetInput(projInput->GetOutput());
   mipfp->SetInput(1, volInput->GetOutput());
 

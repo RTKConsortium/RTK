@@ -43,6 +43,11 @@ rtklagcorrectiontest(int, char *[])
 #endif
 
   auto lagcorr = LCImageFilterType::New();
+#ifdef USE_CUDA
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(lagcorr, CudaLagCorrectionImageFilter, CudaInPlaceImageFilter);
+#else
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(lagcorr, LagCorrectionImageFilter, InPlaceImageFilter);
+#endif
 
   auto size = itk::MakeSize(650, 700, 1);
 
@@ -114,6 +119,7 @@ rtklagcorrectiontest(int, char *[])
   // region is requested after the output information has been updated, as a
   // downstream filter would do, because GenerateOutputInformation resets it.
   auto cpuStackFilter = CpuFilterType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(cpuStackFilter, LagCorrectionImageFilter, InPlaceImageFilter);
   cpuStackFilter->SetCoefficients(a, b);
   auto cudaStackFilter = rtk::CudaLagCorrectionImageFilter::New();
   cudaStackFilter->SetCoefficients(a, b);

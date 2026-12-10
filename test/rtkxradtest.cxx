@@ -33,6 +33,7 @@ rtkxradtest(int argc, char * argv[])
   // Elekta geometry
   rtk::XRadGeometryReader::Pointer geoTargReader;
   geoTargReader = rtk::XRadGeometryReader::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(geoTargReader, XRadGeometryReader, LightProcessObject);
   geoTargReader->SetImageFileName(argv[1]);
   ITK_TEST_SET_GET_VALUE(std::string(argv[1]), geoTargReader->GetImageFileName());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(geoTargReader->UpdateOutputData());
@@ -40,6 +41,7 @@ rtkxradtest(int argc, char * argv[])
   // Reference geometry
   rtk::ThreeDCircularProjectionGeometryXMLFileReader::Pointer geoRefReader;
   geoRefReader = rtk::ThreeDCircularProjectionGeometryXMLFileReader::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(geoRefReader, ThreeDCircularProjectionGeometryXMLFileReader, LightProcessObject);
   geoRefReader->SetFilename(argv[3]);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(geoRefReader->GenerateOutputInformation())
 
@@ -52,7 +54,8 @@ rtkxradtest(int argc, char * argv[])
 
   // Elekta projections reader
   using ReaderType = rtk::ProjectionsReader<ImageType>;
-  auto                     reader = ReaderType::New();
+  auto reader = ReaderType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(reader, ProjectionsReader, ImageSource);
   std::vector<std::string> fileNames;
   fileNames.emplace_back(argv[2]);
   reader->SetFileNames(fileNames);

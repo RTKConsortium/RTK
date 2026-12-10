@@ -2,6 +2,8 @@
 #include "rtkMacro.h"
 #include "rtkProjectionsReader.h"
 
+#include <itkTestingMacros.h>
+
 /**
  * \file rtkedftest.cxx
  *
@@ -29,7 +31,8 @@ rtkedftest(int argc, char * argv[])
 
   // 1. ESRF / Edf projections reader
   using ReaderType = rtk::ProjectionsReader<ImageType>;
-  auto                     reader = ReaderType::New();
+  auto reader = ReaderType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(reader, ProjectionsReader, ImageSource);
   std::vector<std::string> fileNames;
   fileNames.emplace_back(argv[1]);
   reader->SetFileNames(fileNames);

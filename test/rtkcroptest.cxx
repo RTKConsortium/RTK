@@ -1,6 +1,8 @@
 #include "rtkTestConfiguration.h"
 #include "rtkCudaCropImageFilter.h"
 
+#include <itkTestingMacros.h>
+
 /**
  * \file rtkcroptest.cxx
  * \brief Functional test for the classes performing crop filtering
@@ -18,6 +20,7 @@ rtkcroptest(int, char *[])
   image->FillBuffer(12.3);
 
   auto crop = rtk::CudaCropImageFilter::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(crop, CudaCropImageFilter, CropImageFilter);
   crop->SetInput(image);
   crop->SetLowerBoundaryCropSize(itk::MakeSize(1, 1, 1));
   crop->SetUpperBoundaryCropSize(itk::MakeSize(10, 10, 10));

@@ -65,6 +65,8 @@ rtkdecomposespectralprojectionstest(int argc, char * argv[])
   // Constant image source for the analytical projections calculation
 
   auto projectionsSource = rtk::ConstantImageSource<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(projectionsSource, ConstantImageSource, ImageSource);
+
   auto origin = itk::MakePoint(-255., -0.5, -255.);
 #if FAST_TESTS_NO_CHECKS
   auto spacing = itk::MakeVector(504., 504., 504.);
@@ -99,6 +101,8 @@ rtkdecomposespectralprojectionstest(int argc, char * argv[])
   using REIType = rtk::RayEllipsoidIntersectionImageFilter<OutputImageType, OutputImageType>;
   REIType::Pointer rei;
   rei = REIType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(rei, RayEllipsoidIntersectionImageFilter, RayConvexIntersectionImageFilter);
+
   for (unsigned int material = 0; material < 3; material++)
   {
     auto semiprincipalaxis = itk::MakeVector(10., 10., 10.);
@@ -152,6 +156,8 @@ rtkdecomposespectralprojectionstest(int argc, char * argv[])
   using ForwardModelType =
     rtk::SpectralForwardModelImageFilter<DecomposedProjectionsType, MeasuredProjectionsType, IncidentSpectrumImageType>;
   auto forward = ForwardModelType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(forward, SpectralForwardModelImageFilter, InPlaceImageFilter);
+
   forward->SetInputDecomposedProjections(decomposed);
   forward->SetInputMeasuredProjections(measuredProjections);
   forward->SetInputIncidentSpectrum(incidentSpectrumReader->GetOutput());
@@ -196,6 +202,8 @@ rtkdecomposespectralprojectionstest(int argc, char * argv[])
   auto simplex = rtk::SimplexSpectralProjectionsDecompositionImageFilter<DecomposedProjectionsType,
                                                                          MeasuredProjectionsType,
                                                                          IncidentSpectrumImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(simplex, SimplexSpectralProjectionsDecompositionImageFilter, ImageToImageFilter);
+
   simplex->SetInputDecomposedProjections(initialDecomposedProjections);
   simplex->SetInputMeasuredProjections(forward->GetOutput());
   simplex->SetInputIncidentSpectrum(incidentSpectrumReader->GetOutput());

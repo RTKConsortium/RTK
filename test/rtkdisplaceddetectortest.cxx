@@ -46,6 +46,7 @@ rtkdisplaceddetectortest(int, char *[])
   // Constant image sources
   using ConstantImageSourceType = rtk::ConstantImageSource<OutputImageType>;
   auto tomographySource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
   auto origin = itk::MakePoint(-127., -127., -127.);
 #if FAST_TESTS_NO_CHECKS
   auto size = itk::MakeSize(2, 2, 2);
@@ -75,6 +76,7 @@ rtkdisplaceddetectortest(int, char *[])
 
   // Shepp Logan projections filter
   auto slp = rtk::SheppLoganPhantomFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(slp, SheppLoganPhantomFilter, ProjectGeometricPhantomImageFilter);
   slp->SetInput(projectionsSource->GetOutput());
 
   // Displaced detector weighting
@@ -84,6 +86,11 @@ rtkdisplaceddetectortest(int, char *[])
   using DDFType = rtk::DisplacedDetectorImageFilter<OutputImageType>;
 #endif
   auto ddf = DDFType::New();
+#ifdef USE_CUDA
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(ddf, CudaDisplacedDetectorImageFilter, CudaInPlaceImageFilter);
+#else
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(ddf, DisplacedDetectorImageFilter, InPlaceImageFilter);
+#endif
   ddf->SetInput(slp->GetOutput());
   // Projections must be padded on the truncated side for FDK (default)
   constexpr bool padOnTruncatedSide = true;
@@ -92,11 +99,13 @@ rtkdisplaceddetectortest(int, char *[])
 
   // Create a reference object (in this case a 3D phantom reference).
   auto dsl = rtk::DrawSheppLoganFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dsl, DrawSheppLoganFilter, DrawGeometricPhantomImageFilter);
   dsl->SetInput(tomographySource->GetOutput());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(dsl->Update());
 
   // FDK reconstruction filtering
   auto feldkamp = rtk::FDKConeBeamReconstructionFilter<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(feldkamp, FDKConeBeamReconstructionFilter, InPlaceImageFilter);
   feldkamp->SetInput(0, tomographySource->GetOutput());
   feldkamp->SetInput(1, ddf->GetOutput());
 

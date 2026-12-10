@@ -113,6 +113,7 @@ rtkconjugategradienttest(int, char *[])
   // Random and constant image sources
   auto randomVolumeSource = itk::RandomImageSource<OutputImageType>::New();
   auto constantVolumeSource = rtk::ConstantImageSource<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(constantVolumeSource, ConstantImageSource, ImageSource);
 
   // Volume metadata
   auto origin = itk::MakePoint(-127., -127., -127.);
@@ -142,6 +143,8 @@ rtkconjugategradienttest(int, char *[])
   // Create and set the gradient and divergence filters
   using GradientFilterType = rtk::ForwardDifferenceGradientImageFilter<OutputImageType>;
   auto gradientFilter = GradientFilterType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(gradientFilter, ForwardDifferenceGradientImageFilter, ImageToImageFilter);
+
   gradientFilter->SetInput(randomVolumeSource->GetOutput());
   bool dimsProcessed[Dimension];
   for (bool & dimProcessed : dimsProcessed)
@@ -150,6 +153,8 @@ rtkconjugategradienttest(int, char *[])
   }
   gradientFilter->SetDimensionsProcessed(dimsProcessed);
   auto divergenceFilter = rtk::BackwardDifferenceDivergenceImageFilter<GradientFilterType::OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(divergenceFilter, BackwardDifferenceDivergenceImageFilter, ImageToImageFilter);
+
   divergenceFilter->SetInput(gradientFilter->GetOutput());
 
   // Update the gradient and divergence filters
@@ -158,8 +163,11 @@ rtkconjugategradienttest(int, char *[])
   // Create and set the conjugate gradient optimizer
   // It uses the operator DivergenceOfGradientConjugateGradientOperator
   auto cg = rtk::ConjugateGradientImageFilter<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(cg, ConjugateGradientImageFilter, InPlaceImageFilter);
 
   auto cg_op = rtk::DivergenceOfGradientConjugateGradientOperator<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(cg_op, DivergenceOfGradientConjugateGradientOperator, ConjugateGradientOperator);
+
   cg->SetA(cg_op.GetPointer());
   cg->SetX(constantVolumeSource->GetOutput());
   cg->SetB(divergenceFilter->GetOutput());

@@ -1,5 +1,6 @@
 #include "rtkMacro.h"
 #include "itkRandomImageSource.h"
+#include "itkTestingMacros.h"
 #include "rtkConstantImageSource.h"
 #include "rtkCudaForwardProjectionImageFilter.h"
 #include "rtkCudaRayCastBackProjectionImageFilter.h"
@@ -45,6 +46,7 @@ rtkcudaraycastadjointoperatorstest(int, char *[])
   // Constant sources
   using ConstantImageSourceType = rtk::ConstantImageSource<OutputImageType>;
   auto constantVolumeSource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(constantVolumeSource, ConstantImageSource, ImageSource);
   auto constantProjectionsSource = ConstantImageSourceType::New();
 
   // Volume metadata
@@ -101,6 +103,7 @@ rtkcudaraycastadjointoperatorstest(int, char *[])
   std::cout << "\n\n****** CUDA ray cast Forward projector, flat panel detector ******" << std::endl;
 
   auto fw = rtk::CudaForwardProjectionImageFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(fw, CudaForwardProjectionImageFilter, ForwardProjectionImageFilter);
   fw->SetInput(0, constantProjectionsSource->GetOutput());
   fw->SetInput(1, randomVolumeSource->GetOutput());
   fw->SetGeometry(geometry);
@@ -109,6 +112,7 @@ rtkcudaraycastadjointoperatorstest(int, char *[])
   std::cout << "\n\n****** CUDA ray cast Back projector, flat panel detector ******" << std::endl;
 
   auto bp = rtk::CudaRayCastBackProjectionImageFilter::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(bp, CudaRayCastBackProjectionImageFilter, CudaInPlaceImageFilter);
   bp->SetInput(0, constantVolumeSource->GetOutput());
   bp->SetInput(1, randomProjectionsSource->GetOutput());
   bp->SetGeometry(geometry.GetPointer());

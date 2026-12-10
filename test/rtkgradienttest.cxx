@@ -127,6 +127,7 @@ rtkgradienttest(int, char *[])
   using GradientFilterType =
     rtk::ForwardDifferenceGradientImageFilter<OutputImageType, OutputPixelType, OutputPixelType, GradientImageType>;
   auto grad = GradientFilterType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(grad, ForwardDifferenceGradientImageFilter, ImageToImageFilter);
   grad->SetInput(randomVolumeSource->GetOutput());
 
   bool computeGradientAlongDim[Dimension];

@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <itkNumericTraits.h>
 #include <itkImageRegionConstIteratorWithIndex.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkzengpsftest.cxx
@@ -57,11 +58,13 @@ rtkzengpsftest(int, char *[])
   // Point source: the central voxel of a volume of 81^3 voxels of 1 mm
   constexpr unsigned int n = 81;
   auto                   volumeSource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(volumeSource, ConstantImageSource, ImageSource);
   volumeSource->SetOrigin(itk::MakePoint(-40., -40., -40.));
   volumeSource->SetSpacing(itk::MakeVector(1., 1., 1.));
   volumeSource->SetSize(itk::MakeSize(n, n, n));
   volumeSource->SetConstant(0.);
   auto point = rtk::DrawEllipsoidImageFilter<ImageType, ImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(point, DrawEllipsoidImageFilter, DrawConvexImageFilter);
   point->SetInput(volumeSource->GetOutput());
   point->SetCenter(itk::MakePoint(0., 0., 0.));
   point->SetAxis(itk::MakeVector(0.5, 0.5, 0.5));
@@ -93,6 +96,11 @@ rtkzengpsftest(int, char *[])
     geometry->AddProjection(c.distance, 0., 0.);
 
     auto zfw = ProjectorType::New();
+#ifdef USE_CUDA
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(zfw, CudaZengForwardProjectionImageFilter, CudaInPlaceImageFilter);
+#else
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(zfw, ZengForwardProjectionImageFilter, ForwardProjectionImageFilter);
+#endif
     zfw->InPlaceOff();
     zfw->SetInput(0, projectionSource->GetOutput());
     zfw->SetInput(1, point->GetOutput());

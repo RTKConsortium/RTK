@@ -27,6 +27,7 @@ rtkdisplaceddetectorcompoffsettest(int, char *[])
 
   // Constant image sources
   auto projSource = rtk::ConstantImageSource<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(projSource, ConstantImageSource, ImageSource);
   projSource->SetOrigin(itk::MakePoint(-508., -3., 0.));
   projSource->SetSpacing(itk::MakeVector(8., 2., 2.));
   projSource->SetSize(itk::MakeSize(128, 4, 4));
@@ -40,6 +41,7 @@ rtkdisplaceddetectorcompoffsettest(int, char *[])
 
   // Projections
   auto slp = rtk::SheppLoganPhantomFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(slp, SheppLoganPhantomFilter, ProjectGeometricPhantomImageFilter);
   slp->SetInput(projSource->GetOutput());
   slp->SetGeometry(geometry);
   slp->SetPhantomScale(116);
@@ -54,6 +56,8 @@ rtkdisplaceddetectorcompoffsettest(int, char *[])
 
     using OffsetDDFType = rtk::DisplacedDetectorForOffsetFieldOfViewImageFilter<OutputImageType>;
     auto cudaddf = OffsetDDFType::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(
+      cudaddf, DisplacedDetectorForOffsetFieldOfViewImageFilter, DisplacedDetectorImageFilter);
     cudaddf->SetInput(slp->GetOutput());
     cudaddf->SetGeometry(geometry);
     cudaddf->InPlaceOff();
@@ -61,6 +65,7 @@ rtkdisplaceddetectorcompoffsettest(int, char *[])
 
     using CPUDDFType = rtk::DisplacedDetectorImageFilter<OutputImageType>;
     auto cpuddf = CPUDDFType::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(cpuddf, DisplacedDetectorImageFilter, InPlaceImageFilter);
     cpuddf->SetInput(slp->GetOutput());
     cpuddf->SetGeometry(geometry);
     cpuddf->InPlaceOff();

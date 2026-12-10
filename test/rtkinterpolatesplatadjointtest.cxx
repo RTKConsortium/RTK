@@ -55,8 +55,10 @@ rtkinterpolatesplatadjointtest(int argc, char * argv[])
 
   // Constant sources
   auto constantVolumeSource = rtk::ConstantImageSource<VolumeType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(constantVolumeSource, ConstantImageSource, ImageSource);
 
   auto constantVolumeSeriesSource = rtk::ConstantImageSource<VolumeSeriesType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(constantVolumeSeriesSource, ConstantImageSource, ImageSource);
 
   // Volume metadata
   auto fourDOrigin = itk::MakePoint(-127., -127., -127., 0.);
@@ -106,6 +108,8 @@ rtkinterpolatesplatadjointtest(int argc, char * argv[])
 
   // Read the phases file
   auto phaseReader = rtk::PhasesToInterpolationWeights::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(phaseReader, PhasesToInterpolationWeights, CSVFileReaderBase);
+
   phaseReader->SetFileName(argv[1]);
   phaseReader->SetNumberOfReconstructedFrames(fourDSize[3]);
   phaseReader->Update();
@@ -113,6 +117,8 @@ rtkinterpolatesplatadjointtest(int argc, char * argv[])
   std::cout << "\n\n****** 4D to 3D (interpolation) ******" << std::endl;
 
   auto interp = rtk::InterpolatorWithKnownWeightsImageFilter<VolumeType, VolumeSeriesType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(interp, InterpolatorWithKnownWeightsImageFilter, InPlaceImageFilter);
+
   interp->SetInputVolume(constantVolumeSource->GetOutput());
   interp->SetInputVolumeSeries(randomVolumeSeriesSource->GetOutput());
   const itk::Array2D<float> weights = phaseReader->GetOutput();
@@ -126,6 +132,8 @@ rtkinterpolatesplatadjointtest(int argc, char * argv[])
   std::cout << "\n\n****** 3D to 4D (splat) ******" << std::endl;
 
   auto splat = rtk::SplatWithKnownWeightsImageFilter<VolumeSeriesType, VolumeType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(splat, SplatWithKnownWeightsImageFilter, InPlaceImageFilter);
+
   splat->SetInputVolumeSeries(constantVolumeSeriesSource->GetOutput());
   splat->SetInputVolume(randomVolumeSource->GetOutput());
   splat->SetWeights(weights);

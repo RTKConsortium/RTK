@@ -56,6 +56,7 @@ rtkfdktest(int, char *[])
   auto spacing = itk::MakeVector(2., 2., 2.);
 #endif
   auto tomographySource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
   tomographySource->SetOrigin(origin);
   tomographySource->SetSpacing(spacing);
   tomographySource->SetSize(size);
@@ -89,6 +90,7 @@ rtkfdktest(int, char *[])
 
   // Shepp Logan projections filter
   auto slp = rtk::SheppLoganPhantomFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(slp, SheppLoganPhantomFilter, ProjectGeometricPhantomImageFilter);
   slp->SetInput(projectionsSource->GetOutput());
   slp->SetGeometry(geometry);
   slp->SetPhantomScale(116);
@@ -96,6 +98,7 @@ rtkfdktest(int, char *[])
 
   // Create a reference object (in this case a 3D phantom reference).
   auto dsl = rtk::DrawSheppLoganFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dsl, DrawSheppLoganFilter, DrawGeometricPhantomImageFilter);
   dsl->SetInput(tomographySource->GetOutput());
   dsl->SetPhantomScale(116);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(dsl->Update())
@@ -107,6 +110,11 @@ rtkfdktest(int, char *[])
   using FDKType = rtk::FDKConeBeamReconstructionFilter<OutputImageType>;
 #endif
   auto feldkamp = FDKType::New();
+#ifdef USE_CUDA
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(feldkamp, CudaFDKConeBeamReconstructionFilter, FDKConeBeamReconstructionFilter);
+#else
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(feldkamp, FDKConeBeamReconstructionFilter, InPlaceImageFilter);
+#endif
   feldkamp->SetInput(0, tomographySource->GetOutput());
   feldkamp->SetInput(1, slp->GetOutput());
   feldkamp->SetGeometry(geometry);
@@ -121,6 +129,7 @@ rtkfdktest(int, char *[])
 
   // FOV
   auto fov = rtk::FieldOfViewImageFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(fov, FieldOfViewImageFilter, InPlaceImageFilter);
   fov->SetInput(0, feldkamp->GetOutput());
   fov->SetProjectionsStack(slp->GetOutput());
   fov->SetGeometry(geometry);

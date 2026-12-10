@@ -51,6 +51,8 @@ rtkfourdconjugategradienttest(int, char *[])
   using ConstantImageSourceType = rtk::ConstantImageSource<VolumeType>;
 
   auto tomographySource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
+
   auto origin = itk::MakePoint(-63., -31., -63.);
 #if FAST_TESTS_NO_CHECKS
   auto size = itk::MakeSize(8, 8, 8);
@@ -65,6 +67,8 @@ rtkfourdconjugategradienttest(int, char *[])
   tomographySource->SetConstant(0.);
 
   auto fourdSource = rtk::ConstantImageSource<VolumeSeriesType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(fourdSource, ConstantImageSource, ImageSource);
+
   auto fourDOrigin = itk::MakePoint(-63., -31., -63., 0.);
 #if FAST_TESTS_NO_CHECKS
   auto fourDSize = itk::MakeSize(8, 8, 8, 2);
@@ -215,6 +219,8 @@ rtkfourdconjugategradienttest(int, char *[])
 
   // Read the phases file
   auto phaseReader = rtk::PhasesToInterpolationWeights::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(phaseReader, PhasesToInterpolationWeights, CSVFileReaderBase);
+
   phaseReader->SetFileName(signalFileName);
   phaseReader->SetNumberOfReconstructedFrames(fourDSize[3]);
   phaseReader->Update();
@@ -223,6 +229,9 @@ rtkfourdconjugategradienttest(int, char *[])
   using ConjugateGradientFilterType =
     rtk::FourDConjugateGradientConeBeamReconstructionFilter<VolumeSeriesType, ProjectionStackType>;
   auto conjugategradient = ConjugateGradientFilterType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(
+    conjugategradient, FourDConjugateGradientConeBeamReconstructionFilter, IterativeConeBeamReconstructionFilter);
+
   conjugategradient->SetInputVolumeSeries(fourdSource->GetOutput());
   conjugategradient->SetInputProjectionStack(pasteFilter->GetOutput());
   conjugategradient->SetGeometry(geometry);

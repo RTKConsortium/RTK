@@ -3,6 +3,7 @@
 #include "rtkConstantImageSource.h"
 #include "rtkMacro.h"
 #include <itkBinShrinkImageFilter.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkbinningtest.cxx
@@ -26,6 +27,7 @@ rtkbinningtest(int, char *[])
 
   // Create constant image of value 2 and reference image.
   auto imgIn = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(imgIn, ConstantImageSource, ImageSource);
   auto imgRef = ConstantImageSourceType::New();
 
   imgIn->SetOrigin(itk::MakePoint(-7, -7));

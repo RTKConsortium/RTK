@@ -22,6 +22,7 @@ rtkI0estimationtest(int, char *[])
   using ImageType = itk::Image<unsigned short, Dimension>;
 
   auto i0est = rtk::I0EstimationProjectionFilter<ImageType, ImageType, 3>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(i0est, I0EstimationProjectionFilter, InPlaceImageFilter);
 
   // Constant image sources
   auto                  size = itk::MakeSize(150, 150, 1);

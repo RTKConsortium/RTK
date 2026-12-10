@@ -3,6 +3,7 @@
 #include "rtkProjectionsReader.h"
 #include <itkCastImageFilter.h>
 #include <itkRegularExpressionSeriesFileNames.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkluttest.cxx
@@ -28,7 +29,8 @@ rtkluttest(int argc, char * argv[])
 
   // Elekta projections reader
   using ShortImageType = itk::Image<unsigned short, 3>;
-  auto                     r = rtk::ProjectionsReader<ShortImageType>::New();
+  auto r = rtk::ProjectionsReader<ShortImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(r, ProjectionsReader, ImageSource);
   std::vector<std::string> fileNames;
   fileNames.emplace_back(argv[1]);
   r->SetFileNames(fileNames);
@@ -38,6 +40,7 @@ rtkluttest(int argc, char * argv[])
   using FloatImageType = itk::Image<float, 3>;
   using ShortFloatLUTType = rtk::ElektaSynergyLookupTableImageFilter<FloatImageType>;
   auto sflut = ShortFloatLUTType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(sflut, ElektaSynergyLookupTableImageFilter, LookupTableImageFilter);
   sflut->SetInput(r->GetOutput());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(sflut->Update());
 
@@ -50,6 +53,7 @@ rtkluttest(int argc, char * argv[])
   TRY_AND_EXIT_ON_ITK_EXCEPTION(flCast->Update());
 
   auto flut = rtk::LookupTableImageFilter<FloatImageType, FloatImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(flut, LookupTableImageFilter, UnaryFunctorImageFilter);
   flut->SetInput(fCast->GetOutput());
   flut->SetLookupTable(flCast->GetOutput());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(flut->Update());

@@ -74,6 +74,7 @@ rtkhilbertfiltertest(int, char *[])
   // Compute the Hilbert transform of the signal using rtkFFTHilbertImageFilter
   using HilbertType = rtk::FFTHilbertImageFilter<OutputImageType>;
   auto hilbert = HilbertType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(hilbert, FFTHilbertImageFilter, FFTProjectionsConvolutionImageFilter);
   hilbert->SetInput(signal);
 
   HilbertType::ZeroPadFactorsType zeroPadFactors;

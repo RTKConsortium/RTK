@@ -1,5 +1,6 @@
 #include <cmath>
 
+#include "itkTestingMacros.h"
 #include "rtkQuadricShape.h"
 
 /**
@@ -18,6 +19,7 @@ rtkquadrictest(int, char *[])
   // Test https://github.com/RTKConsortium/RTK/issues/819#issuecomment-3337586635
   // The following is [Cylinder_y: x=0 y=0 z=0 r=0.1  l=100 rho=1]
   auto cylinder = rtk::QuadricShape::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(cylinder, QuadricShape, ConvexShape);
   cylinder->SetDensity(1.);
   cylinder->SetA(100. - 1.42109e-14);
   cylinder->SetC(100. - 1.42109e-14);

@@ -28,6 +28,7 @@ rtkselectoneprojpercycletest(int, char *[])
   // Constant image sources
   using ConstantImageSourceType = rtk::ConstantImageSource<OutputImageType>;
   auto projectionsSource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(projectionsSource, ConstantImageSource, ImageSource);
   auto projectionsSourceRef = ConstantImageSourceType::New();
   auto origin = itk::MakePoint(-254., -254., -254.);
   auto size = itk::MakeSize(128, 128, NumberOfProjectionImages);
@@ -75,6 +76,7 @@ rtkselectoneprojpercycletest(int, char *[])
 
     // Ellipse 1
     auto e1 = REIType::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(e1, RayEllipsoidIntersectionImageFilter, RayConvexIntersectionImageFilter);
     auto semiprincipalaxis = itk::MakeVector(60., 60., 60.);
     auto center = itk::MakePoint(0., 0., 0.);
     e1->SetInput(oneProjectionSource->GetOutput());
@@ -130,6 +132,7 @@ rtkselectoneprojpercycletest(int, char *[])
 
   // Select
   auto select = rtk::SelectOneProjectionPerCycleImageFilter<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(select, SelectOneProjectionPerCycleImageFilter, SubSelectImageFilter);
   select->SetInput(wholeImage);
   select->SetInputGeometry(geometry);
   constexpr double phase = 0.4;

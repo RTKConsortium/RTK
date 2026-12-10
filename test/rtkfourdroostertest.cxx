@@ -54,6 +54,8 @@ rtkfourdroostertest(int, char *[])
   // Constant image sources
   using ConstantImageSourceType = rtk::ConstantImageSource<VolumeType>;
   auto tomographySource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
+
   auto origin = itk::MakePoint(-63., -31., -63.);
 #if FAST_TESTS_NO_CHECKS
   auto size = itk::MakeSize(8, 8, 8);
@@ -68,6 +70,8 @@ rtkfourdroostertest(int, char *[])
   tomographySource->SetConstant(0.);
 
   auto fourdSource = rtk::ConstantImageSource<VolumeSeriesType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(fourdSource, ConstantImageSource, ImageSource);
+
   auto fourDOrigin = itk::MakePoint(-63., -31., -63., 0.);
 #if FAST_TESTS_NO_CHECKS
   auto fourDSize = itk::MakeSize(8, 8, 8, 2);
@@ -269,6 +273,8 @@ rtkfourdroostertest(int, char *[])
   // ROI
   using DEType = rtk::DrawEllipsoidImageFilter<VolumeType, VolumeType>;
   auto roi = DEType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(roi, DrawEllipsoidImageFilter, DrawConvexImageFilter);
+
   roi->SetInput(tomographySource->GetOutput());
   roi->SetDensity(1.);
   DEType::VectorType axis;
@@ -283,6 +289,8 @@ rtkfourdroostertest(int, char *[])
 
   // Read the phases file
   auto phaseReader = rtk::PhasesToInterpolationWeights::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(phaseReader, PhasesToInterpolationWeights, CSVFileReaderBase);
+
   phaseReader->SetFileName(signalFileName);
   phaseReader->SetNumberOfReconstructedFrames(fourDSize[3]);
   phaseReader->Update();
@@ -290,6 +298,9 @@ rtkfourdroostertest(int, char *[])
   // Set the forward and back projection filters to be used
   using ROOSTERFilterType = rtk::FourDROOSTERConeBeamReconstructionFilter<VolumeSeriesType, ProjectionStackType>;
   auto rooster = ROOSTERFilterType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(
+    rooster, FourDROOSTERConeBeamReconstructionFilter, IterativeConeBeamReconstructionFilter);
+
   rooster->SetInputVolumeSeries(fourdSource->GetOutput());
   rooster->SetInputProjectionStack(pasteFilter->GetOutput());
   rooster->SetGeometry(geometry);

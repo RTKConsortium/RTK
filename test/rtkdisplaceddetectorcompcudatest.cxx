@@ -6,6 +6,7 @@
 
 #include <itkImageRegionSplitterDirection.h>
 #include <itkStreamingImageFilter.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkdisplaceddetectorcompcudatest.cxx
@@ -26,6 +27,7 @@ rtkdisplaceddetectorcompcudatest(int, char *[])
 
   // Constant image sources
   auto projSource = rtk::ConstantImageSource<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(projSource, ConstantImageSource, ImageSource);
   projSource->SetOrigin(itk::MakePoint(-127., -3., 0.));
   projSource->SetSpacing(itk::MakeVector(2., 2., 2.));
   projSource->SetSize(itk::MakeSize(128, 4, 4));
@@ -39,6 +41,7 @@ rtkdisplaceddetectorcompcudatest(int, char *[])
 
   // Projections
   auto slp = rtk::SheppLoganPhantomFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(slp, SheppLoganPhantomFilter, ProjectGeometricPhantomImageFilter);
   slp->SetInput(projSource->GetOutput());
   slp->SetGeometry(geometry);
   slp->SetPhantomScale(116);
@@ -53,6 +56,7 @@ rtkdisplaceddetectorcompcudatest(int, char *[])
 
     using CUDADDFType = rtk::CudaDisplacedDetectorImageFilter;
     auto cudaddf = CUDADDFType::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(cudaddf, CudaDisplacedDetectorImageFilter, CudaInPlaceImageFilter);
     cudaddf->SetInput(slp->GetOutput());
     cudaddf->SetGeometry(geometry);
     cudaddf->InPlaceOff();
@@ -60,6 +64,7 @@ rtkdisplaceddetectorcompcudatest(int, char *[])
 
     using CPUDDFType = rtk::DisplacedDetectorImageFilter<OutputImageType>;
     auto cpuddf = CPUDDFType::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(cpuddf, DisplacedDetectorImageFilter, InPlaceImageFilter);
     cpuddf->SetInput(slp->GetOutput());
     cpuddf->SetGeometry(geometry);
     cpuddf->InPlaceOff();

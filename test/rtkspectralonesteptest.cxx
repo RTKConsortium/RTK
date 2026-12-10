@@ -118,6 +118,8 @@ rtkspectralonesteptest(int argc, char * argv[])
 
   // Generate a blank volume
   auto tomographySource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
+
 #if FAST_TESTS_NO_CHECKS
   auto origin = itk::MakePoint(-64., -64., -64.);
   auto size = itk::MakeSize(2, 2, 2);
@@ -135,6 +137,8 @@ rtkspectralonesteptest(int argc, char * argv[])
 
   // Generate a blank set of material volumes
   auto materialVolumeSource = rtk::ConstantImageSource<MaterialVolumeType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(materialVolumeSource, ConstantImageSource, ImageSource);
+
   materialVolumeSource->SetInformationFromImage(tomographySource->GetOutput());
   materialVolumeSource->SetConstant(itk::NumericTraits<MaterialPixelType>::ZeroValue());
 
@@ -177,6 +181,8 @@ rtkspectralonesteptest(int argc, char * argv[])
   REIType::Pointer rei;
 
   rei = REIType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(rei, RayEllipsoidIntersectionImageFilter, RayConvexIntersectionImageFilter);
+
   rei->SetAngle(0.);
   rei->SetCenter({});
   rei->SetAxis(itk::MakeVector(90., 90., 90.));
@@ -185,6 +191,8 @@ rtkspectralonesteptest(int argc, char * argv[])
 
   // Create reference volume (3D ellipsoid).
   auto dsl = rtk::DrawEllipsoidImageFilter<SingleComponentImageType, SingleComponentImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dsl, DrawEllipsoidImageFilter, DrawConvexImageFilter);
+
   dsl->SetInput(tomographySource->GetOutput());
 
   // Generate one set of projections and one reference volume per material, and assemble them
@@ -213,6 +221,8 @@ rtkspectralonesteptest(int argc, char * argv[])
   auto forward = rtk::SpectralForwardModelImageFilter<itk::VectorImage<DataType, Dimension>,
                                                       vMeasuredProjectionsType,
                                                       IncidentSpectrumImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(forward, SpectralForwardModelImageFilter, InPlaceImageFilter);
+
   forward->SetInputDecomposedProjections(composeProjs->GetOutput());
   forward->SetInputMeasuredProjections(vMeasuredProjections);
   forward->SetInputIncidentSpectrum(incidentSpectrumReader->GetOutput());
@@ -256,6 +266,9 @@ rtkspectralonesteptest(int argc, char * argv[])
   using MechlemType = rtk::
     MechlemOneStepSpectralReconstructionFilter<MaterialVolumeType, MeasuredProjectionsType, IncidentSpectrumImageType>;
   auto mechlemOneStep = MechlemType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(
+    mechlemOneStep, MechlemOneStepSpectralReconstructionFilter, IterativeConeBeamReconstructionFilter);
+
   mechlemOneStep->SetForwardProjectionFilter(MechlemType::FP_JOSEPH); // Joseph
   mechlemOneStep->SetInputMaterialVolumes(materialVolumeSource->GetOutput());
   mechlemOneStep->SetInputMeasuredProjections(castMeasuredProjections->GetOutput());
@@ -359,11 +372,15 @@ rtkspectralonesteptest(int argc, char * argv[])
   changeIncidentSpectrumInformation->ChangeDirectionOn();
 
   auto vectorIncidentSpectrum = IncidentSpectrumToVectorFilterType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(vectorIncidentSpectrum, ImageToVectorImageFilter, ImageToImageFilter);
+
   vectorIncidentSpectrum->SetInput(changeIncidentSpectrumInformation->GetOutput());
 
   // Validate the test input itself: the vector spectrum must round-trip to the original scalar spectrum before it is
   // used to compare the overloaded SetInputIncidentSpectrum path.
   auto scalarIncidentSpectrumFromVector = VectorSpectrumToScalarFilterType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(scalarIncidentSpectrumFromVector, VectorImageToImageFilter, ImageToImageFilter);
+
   scalarIncidentSpectrumFromVector->SetInput(vectorIncidentSpectrum->GetOutput());
 
   auto inversePermuteIncidentSpectrum = PermuteIncidentSpectrumFilterType::New();

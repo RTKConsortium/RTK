@@ -1,5 +1,6 @@
 #include <itkJoinSeriesImageFilter.h>
 #include <itkPasteImageFilter.h>
+#include <itkTestingMacros.h>
 #include <itksys/SystemTools.hxx>
 #include <utility>
 
@@ -184,6 +185,7 @@ rtkl0gradientnormtest(int, char *[])
 
   // Perform regularization
   auto denoising = rtk::LastDimensionL0GradientDenoisingImageFilter<VolumeSeriesType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(denoising, LastDimensionL0GradientDenoisingImageFilter, InPlaceImageFilter);
   denoising->SetInput(input);
   denoising->SetLambda(0.3);
   denoising->SetNumberOfIterations(5);

@@ -81,6 +81,7 @@ rtkdivergencetest(int, char *[])
   using GradientFilterType =
     rtk::ForwardDifferenceGradientImageFilter<ImageType, OutputPixelType, OutputPixelType, GradientImageType>;
   auto grad1 = GradientFilterType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(grad1, ForwardDifferenceGradientImageFilter, ImageToImageFilter);
   grad1->SetInput(randomVolumeSource1->GetOutput());
   grad1->SetDimensionsProcessed(computeGradientAlongDim);
 
@@ -90,6 +91,7 @@ rtkdivergencetest(int, char *[])
 
   // Now compute MINUS the divergence of grad2
   auto div = rtk::BackwardDifferenceDivergenceImageFilter<GradientImageType, ImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(div, BackwardDifferenceDivergenceImageFilter, ImageToImageFilter);
   div->SetInput(grad2->GetOutput());
   div->SetDimensionsProcessed(computeGradientAlongDim);
   constexpr bool useImageSpacing = true;

@@ -60,6 +60,8 @@ rtkfourdsarttest(int, char *[])
   FourDSourceType::SpacingType fourDSpacing;
 
   auto tomographySource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
+
   origin[0] = -63.;
   origin[1] = -31.;
   origin[2] = -63.;
@@ -84,6 +86,8 @@ rtkfourdsarttest(int, char *[])
   tomographySource->SetConstant(0.);
 
   auto fourdSource = FourDSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(fourdSource, ConstantImageSource, ImageSource);
+
   fourDOrigin[0] = -63.;
   fourDOrigin[1] = -31.;
   fourDOrigin[2] = -63.;
@@ -261,6 +265,8 @@ rtkfourdsarttest(int, char *[])
 
   // Read the phases file
   auto phaseReader = rtk::PhasesToInterpolationWeights::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(phaseReader, PhasesToInterpolationWeights, CSVFileReaderBase);
+
   phaseReader->SetFileName(signalFileName);
   phaseReader->SetNumberOfReconstructedFrames(fourDSize[3]);
   phaseReader->Update();
@@ -268,6 +274,9 @@ rtkfourdsarttest(int, char *[])
   // Set the forward and back projection filters to be used
   using FourDSARTFilterType = rtk::FourDSARTConeBeamReconstructionFilter<VolumeSeriesType, ProjectionStackType>;
   auto fourdsart = FourDSARTFilterType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(
+    fourdsart, FourDSARTConeBeamReconstructionFilter, IterativeConeBeamReconstructionFilter);
+
   fourdsart->SetInputVolumeSeries(fourdSource->GetOutput());
   fourdsart->SetInputProjectionStack(pasteFilter->GetOutput());
   fourdsart->SetGeometry(geometry);

@@ -7,6 +7,7 @@
 
 #include <itkImageRegionSplitterDirection.h>
 #include <itkStreamingImageFilter.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkfdkprojweightcompcudatest.cxx
@@ -28,6 +29,7 @@ rtkfdkprojweightcompcudatest(int, char *[])
 
   // Constant image sources
   auto projSource = rtk::ConstantImageSource<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(projSource, ConstantImageSource, ImageSource);
   projSource->SetOrigin(itk::MakePoint(-127., -3., 0.));
   projSource->SetSpacing(itk::MakeVector(2., 2., 2.));
   projSource->SetSize(itk::MakeSize(128, 4, 4));
@@ -41,6 +43,7 @@ rtkfdkprojweightcompcudatest(int, char *[])
 
   // Projections
   auto slp = rtk::SheppLoganPhantomFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(slp, SheppLoganPhantomFilter, ProjectGeometricPhantomImageFilter);
   slp->SetInput(projSource->GetOutput());
   slp->SetGeometry(geometry);
   slp->SetPhantomScale(116);
@@ -55,6 +58,7 @@ rtkfdkprojweightcompcudatest(int, char *[])
 
     using CUDAFDKWFType = rtk::CudaFDKWeightProjectionFilter;
     auto cudafdkwf = CUDAFDKWFType::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(cudafdkwf, CudaFDKWeightProjectionFilter, CudaInPlaceImageFilter);
     cudafdkwf->SetInput(slp->GetOutput());
     cudafdkwf->SetGeometry(geometry);
     cudafdkwf->InPlaceOff();
@@ -62,6 +66,7 @@ rtkfdkprojweightcompcudatest(int, char *[])
 
     using CPUFDKWFType = rtk::FDKWeightProjectionFilter<OutputImageType>;
     auto cpufdkwf = CPUFDKWFType::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(cpufdkwf, FDKWeightProjectionFilter, InPlaceImageFilter);
     cpufdkwf->SetInput(slp->GetOutput());
     cpufdkwf->SetGeometry(geometry);
     cpufdkwf->InPlaceOff();

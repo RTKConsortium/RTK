@@ -37,6 +37,7 @@ rtkprojectionsreadervectorimagetest(int argc, char * argv[])
   TRY_AND_EXIT_ON_ITK_EXCEPTION(referenceReader->Update());
 
   auto projectionsReader = rtk::ProjectionsReader<VectorImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(projectionsReader, ProjectionsReader, ImageSource);
   projectionsReader->SetFileNames(std::vector<std::string>{ argv[1] });
   TRY_AND_EXIT_ON_ITK_EXCEPTION(projectionsReader->Update());
 
@@ -44,7 +45,8 @@ rtkprojectionsreadervectorimagetest(int argc, char * argv[])
     projectionsReader->GetOutput(), referenceReader->GetOutput(), 1e-10, 1e10, 1.);
 
   using MedianType = rtk::ConditionalMedianImageFilter<VectorImageType>;
-  auto                         directMedian = MedianType::New();
+  auto directMedian = MedianType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(directMedian, ConditionalMedianImageFilter, ImageToImageFilter);
   MedianType::MedianRadiusType radius;
   radius[0] = 1;
   radius[1] = 1;
@@ -100,6 +102,7 @@ rtkprojectionsreadervectorimagetest(int argc, char * argv[])
 
   using ScalarMedianType = rtk::ConditionalMedianImageFilter<ScalarImageType>;
   auto scalarMedian = ScalarMedianType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(scalarMedian, ConditionalMedianImageFilter, ImageToImageFilter);
   scalarMedian->SetInput(selection->GetOutput());
   scalarMedian->SetRadius(radius);
   scalarMedian->SetThresholdMultiplier(1.);
@@ -115,6 +118,7 @@ rtkprojectionsreadervectorimagetest(int argc, char * argv[])
   TRY_AND_EXIT_ON_ITK_EXCEPTION(bin->Update());
 
   auto componentProjectionsReader = rtk::ProjectionsReader<ScalarImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(componentProjectionsReader, ProjectionsReader, ImageSource);
   componentProjectionsReader->SetFileNames(std::vector<std::string>{ argv[1] });
   componentProjectionsReader->SetVectorComponent(component);
   ITK_TEST_SET_GET_VALUE(static_cast<int>(component), componentProjectionsReader->GetVectorComponent());

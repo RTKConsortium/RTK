@@ -24,6 +24,7 @@ rtkwaterprecorrectiontest(int, char *[])
 
   // Create constant image of value 2 and reference image.
   auto imgIn = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(imgIn, ConstantImageSource, ImageSource);
   auto imgRef = ConstantImageSourceType::New();
 
   auto origin = itk::MakePoint(-126., -126.);
@@ -48,6 +49,7 @@ rtkwaterprecorrectiontest(int, char *[])
 
   using WPCType = rtk::WaterPrecorrectionImageFilter<OutputImageType, OutputImageType>;
   auto model2 = WPCType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(model2, WaterPrecorrectionImageFilter, InPlaceImageFilter);
 
   // Update median filter
   WPCType::VectorType c1;

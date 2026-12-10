@@ -10,6 +10,7 @@
 #include <cmath>
 #include <itkImageRegionIterator.h>
 #include <itkImageRegionSplitterDirection.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkzengforwardprojectiontest.cxx
@@ -54,6 +55,7 @@ rtkzengforwardprojectiontest(int, char *[])
 #endif
 
   auto tomographySource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
   tomographySource->SetOrigin(origin);
   tomographySource->SetSpacing(spacing);
   tomographySource->SetSize(size);
@@ -77,6 +79,7 @@ rtkzengforwardprojectiontest(int, char *[])
 
 
   auto volInput = rtk::DrawEllipsoidImageFilter<ImageType, ImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(volInput, DrawEllipsoidImageFilter, DrawConvexImageFilter);
   auto axis_vol = itk::MakeVector(32., 32., 32.);
   auto center_vol = itk::MakePoint(0., 0., 0.);
   volInput->SetInput(tomographySource->GetOutput());
@@ -89,8 +92,10 @@ rtkzengforwardprojectiontest(int, char *[])
 
 #ifdef USE_CUDA
   auto jfp = rtk::CudaZengForwardProjectionImageFilter::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(jfp, CudaZengForwardProjectionImageFilter, CudaInPlaceImageFilter);
 #else
   auto jfp = rtk::ZengForwardProjectionImageFilter<ImageType, ImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(jfp, ZengForwardProjectionImageFilter, ForwardProjectionImageFilter);
 #endif
   jfp->InPlaceOff();
   jfp->SetInput(projInput->GetOutput());
@@ -99,6 +104,8 @@ rtkzengforwardprojectiontest(int, char *[])
 
   // Joseph Forward Attenuated Projection filter
   auto attjfp = rtk::JosephForwardAttenuatedProjectionImageFilter<ImageType, ImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(
+    attjfp, JosephForwardAttenuatedProjectionImageFilter, JosephForwardProjectionImageFilter);
   attjfp->InPlaceOff();
   attjfp->SetInput(projInput->GetOutput());
   attjfp->SetInput(1, volInput->GetOutput());
