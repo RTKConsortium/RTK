@@ -63,7 +63,7 @@ public:
 
   /** Standard class type alias. */
   using Self = rtk::CudaAverageOutOfROIImageFilter;
-  using Superclass = rtk::AverageOutOfROIImageFilter<OutputImageType, InputImageType>;
+  using Superclass = rtk::AverageOutOfROIImageFilter<itk::CudaImage<float, 4>, itk::CudaImage<float, 3>>;
   using Pointer = itk::SmartPointer<Self>;
   using ConstPointer = itk::SmartPointer<const Self>;
 

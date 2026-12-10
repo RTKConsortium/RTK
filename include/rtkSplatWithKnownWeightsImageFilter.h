@@ -72,7 +72,7 @@ public:
 
   /** Standard class type alias. */
   using Self = SplatWithKnownWeightsImageFilter;
-  using Superclass = itk::ImageToImageFilter<VolumeSeriesType, VolumeSeriesType>;
+  using Superclass = itk::InPlaceImageFilter<VolumeSeriesType, VolumeSeriesType>;
   using Pointer = itk::SmartPointer<Self>;
   using OutputImageRegionType = typename VolumeSeriesType::RegionType;
 

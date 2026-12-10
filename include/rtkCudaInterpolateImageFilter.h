@@ -63,7 +63,7 @@ public:
 
   /** Standard class type alias. */
   using Self = rtk::CudaInterpolateImageFilter;
-  using Superclass = rtk::InterpolatorWithKnownWeightsImageFilter<OutputImageType, InputImageType>;
+  using Superclass = rtk::InterpolatorWithKnownWeightsImageFilter<itk::CudaImage<float, 3>, itk::CudaImage<float, 4>>;
   using Pointer = itk::SmartPointer<Self>;
   using ConstPointer = itk::SmartPointer<const Self>;
 

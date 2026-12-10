@@ -56,7 +56,7 @@ public:
 
   /** Standard class type alias. */
   using Self = AverageOutOfROIImageFilter;
-  using Superclass = itk::ImageToImageFilter<TInputImage, TInputImage>;
+  using Superclass = itk::InPlaceImageFilter<TInputImage, TInputImage>;
   using Pointer = itk::SmartPointer<Self>;
   using LowerDimImage = itk::Image<typename TInputImage::PixelType, TInputImage::ImageDimension - 1>;
 

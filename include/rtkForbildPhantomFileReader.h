@@ -46,7 +46,7 @@ public:
 
   /** Standard class type alias. */
   using Self = ForbildPhantomFileReader;
-  using Superclass = itk::Object;
+  using Superclass = itk::LightProcessObject;
   using Pointer = itk::SmartPointer<Self>;
   using ConstPointer = itk::SmartPointer<const Self>;
 

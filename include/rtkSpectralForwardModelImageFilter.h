@@ -54,7 +54,7 @@ public:
 
   /** Standard class type alias. */
   using Self = SpectralForwardModelImageFilter;
-  using Superclass = itk::ImageToImageFilter<MeasuredProjectionsType, MeasuredProjectionsType>;
+  using Superclass = itk::InPlaceImageFilter<MeasuredProjectionsType, MeasuredProjectionsType>;
   using Pointer = itk::SmartPointer<Self>;
   using ConstPointer = itk::SmartPointer<const Self>;
 

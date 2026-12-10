@@ -73,7 +73,7 @@ public:
 
   /** Standard class type alias. */
   using Self = CudaPolynomialGainCorrectionImageFilter;
-  using Superclass = itk::CudaImageToImageFilter<ImageType, ImageType, CPUPolyGainFilterType>;
+  using Superclass = itk::CudaImageToImageFilter<itk::CudaImage<unsigned short, 3>, ImageType, CPUPolyGainFilterType>;
   using Pointer = itk::SmartPointer<Self>;
   using ConstPointer = itk::SmartPointer<const Self>;
 
