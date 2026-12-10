@@ -237,10 +237,17 @@ ProjectionsReader<TOutputImage>::GenerateOutputInformation()
       if (!strcmp(imageIO->GetNameOfClass(), "EdfImageIO"))
       {
         /////////// ESRF
-        // Convert raw to Projections
-        using RawFilterType = rtk::EdfRawToAttenuationImageFilter<InputImageType, OutputImageType>;
-        auto rawFilter = RawFilterType::New();
-        m_RawToAttenuationFilter = rawFilter;
+        // Convert raw to Projections, indexed by the third dimension
+        if constexpr (OutputImageDimension == 3)
+        {
+          using RawFilterType = rtk::EdfRawToAttenuationImageFilter<InputImageType, OutputImageType>;
+          auto rawFilter = RawFilterType::New();
+          m_RawToAttenuationFilter = rawFilter;
+        }
+        else
+        {
+          itkGenericExceptionMacro(<< "EDF projections can only be read in 3D images.");
+        }
 
         // Or just cast to OutputImageType
         using CastFilterType = itk::CastImageFilter<InputImageType, OutputImageType>;
@@ -250,9 +257,16 @@ ProjectionsReader<TOutputImage>::GenerateOutputInformation()
       if (!strcmp(imageIO->GetNameOfClass(), "XRadImageIO"))
       {
         /////////// XRad
-        // Convert raw to Projections
-        auto rawFilterXRad = rtk::XRadRawToAttenuationImageFilter<InputImageType, OutputImageType>::New();
-        m_RawToAttenuationFilter = rawFilterXRad;
+        // Convert raw to Projections, indexed by the third dimension
+        if constexpr (OutputImageDimension == 3)
+        {
+          auto rawFilterXRad = rtk::XRadRawToAttenuationImageFilter<InputImageType, OutputImageType>::New();
+          m_RawToAttenuationFilter = rawFilterXRad;
+        }
+        else
+        {
+          itkGenericExceptionMacro(<< "XRad projections can only be read in 3D images.");
+        }
 
         // Or just cast to OutputImageType
         using CastFilterType = itk::CastImageFilter<InputImageType, OutputImageType>;
@@ -373,9 +387,17 @@ ProjectionsReader<TOutputImage>::GenerateOutputInformation()
       // Ora & ushort specific conversion of input raw data
       if (!strcmp(imageIO->GetNameOfClass(), "OraImageIO"))
       {
-        using OraRawType = rtk::OraLookupTableImageFilter<OutputImageType>;
-        auto oraraw = OraRawType::New();
-        m_RawToAttenuationFilter = oraraw;
+        // The lookup table depends on the projection, indexed by the third dimension
+        if constexpr (OutputImageDimension == 3)
+        {
+          using OraRawType = rtk::OraLookupTableImageFilter<OutputImageType>;
+          auto oraraw = OraRawType::New();
+          m_RawToAttenuationFilter = oraraw;
+        }
+        else
+        {
+          itkGenericExceptionMacro(<< "ORA projections can only be read in 3D images.");
+        }
       }
       else
       {
@@ -710,19 +732,24 @@ ProjectionsReader<TOutputImage>::PropagateParametersToMiniPipeline()
     // Raw to attenuation or cast filter, change of type
     if (m_RawToAttenuationFilter.GetPointer() != nullptr)
     {
-      // Check if Ora pointer
-      using OraRawType = rtk::OraLookupTableImageFilter<OutputImageType>;
-      auto * oraraw = dynamic_cast<OraRawType *>(m_RawToAttenuationFilter.GetPointer());
-      if (oraraw != nullptr)
+      // Check if Ora pointer, only created for 3D images
+      bool isOra = false;
+      if constexpr (OutputImageDimension == 3)
       {
-        oraraw->SetComputeLineIntegral(m_ComputeLineIntegral);
-        oraraw->SetFileNames(m_FileNames);
+        using OraRawType = rtk::OraLookupTableImageFilter<OutputImageType>;
+        auto * oraraw = dynamic_cast<OraRawType *>(m_RawToAttenuationFilter.GetPointer());
+        if (oraraw != nullptr)
+        {
+          isOra = true;
+          oraraw->SetComputeLineIntegral(m_ComputeLineIntegral);
+          oraraw->SetFileNames(m_FileNames);
+        }
       }
 
       // Cast or convert to line integral depending on m_ComputeLineIntegral
       using IToIFilterType = itk::ImageToImageFilter<TInputImage, OutputImageType>;
       IToIFilterType * itoi = nullptr;
-      if (m_ComputeLineIntegral || oraraw != nullptr)
+      if (m_ComputeLineIntegral || isOra)
         itoi = dynamic_cast<IToIFilterType *>(m_RawToAttenuationFilter.GetPointer());
       else
         itoi = dynamic_cast<IToIFilterType *>(m_RawCastFilter.GetPointer());
@@ -739,11 +766,14 @@ ProjectionsReader<TOutputImage>::PropagateParametersToMiniPipeline()
       assert(output != nullptr);
     }
 
-    // ESRF raw to attenuation converter also needs the filenames
-    auto * edf = dynamic_cast<rtk::EdfRawToAttenuationImageFilter<TInputImage, OutputImageType> *>(
-      m_RawToAttenuationFilter.GetPointer());
-    if (edf)
-      edf->SetFileNames(this->GetFileNames());
+    // ESRF raw to attenuation converter, only created for 3D images, also needs the filenames
+    if constexpr (OutputImageDimension == 3)
+    {
+      auto * edf = dynamic_cast<rtk::EdfRawToAttenuationImageFilter<TInputImage, OutputImageType> *>(
+        m_RawToAttenuationFilter.GetPointer());
+      if (edf)
+        edf->SetFileNames(this->GetFileNames());
+    }
 
     // Water coefficients
     if (!m_WaterPrecorrectionCoefficients.empty())

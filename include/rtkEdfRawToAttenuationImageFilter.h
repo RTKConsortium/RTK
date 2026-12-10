@@ -41,6 +41,10 @@ class ITKIOImageBase_HIDDEN EdfRawToAttenuationImageFilter : public itk::ImageTo
 public:
   ITK_DISALLOW_COPY_AND_MOVE(EdfRawToAttenuationImageFilter);
 
+  /** The third dimension indexes the projections. */
+  static_assert(TInputImage::ImageDimension == 3 && TOutputImage::ImageDimension == 3,
+                "EdfRawToAttenuationImageFilter requires 3D images.");
+
   /** Standard class type alias. */
   using Self = EdfRawToAttenuationImageFilter;
   using Superclass = itk::ImageToImageFilter<TInputImage, TOutputImage>;
