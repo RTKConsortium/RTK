@@ -26,6 +26,8 @@
 #include <itkVariableSizeMatrix.h>
 #include <itkVectorImage.h>
 
+#include <numeric>
+
 namespace rtk
 {
 /** \class rtkSchlomka2008NegativeLogLikelihood
@@ -119,7 +121,8 @@ public:
       partial_derivative_a = m_IncidentSpectrumAndDetectorResponseProduct * intermediate_a;
 
       // Multiply them together element-wise, then dot product with the weights
-      derivatives[a] = dot_product(partial_derivative_a, weights);
+      derivatives[a] =
+        std::inner_product(partial_derivative_a.begin(), partial_derivative_a.end(), weights.begin(), 0.);
     }
   }
 
@@ -173,7 +176,8 @@ public:
 
         // Multiply them together element-wise, then dot product with the weights
         partial_derivative_a_prime = element_product(partial_derivative_a, partial_derivative_a_prime);
-        m_Fischer[a][a_prime] = dot_product(partial_derivative_a_prime, weights);
+        m_Fischer[a][a_prime] =
+          std::inner_product(partial_derivative_a_prime.begin(), partial_derivative_a_prime.end(), weights.begin(), 0.);
       }
     }
   }
