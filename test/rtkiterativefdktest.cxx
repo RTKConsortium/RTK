@@ -49,6 +49,8 @@ rtkiterativefdktest(int, char *[])
   // Constant image sources
   using ConstantImageSourceType = rtk::ConstantImageSource<OutputImageType>;
   auto tomographySource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
+
   auto origin = itk::MakePoint(-127., -127., -127.);
 #if FAST_TESTS_NO_CHECKS
   auto size = itk::MakeSize(32, 32, 32);
@@ -83,6 +85,8 @@ rtkiterativefdktest(int, char *[])
 
   // Shepp Logan projections filter
   auto slp = rtk::SheppLoganPhantomFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(slp, SheppLoganPhantomFilter, ProjectGeometricPhantomImageFilter);
+
   slp->SetInput(projectionsSource->GetOutput());
   slp->SetGeometry(geometry);
   slp->SetPhantomScale(116);
@@ -90,6 +94,8 @@ rtkiterativefdktest(int, char *[])
 
   // Create a reference object (in this case a 3D phantom reference).
   auto dsl = rtk::DrawSheppLoganFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dsl, DrawSheppLoganFilter, DrawGeometricPhantomImageFilter);
+
   dsl->SetInput(tomographySource->GetOutput());
   dsl->SetPhantomScale(116);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(dsl->Update())
@@ -101,6 +107,14 @@ rtkiterativefdktest(int, char *[])
   using FDKType = rtk::IterativeFDKConeBeamReconstructionFilter<OutputImageType>;
 #endif
   auto ifdk = FDKType::New();
+#ifdef USE_CUDA
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(
+    ifdk, CudaIterativeFDKConeBeamReconstructionFilter, IterativeFDKConeBeamReconstructionFilter);
+#else
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(
+    ifdk, IterativeFDKConeBeamReconstructionFilter, IterativeConeBeamReconstructionFilter);
+#endif
+
   ifdk->SetInput(0, tomographySource->GetOutput());
   ifdk->SetInput(1, slp->GetOutput());
   ifdk->SetGeometry(geometry);
@@ -139,6 +153,8 @@ rtkiterativefdktest(int, char *[])
 
   // FOV
   auto fov = rtk::FieldOfViewImageFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(fov, FieldOfViewImageFilter, InPlaceImageFilter);
+
   fov->SetInput(0, ifdk->GetOutput());
   fov->SetProjectionsStack(slp->GetOutput());
   fov->SetGeometry(geometry);

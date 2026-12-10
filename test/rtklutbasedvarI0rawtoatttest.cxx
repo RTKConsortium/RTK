@@ -33,6 +33,7 @@ int
 rtklutbasedvarI0rawtoatttest(int, char *[])
 {
   auto convert = rtk::LUTbasedVariableI0RawToAttenuationImageFilter<ShortImageType, itk::Image<float, 2>>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(convert, LUTbasedVariableI0RawToAttenuationImageFilter, LookupTableImageFilter);
 
   // Constant image sources
   ShortImageType::RegionType region;

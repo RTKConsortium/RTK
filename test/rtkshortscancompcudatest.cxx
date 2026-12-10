@@ -6,6 +6,7 @@
 
 #include <itkImageRegionSplitterDirection.h>
 #include <itkStreamingImageFilter.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkshortscancompcudatest.cxx
@@ -27,6 +28,7 @@ rtkshortscancompcudatest(int, char *[])
 
   // Constant image sources
   auto projSource = rtk::ConstantImageSource<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(projSource, ConstantImageSource, ImageSource);
   auto origin = itk::MakePoint(-127., -3., 0.);
   auto size = itk::MakeSize(128, 4, 4);
   auto spacing = itk::MakeVector(2., 2., 2.);
@@ -44,6 +46,7 @@ rtkshortscancompcudatest(int, char *[])
 
   // Projections
   auto slp = rtk::SheppLoganPhantomFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(slp, SheppLoganPhantomFilter, ProjectGeometricPhantomImageFilter);
   slp->SetInput(projSource->GetOutput());
   slp->SetGeometry(geometry);
   slp->SetPhantomScale(116);
@@ -58,6 +61,7 @@ rtkshortscancompcudatest(int, char *[])
 
     using CUDASSFType = rtk::CudaParkerShortScanImageFilter;
     auto cudassf = CUDASSFType::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(cudassf, CudaParkerShortScanImageFilter, CudaInPlaceImageFilter);
     cudassf->SetInput(slp->GetOutput());
     cudassf->SetGeometry(geometry);
     cudassf->InPlaceOff();
@@ -65,6 +69,7 @@ rtkshortscancompcudatest(int, char *[])
 
     using CPUSSFType = rtk::ParkerShortScanImageFilter<OutputImageType>;
     auto cpussf = CPUSSFType::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(cpussf, ParkerShortScanImageFilter, InPlaceImageFilter);
     cpussf->SetInput(slp->GetOutput());
     cpussf->SetGeometry(geometry);
     cpussf->InPlaceOff();

@@ -204,6 +204,13 @@ rtkzengvirtualdetectortest(int, char *[])
     }
     auto nativeForward = ForwardType::New();
     auto nativeBack = BackType::New();
+#ifdef USE_CUDA
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(nativeForward, CudaZengForwardProjectionImageFilter, CudaInPlaceImageFilter);
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(nativeBack, CudaZengBackProjectionImageFilter, CudaInPlaceImageFilter);
+#else
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(nativeForward, ZengForwardProjectionImageFilter, ForwardProjectionImageFilter);
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(nativeBack, ZengBackProjectionImageFilter, BackProjectionImageFilter);
+#endif
     nativeForward->InPlaceOff();
     nativeBack->InPlaceOff();
     for (unsigned int configuration = 0; configuration < 4; ++configuration)
@@ -361,6 +368,7 @@ rtkzengvirtualdetectortest(int, char *[])
         Compare(nativeBack->GetOutput(), referenceBack->GetOutput());
 
         auto source = rtk::ConstantImageSource<ImageType>::New();
+        ITK_EXERCISE_BASIC_OBJECT_METHODS(source, ConstantImageSource, ImageSource);
         source->SetInformationFromImage(projections);
         source->SetConstant(0.);
         auto wideSource = rtk::ConstantImageSource<ImageType>::New();

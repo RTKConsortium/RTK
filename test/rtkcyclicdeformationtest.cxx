@@ -99,6 +99,7 @@ rtkcyclicdeformationtest(int, char *[])
   std::cout << "\n\n****** Case 1: CPU cyclic deformation field ******" << std::endl;
 
   auto cyclic = rtk::CyclicDeformationImageFilter<DVFSequenceImageType, DVFImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(cyclic, CyclicDeformationImageFilter, ImageToImageFilter);
   cyclic->SetInput(deformationField);
   cyclic->SetSignalFilename(signalFileName);
   ITK_TEST_SET_GET_VALUE(signalFileName, cyclic->GetSignalFilename());

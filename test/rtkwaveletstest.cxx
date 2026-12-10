@@ -103,6 +103,7 @@ rtkwaveletstest(int, char *[])
 
   // Wavelets deconstruction and reconstruction
   auto wavelets = rtk::DeconstructSoftThresholdReconstructImageFilter<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(wavelets, DeconstructSoftThresholdReconstructImageFilter, ImageToImageFilter);
   wavelets->SetInput(randomVolumeSource->GetOutput());
   wavelets->SetNumberOfLevels(3);
   wavelets->SetOrder(3);

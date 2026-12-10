@@ -1,5 +1,6 @@
 #include "rtkMacro.h"
 #include "itkRandomImageSource.h"
+#include "itkTestingMacros.h"
 #include "rtkConstantImageSource.h"
 #include "rtkJosephBackAttenuatedProjectionImageFilter.h"
 #include "rtkJosephBackProjectionImageFilter.h"
@@ -56,6 +57,7 @@ rtkadjointoperatorstest(int, char *[])
   // Constant sources
   using ConstantImageSourceType = rtk::ConstantImageSource<OutputImageType>;
   auto constantVolumeSource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(constantVolumeSource, ConstantImageSource, ImageSource);
   auto constantProjectionsSource = ConstantImageSourceType::New();
   auto constantAttenuationSource = ConstantImageSourceType::New();
 
@@ -130,6 +132,7 @@ rtkadjointoperatorstest(int, char *[])
     std::cout << "\n\n****** Joseph Forward projector ******" << std::endl;
 
     auto fw = rtk::JosephForwardProjectionImageFilter<OutputImageType, OutputImageType>::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(fw, JosephForwardProjectionImageFilter, ForwardProjectionImageFilter);
     fw->SetInput(0, constantProjectionsSource->GetOutput());
     fw->SetInput(1, randomVolumeSource->GetOutput());
     fw->SetGeometry(geometry);
@@ -138,6 +141,7 @@ rtkadjointoperatorstest(int, char *[])
     std::cout << "\n\n****** Joseph Back projector ******" << std::endl;
 
     auto bp = rtk::JosephBackProjectionImageFilter<OutputImageType, OutputImageType>::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(bp, JosephBackProjectionImageFilter, BackProjectionImageFilter);
     bp->SetInput(0, constantVolumeSource->GetOutput());
     bp->SetInput(1, randomProjectionsSource->GetOutput());
     bp->SetGeometry(geometry.GetPointer());
@@ -228,6 +232,7 @@ rtkadjointoperatorstest(int, char *[])
 
 
     auto vfw = rtk::JosephForwardProjectionImageFilter<VectorImageType, VectorImageType>::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(vfw, JosephForwardProjectionImageFilter, ForwardProjectionImageFilter);
     vfw->SetInput(0, vectorConstantProjections);
     vfw->SetInput(1, vectorRandomVolume);
     vfw->SetGeometry(geometry);
@@ -235,6 +240,7 @@ rtkadjointoperatorstest(int, char *[])
 
     std::cout << "\n\n****** Joseph Vector Back projector ******" << std::endl;
     auto vbp = rtk::JosephBackProjectionImageFilter<VectorImageType, VectorImageType>::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(vbp, JosephBackProjectionImageFilter, BackProjectionImageFilter);
     vbp->SetInput(0, vectorConstantVolume);
     vbp->SetInput(1, vectorRandomProjections);
     vbp->SetGeometry(geometry.GetPointer());
@@ -248,6 +254,8 @@ rtkadjointoperatorstest(int, char *[])
     std::cout << "\n\n****** Attenuated Joseph Forward projector ******" << std::endl;
 
     auto attfw = rtk::JosephForwardAttenuatedProjectionImageFilter<OutputImageType, OutputImageType>::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(
+      attfw, JosephForwardAttenuatedProjectionImageFilter, JosephForwardProjectionImageFilter);
     attfw->SetInput(0, constantProjectionsSource->GetOutput());
     attfw->SetInput(1, randomVolumeSource->GetOutput());
     attfw->SetInput(2, constantAttenuationSource->GetOutput());
@@ -260,6 +268,8 @@ rtkadjointoperatorstest(int, char *[])
       std::cout << "\n\n****** Attenuated Joseph Back projector, in place " << inPlace << " ******" << std::endl;
 
       auto attbp = rtk::JosephBackAttenuatedProjectionImageFilter<OutputImageType, OutputImageType>::New();
+      ITK_EXERCISE_BASIC_OBJECT_METHODS(
+        attbp, JosephBackAttenuatedProjectionImageFilter, JosephBackProjectionImageFilter);
       attbp->SetInput(0, constantVolumeSource->GetOutput());
       attbp->SetInput(1, randomProjectionsSource->GetOutput());
       attbp->SetInput(2, constantAttenuationSource->GetOutput());
@@ -277,6 +287,7 @@ rtkadjointoperatorstest(int, char *[])
     std::cout << "\n\n****** Cuda Ray Cast Forward projector ******" << std::endl;
 
     auto cfw = rtk::CudaForwardProjectionImageFilter<OutputImageType, OutputImageType>::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(cfw, CudaForwardProjectionImageFilter, ForwardProjectionImageFilter);
     cfw->SetInput(0, constantProjectionsSource->GetOutput());
     cfw->SetInput(1, randomVolumeSource->GetOutput());
     cfw->SetGeometry(geometry);
@@ -285,6 +296,7 @@ rtkadjointoperatorstest(int, char *[])
     std::cout << "\n\n****** Cuda Ray Cast Back projector ******" << std::endl;
 
     auto cbp = rtk::CudaRayCastBackProjectionImageFilter::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(cbp, CudaRayCastBackProjectionImageFilter, CudaInPlaceImageFilter);
     cbp->SetInput(0, constantVolumeSource->GetOutput());
     cbp->SetInput(1, randomProjectionsSource->GetOutput());
     cbp->SetGeometry(geometry.GetPointer());
@@ -312,6 +324,11 @@ rtkadjointoperatorstest(int, char *[])
   using ZengForwardProjectorType = rtk::ZengForwardProjectionImageFilter<OutputImageType, OutputImageType>;
 #endif
   auto zfw = ZengForwardProjectorType::New();
+#ifdef USE_CUDA
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(zfw, CudaZengForwardProjectionImageFilter, CudaInPlaceImageFilter);
+#else
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(zfw, ZengForwardProjectionImageFilter, ForwardProjectionImageFilter);
+#endif
   zfw->SetInput(0, constantProjectionsSource->GetOutput());
   zfw->SetInput(1, randomVolumeSource->GetOutput());
   zfw->SetGeometry(geometry_parallel);
@@ -327,6 +344,11 @@ rtkadjointoperatorstest(int, char *[])
   using ZengBackProjectorType = rtk::ZengBackProjectionImageFilter<OutputImageType, OutputImageType>;
 #endif
   auto zbp = ZengBackProjectorType::New();
+#ifdef USE_CUDA
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(zbp, CudaZengBackProjectionImageFilter, CudaInPlaceImageFilter);
+#else
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(zbp, ZengBackProjectionImageFilter, BackProjectionImageFilter);
+#endif
   zbp->SetInput(0, constantVolumeSource->GetOutput());
   zbp->SetInput(1, randomProjectionsSource->GetOutput());
   zbp->SetGeometry(geometry_parallel);

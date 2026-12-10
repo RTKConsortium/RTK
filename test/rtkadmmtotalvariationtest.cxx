@@ -54,6 +54,8 @@ rtkadmmtotalvariationtest(int argc, char * argv[])
   using ConstantImageSourceType = rtk::ConstantImageSource<OutputImageType>;
 
   auto tomographySource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
+
   auto origin = itk::MakePoint(-127., -127., -127.);
 #if FAST_TESTS_NO_CHECKS
   auto spacing = itk::MakeVector(252., 252., 252.);
@@ -91,6 +93,8 @@ rtkadmmtotalvariationtest(int argc, char * argv[])
   REIType::Pointer rei;
 
   rei = REIType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(rei, RayEllipsoidIntersectionImageFilter, RayConvexIntersectionImageFilter);
+
   auto semiprincipalaxis = itk::MakeVector(90., 90., 90.);
   auto center = itk::MakePoint(0., 0., 0.);
 
@@ -115,12 +119,17 @@ rtkadmmtotalvariationtest(int argc, char * argv[])
 
   // Create REFERENCE object (3D ellipsoid).
   auto dsl = rtk::DrawEllipsoidImageFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dsl, DrawEllipsoidImageFilter, DrawConvexImageFilter);
+
   dsl->SetInput(tomographySource->GetOutput());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(dsl->Update())
 
   // ADMMTotalVariation reconstruction filtering
   using ADMMTotalVariationType = rtk::ADMMTotalVariationConeBeamReconstructionFilter<OutputImageType>;
   auto admmtotalvariation = ADMMTotalVariationType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(
+    admmtotalvariation, ADMMTotalVariationConeBeamReconstructionFilter, IterativeConeBeamReconstructionFilter);
+
   admmtotalvariation->SetInput(tomographySource->GetOutput());
   admmtotalvariation->SetInput(1, rei->GetOutput());
   admmtotalvariation->SetGeometry(geometry);
@@ -194,6 +203,8 @@ rtkadmmtotalvariationtest(int argc, char * argv[])
 
   // Generate arbitrary gating weights (select every third projection)
   auto phaseGating = rtk::PhaseGatingImageFilter<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(phaseGating, PhaseGatingImageFilter, SubSelectImageFilter);
+
 #if FAST_TESTS_NO_CHECKS
   const std::string phasesFileName = argv[2];
 #else

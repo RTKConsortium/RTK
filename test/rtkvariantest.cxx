@@ -42,6 +42,7 @@ rtkvariantest(int argc, char * argv[])
   // Varian geometry
   rtk::VarianObiGeometryReader::Pointer geoTargReader;
   geoTargReader = rtk::VarianObiGeometryReader::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(geoTargReader, VarianObiGeometryReader, LightProcessObject);
   geoTargReader->SetXMLFileName(argv[2]);
   ITK_TEST_SET_GET_VALUE(std::string(argv[2]), geoTargReader->GetXMLFileName());
   geoTargReader->SetProjectionsFileNames(fileNames);
@@ -50,6 +51,7 @@ rtkvariantest(int argc, char * argv[])
   // Reference geometry
   rtk::ThreeDCircularProjectionGeometryXMLFileReader::Pointer geoRefReader;
   geoRefReader = rtk::ThreeDCircularProjectionGeometryXMLFileReader::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(geoRefReader, ThreeDCircularProjectionGeometryXMLFileReader, LightProcessObject);
   geoRefReader->SetFilename(argv[6]);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(geoRefReader->GenerateOutputInformation())
 
@@ -63,6 +65,7 @@ rtkvariantest(int argc, char * argv[])
   // Varian projections reader
   using ReaderType = rtk::ProjectionsReader<ImageType>;
   auto reader = ReaderType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(reader, ProjectionsReader, ImageSource);
   reader->SetFileNames(fileNames);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(reader->Update());
 
@@ -83,6 +86,7 @@ rtkvariantest(int argc, char * argv[])
   // Varian geometry
   rtk::VarianProBeamGeometryReader::Pointer geoProBeamReader;
   geoProBeamReader = rtk::VarianProBeamGeometryReader::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(geoProBeamReader, VarianProBeamGeometryReader, LightProcessObject);
   geoProBeamReader->SetXMLFileName(argv[4]);
   ITK_TEST_SET_GET_VALUE(std::string(argv[4]), geoProBeamReader->GetXMLFileName());
   geoProBeamReader->SetProjectionsFileNames(fileNames);

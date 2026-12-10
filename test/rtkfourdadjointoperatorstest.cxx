@@ -64,8 +64,10 @@ rtkfourdadjointoperatorstest(int argc, char * argv[])
 
   // Constant sources
   auto constantProjectionStackSource = rtk::ConstantImageSource<ProjectionStackType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(constantProjectionStackSource, ConstantImageSource, ImageSource);
 
   auto constantVolumeSeriesSource = rtk::ConstantImageSource<VolumeSeriesType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(constantVolumeSeriesSource, ConstantImageSource, ImageSource);
 
   // Volume metadata
   auto fourDOrigin = itk::MakePoint(-127., -127., -127., 0.);
@@ -120,6 +122,8 @@ rtkfourdadjointoperatorstest(int argc, char * argv[])
 
   // Read the phases file
   auto phaseReader = rtk::PhasesToInterpolationWeights::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(phaseReader, PhasesToInterpolationWeights, CSVFileReaderBase);
+
   phaseReader->SetFileName(argv[1]);
   const int numberOfReconstructedFrames = fourDSize[3];
   phaseReader->SetNumberOfReconstructedFrames(numberOfReconstructedFrames);
@@ -133,8 +137,11 @@ rtkfourdadjointoperatorstest(int argc, char * argv[])
   std::cout << "\n\n****** 4D to projection stack ******" << std::endl;
 
   auto jfw = rtk::JosephForwardProjectionImageFilter<ProjectionStackType, ProjectionStackType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(jfw, JosephForwardProjectionImageFilter, ForwardProjectionImageFilter);
 
   auto fw = rtk::FourDToProjectionStackImageFilter<ProjectionStackType, VolumeSeriesType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(fw, FourDToProjectionStackImageFilter, ImageToImageFilter);
+
   fw->SetInputProjectionStack(constantProjectionStackSource->GetOutput());
   fw->SetInputVolumeSeries(randomVolumeSeriesSource->GetOutput());
   fw->SetForwardProjectionFilter(jfw.GetPointer());
@@ -146,8 +153,11 @@ rtkfourdadjointoperatorstest(int argc, char * argv[])
   std::cout << "\n\n****** Projection stack to 4D ******" << std::endl;
 
   auto jbp = rtk::JosephBackProjectionImageFilter<ProjectionStackType, ProjectionStackType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(jbp, JosephBackProjectionImageFilter, BackProjectionImageFilter);
 
   auto bp = rtk::ProjectionStackToFourDImageFilter<VolumeSeriesType, ProjectionStackType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(bp, ProjectionStackToFourDImageFilter, ImageToImageFilter);
+
   bp->SetInputVolumeSeries(constantVolumeSeriesSource->GetOutput());
   bp->SetInputProjectionStack(randomProjectionStackSource->GetOutput());
   bp->SetBackProjectionFilter(jbp.GetPointer());

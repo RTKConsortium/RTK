@@ -1,4 +1,5 @@
 #include "itkRandomImageSource.h"
+#include "itkTestingMacros.h"
 #include <cmath>
 
 #include "rtkMacro.h"
@@ -95,6 +96,7 @@ rtktotalvariationtest(int, char *[])
 
   // Create and set the TV denoising filter
   auto TVdenoising = rtk::TotalVariationDenoisingBPDQImageFilter<OutputImageType, GradientOutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(TVdenoising, TotalVariationDenoisingBPDQImageFilter, DenoisingBPDQImageFilter);
   TVdenoising->SetInput(randomVolumeSource->GetOutput());
   TVdenoising->SetNumberOfIterations(100);
   TVdenoising->SetGamma(0.3);

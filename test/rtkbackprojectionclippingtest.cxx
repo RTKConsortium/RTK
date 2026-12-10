@@ -30,6 +30,7 @@ rtkbackprojectionclippingtest(int, char *[])
 
   // Constant 3 mm^3 volume centered at the origin of the fixed coordinate system (FCS)
   auto vol = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(vol, ConstantImageSource, ImageSource);
   vol->SetOrigin(itk::MakePoint(-1.0, -1.0, -1.0));
   vol->SetSpacing(itk::MakeVector(1.0, 1.0, 1.0));
   vol->SetSize(itk::MakeSize(3, 3, 3));
@@ -52,6 +53,11 @@ rtkbackprojectionclippingtest(int, char *[])
   geometry->AddProjection(60.0, 100.0, 0.0);
 
   auto projector = BackProjectorType::New();
+#ifdef USE_CUDA
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(projector, CudaRayCastBackProjectionImageFilter, CudaInPlaceImageFilter);
+#else
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(projector, JosephBackProjectionImageFilter, BackProjectionImageFilter);
+#endif
   projector->SetInput(0, vol->GetOutput());
   projector->SetInput(1, proj->GetOutput());
   projector->SetGeometry(geometry);

@@ -48,6 +48,7 @@ rtkrampfiltertest(int, char *[])
   // Constant image sources
   using ConstantImageSourceType = rtk::ConstantImageSource<OutputImageType>;
   auto tomographySource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
   auto origin = itk::MakePoint(-127., -127., -127.);
 #if FAST_TESTS_NO_CHECKS
   auto size = itk::MakeSize(2, 2, 2);
@@ -82,6 +83,7 @@ rtkrampfiltertest(int, char *[])
 
   // Shepp Logan projections filter
   auto slp = rtk::SheppLoganPhantomFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(slp, SheppLoganPhantomFilter, ProjectGeometricPhantomImageFilter);
   slp->SetInput(projectionsSource->GetOutput());
   slp->SetGeometry(geometry);
 
@@ -95,6 +97,7 @@ rtkrampfiltertest(int, char *[])
 
   // Create a reference object (in this case a 3D phantom reference).
   auto dsl = rtk::DrawSheppLoganFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dsl, DrawSheppLoganFilter, DrawGeometricPhantomImageFilter);
   dsl->SetInput(tomographySource->GetOutput());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(dsl->Update());
 
@@ -105,6 +108,11 @@ rtkrampfiltertest(int, char *[])
   using FDKType = rtk::FDKConeBeamReconstructionFilter<OutputImageType>;
 #endif
   auto feldkamp = FDKType::New();
+#ifdef USE_CUDA
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(feldkamp, CudaFDKConeBeamReconstructionFilter, FDKConeBeamReconstructionFilter);
+#else
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(feldkamp, FDKConeBeamReconstructionFilter, InPlaceImageFilter);
+#endif
   feldkamp->SetInput(0, tomographySource->GetOutput());
   feldkamp->SetInput(1, noisy->GetOutput());
   feldkamp->SetGeometry(geometry);

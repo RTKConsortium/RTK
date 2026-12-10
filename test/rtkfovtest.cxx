@@ -37,6 +37,7 @@ rtkfovtest(int, char *[])
 
   // FOV filter Input Volume, it is used as the input to create the fov mask.
   auto fovInput = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(fovInput, ConstantImageSource, ImageSource);
   auto origin = itk::MakePoint(-127., -127., -127.);
 #if FAST_TESTS_NO_CHECKS
   auto size = itk::MakeSize(2, 2, 2);
@@ -82,6 +83,7 @@ rtkfovtest(int, char *[])
 
   // FOV
   auto fov = rtk::FieldOfViewImageFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(fov, FieldOfViewImageFilter, InPlaceImageFilter);
   fov->SetInput(0, fovInput->GetOutput());
   fov->SetProjectionsStack(projectionsSource->GetOutput());
   ITK_TEST_EXPECT_EQUAL(fov->GetProjectionsStack(), projectionsSource->GetOutput());
@@ -107,6 +109,7 @@ rtkfovtest(int, char *[])
 
   // Backprojection reconstruction filter
   auto bp = rtk::BackProjectionImageFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(bp, BackProjectionImageFilter, InPlaceImageFilter);
   bp->SetInput(0, bpInput->GetOutput());
   bp->SetInput(1, projectionsSource->GetOutput());
   bp->SetGeometry(geometry.GetPointer());

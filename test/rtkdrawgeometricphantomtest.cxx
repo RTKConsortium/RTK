@@ -42,6 +42,7 @@ rtkdrawgeometricphantomtest(int argc, char * argv[])
 
   // Constant image sources
   auto tomographySource = rtk::ConstantImageSource<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
   auto origin = itk::MakePoint(-127., -127., -127.);
 #if FAST_TESTS_NO_CHECKS
   auto spacing = itk::MakeVector(254., 254., 254.);
@@ -61,6 +62,7 @@ rtkdrawgeometricphantomtest(int argc, char * argv[])
 
   // Shepp Logan reference filter
   auto dsl = rtk::DrawSheppLoganFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dsl, DrawSheppLoganFilter, DrawGeometricPhantomImageFilter);
   dsl->SetInput(tomographySource->GetOutput());
   dsl->SetPhantomScale(128.);
   dsl->InPlaceOff();
@@ -68,6 +70,7 @@ rtkdrawgeometricphantomtest(int argc, char * argv[])
 
   // Shepp Logan reference filter from Configuration File
   auto dgp = rtk::DrawGeometricPhantomImageFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dgp, DrawGeometricPhantomImageFilter, InPlaceImageFilter);
   dgp->SetInput(tomographySource->GetOutput());
   dgp->InPlaceOff();
   dgp->SetConfigFile(argv[1]);
@@ -101,6 +104,7 @@ rtkdrawgeometricphantomtest(int argc, char * argv[])
 
   // Draw cylinder, i.e., an ellipsoid with an infinite axis
   auto dcl = rtk::DrawEllipsoidImageFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dcl, DrawEllipsoidImageFilter, DrawConvexImageFilter);
   dcl->SetInput(tomographySource->GetOutput());
   dcl->SetAxis(itk::MakeVector(100., 0., 100.));
   dcl->SetCenter(itk::MakePoint(2., 2., 2.));
@@ -110,10 +114,12 @@ rtkdrawgeometricphantomtest(int argc, char * argv[])
 
   // Draw cone, i.e., an ellipsoid quadric without constant term
   auto cone = rtk::QuadricShape::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(cone, QuadricShape, ConvexShape);
   cone->SetEllipsoid(itk::MakePoint(2., 2., 2.), itk::MakeVector(25., -50., 25.), 0.);
   cone->SetJ(0.);
   cone->SetDensity(-0.54);
   auto dco = rtk::DrawConvexImageFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dco, DrawConvexImageFilter, InPlaceImageFilter);
   dco->SetInput(tomographySource->GetOutput());
   dco->SetConvexShape(cone);
 
@@ -133,6 +139,7 @@ rtkdrawgeometricphantomtest(int argc, char * argv[])
 
   TRY_AND_EXIT_ON_ITK_EXCEPTION(tomographySource->UpdateOutputInformation());
   auto dbo = rtk::DrawBoxImageFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dbo, DrawBoxImageFilter, DrawConvexImageFilter);
   dbo->SetInput(tomographySource->GetOutput());
   dbo->SetBoxFromImage(tomographySource->GetOutput());
   // The box covers the image including the external half-voxel border

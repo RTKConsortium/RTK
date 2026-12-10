@@ -1,4 +1,5 @@
 #include <itkPasteImageFilter.h>
+#include <itkTestingMacros.h>
 #include <itksys/SystemTools.hxx>
 
 #include "rtkConstantImageSource.h"
@@ -32,6 +33,7 @@ rtkwarptest(int, char *[])
 
   // Constant image sources
   auto tomographySource = rtk::ConstantImageSource<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
   auto origin = itk::MakePoint(-63., -31., -63.);
 #if FAST_TESTS_NO_CHECKS
   auto size = itk::MakeSize(32, 32, 32);
@@ -77,6 +79,7 @@ rtkwarptest(int, char *[])
   // Ellipse 1
   using DEType = rtk::DrawEllipsoidImageFilter<OutputImageType, OutputImageType>;
   auto e1 = DEType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(e1, DrawEllipsoidImageFilter, DrawConvexImageFilter);
   e1->SetInput(tomographySource->GetOutput());
   e1->SetDensity(2.);
   DEType::VectorType axis;
@@ -109,6 +112,7 @@ rtkwarptest(int, char *[])
   TRY_AND_EXIT_ON_ITK_EXCEPTION(warp->Update());
 
   auto forwardWarp = rtk::ForwardWarpImageFilter<OutputImageType, OutputImageType, DVFImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(forwardWarp, ForwardWarpImageFilter, WarpImageFilter);
   forwardWarp->SetInput(warp->GetOutput());
   forwardWarp->SetDisplacementField(deformationField);
   forwardWarp->SetOutputParametersFromImage(warp->GetOutput());

@@ -4,6 +4,7 @@
 #include "rtkThreeDCircularProjectionGeometryXMLFile.h"
 
 #include <itkRegularExpressionSeriesFileNames.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtkbioscantest.cxx
@@ -32,12 +33,14 @@ rtkbioscantest(int argc, char * argv[])
   filenames.emplace_back(argv[1]);
   rtk::BioscanGeometryReader::Pointer geoTargReader;
   geoTargReader = rtk::BioscanGeometryReader::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(geoTargReader, BioscanGeometryReader, LightProcessObject);
   geoTargReader->SetProjectionsFileNames(filenames);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(geoTargReader->UpdateOutputData());
 
   // Reference geometry
   rtk::ThreeDCircularProjectionGeometryXMLFileReader::Pointer geoRefReader;
   geoRefReader = rtk::ThreeDCircularProjectionGeometryXMLFileReader::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(geoRefReader, ThreeDCircularProjectionGeometryXMLFileReader, LightProcessObject);
   geoRefReader->SetFilename(argv[2]);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(geoRefReader->GenerateOutputInformation())
 

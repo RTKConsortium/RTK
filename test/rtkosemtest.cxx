@@ -51,6 +51,8 @@ rtkosemtest(int, char *[])
   constexpr double att = 0.0154;
 
   auto tomographySource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
+
   auto volumeSource = ConstantImageSourceType::New();
   auto attenuationInput = ConstantImageSourceType::New();
   auto origin = itk::MakePoint(-67., -67., -67.);
@@ -100,6 +102,8 @@ rtkosemtest(int, char *[])
   auto semiprincipalaxis = itk::MakeVector(60., 60., 60.);
   auto center = itk::MakePoint(0., 0., 0.);
   rei = REIType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(rei, RayEllipsoidIntersectionImageFilter, RayConvexIntersectionImageFilter);
+
   rei->SetAngle(0.);
   rei->SetDensity(1.);
   rei->SetCenter(center);
@@ -114,6 +118,8 @@ rtkosemtest(int, char *[])
   // Create REFERENCE object (3D ellipsoid).
   using DEType = rtk::DrawEllipsoidImageFilter<OutputImageType, OutputImageType>;
   auto dsl = DEType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dsl, DrawEllipsoidImageFilter, DrawConvexImageFilter);
+
   dsl->SetInput(tomographySource->GetOutput());
   dsl->SetAxis(semiprincipalaxis);
   ITK_TEST_SET_GET_VALUE(semiprincipalaxis, dsl->GetAxis());
@@ -138,6 +144,8 @@ rtkosemtest(int, char *[])
   // OSEM reconstruction filtering
   using OSEMType = rtk::OSEMConeBeamReconstructionFilter<OutputImageType>;
   auto osem = OSEMType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(osem, OSEMConeBeamReconstructionFilter, IterativeConeBeamReconstructionFilter);
+
   osem->SetInput(0, volumeSource->GetOutput());
   osem->SetInput(1, rei->GetOutput());
   osem->SetGeometry(geometry);

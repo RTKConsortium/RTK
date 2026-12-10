@@ -99,6 +99,11 @@ rtkscatterglarefiltertest(int, char *[])
   using ScatterCorrectionType = rtk::ScatterGlareCorrectionImageFilter<ImageType, ImageType, float>;
 #endif
   auto SFilter = ScatterCorrectionType::New();
+#ifdef USE_CUDA
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(SFilter, CudaScatterGlareCorrectionImageFilter, ScatterGlareCorrectionImageFilter);
+#else
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(SFilter, ScatterGlareCorrectionImageFilter, FFTProjectionsConvolutionImageFilter);
+#endif
 
   std::vector<float> coef;
   coef.push_back(0.0787F);

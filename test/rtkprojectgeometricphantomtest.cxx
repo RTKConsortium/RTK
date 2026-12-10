@@ -44,6 +44,7 @@ rtkprojectgeometricphantomtest(int argc, char * argv[])
 
   // Constant image sources
   auto projectionsSource = rtk::ConstantImageSource<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(projectionsSource, ConstantImageSource, ImageSource);
   auto origin = itk::MakePoint(-254., -254., -254.);
 #if FAST_TESTS_NO_CHECKS
   auto size = itk::MakeSize(2, 2, NumberOfProjectionImages);
@@ -65,12 +66,14 @@ rtkprojectgeometricphantomtest(int argc, char * argv[])
 
   // Shepp Logan projections filter
   auto slp = rtk::SheppLoganPhantomFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(slp, SheppLoganPhantomFilter, ProjectGeometricPhantomImageFilter);
   slp->SetInput(projectionsSource->GetOutput());
   slp->SetGeometry(geometry);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(slp->Update());
 
   // Shepp Logan projections filter from Configuration File
   auto pgp = rtk::ProjectGeometricPhantomImageFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(pgp, ProjectGeometricPhantomImageFilter, InPlaceImageFilter);
   pgp->SetInput(projectionsSource->GetOutput());
   pgp->SetGeometry(geometry);
   pgp->SetConfigFile(argv[1]);
@@ -91,10 +94,12 @@ rtkprojectgeometricphantomtest(int argc, char * argv[])
 
   // Phantom set as an input, with a source not shared with filters running in place
   auto reader = rtk::ForbildPhantomFileReader::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(reader, ForbildPhantomFileReader, LightProcessObject);
   reader->SetFilename(argv[1]);
   ITK_TEST_SET_GET_VALUE(std::string(argv[1]), reader->GetFilename());
   // The phantom is replaced when the file is read
   auto emptyPhantom = rtk::GeometricPhantom::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(emptyPhantom, GeometricPhantom, DataObject);
   reader->SetGeometricPhantom(emptyPhantom);
   ITK_TEST_SET_GET(emptyPhantom, reader->GetModifiableGeometricPhantom());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(reader->GenerateOutputInformation());

@@ -45,6 +45,8 @@ rtksarttest(int, char *[])
   // Constant image sources
   using ConstantImageSourceType = rtk::ConstantImageSource<OutputImageType>;
   auto tomographySource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
+
   auto origin = itk::MakePoint(-127., -127., -127.);
 #if FAST_TESTS_NO_CHECKS
   auto size = itk::MakeSize(2, 2, 2);
@@ -82,6 +84,8 @@ rtksarttest(int, char *[])
   REIType::Pointer rei;
 
   rei = REIType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(rei, RayEllipsoidIntersectionImageFilter, RayConvexIntersectionImageFilter);
+
   rei->SetAngle(0.);
   rei->SetDensity(1.);
   rei->SetCenter({});
@@ -95,12 +99,16 @@ rtksarttest(int, char *[])
 
   // Create REFERENCE object (3D ellipsoid).
   auto dsl = rtk::DrawEllipsoidImageFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dsl, DrawEllipsoidImageFilter, DrawConvexImageFilter);
+
   dsl->SetInput(tomographySource->GetOutput());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(dsl->Update())
 
   // SART reconstruction filtering
   using SARTType = rtk::SARTConeBeamReconstructionFilter<OutputImageType>;
   auto sart = SARTType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(sart, SARTConeBeamReconstructionFilter, IterativeConeBeamReconstructionFilter);
+
   sart->SetInput(tomographySource->GetOutput());
   sart->SetInput(1, rei->GetOutput());
   sart->SetGeometry(geometry);

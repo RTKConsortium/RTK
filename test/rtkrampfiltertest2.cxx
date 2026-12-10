@@ -38,6 +38,11 @@ rtkrampfiltertest2(int, char *[])
   image->FillBuffer(10);
 
   auto rampFilter = RampFilterType::New();
+#ifdef USE_CUDA
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(rampFilter, CudaFFTRampImageFilter, FFTRampImageFilter);
+#else
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(rampFilter, FFTRampImageFilter, FFTProjectionsConvolutionImageFilter);
+#endif
   rampFilter->SetInput(image);
 
   // Windows are disabled by default

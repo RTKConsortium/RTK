@@ -49,6 +49,7 @@ rtkmotioncompensatedfdktest(int, char *[])
   // Constant image sources
   using ConstantImageSourceType = rtk::ConstantImageSource<OutputImageType>;
   auto tomographySource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
   auto origin = itk::MakePoint(-63., -31., -63.);
 #if FAST_TESTS_NO_CHECKS
   auto size = itk::MakeSize(32, 32, 32);
@@ -109,6 +110,10 @@ rtkmotioncompensatedfdktest(int, char *[])
 
     // Ellipse 1
     auto e1 = REIType::New();
+    if (noProj == 0)
+    {
+      ITK_EXERCISE_BASIC_OBJECT_METHODS(e1, RayEllipsoidIntersectionImageFilter, RayConvexIntersectionImageFilter);
+    }
     auto semiprincipalaxis = itk::MakeVector(60., 60., 60.);
     auto center = itk::MakePoint(0., 0., 0.);
     e1->SetInput(oneProjectionSource->GetOutput());
@@ -180,8 +185,10 @@ rtkmotioncompensatedfdktest(int, char *[])
 
   // Create cyclic deformation
   auto def = DeformationType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(def, CyclicDeformationImageFilter, ImageToImageFilter);
   def->SetInput(deformationField);
   auto bp = rtk::FDKWarpBackProjectionImageFilter<OutputImageType, OutputImageType, DeformationType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(bp, FDKWarpBackProjectionImageFilter, FDKBackProjectionImageFilter);
   bp->SetDeformation(def);
   ITK_TEST_SET_GET(def, bp->GetDeformation());
   bp->SetGeometry(geometry.GetPointer());
@@ -193,6 +200,11 @@ rtkmotioncompensatedfdktest(int, char *[])
   using FDKType = rtk::FDKConeBeamReconstructionFilter<OutputImageType>;
 #endif
   auto feldkamp = FDKType::New();
+#ifdef USE_CUDA
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(feldkamp, CudaFDKConeBeamReconstructionFilter, FDKConeBeamReconstructionFilter);
+#else
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(feldkamp, FDKConeBeamReconstructionFilter, InPlaceImageFilter);
+#endif
   feldkamp->SetInput(0, tomographySource->GetOutput());
   feldkamp->SetInput(1, wholeImage);
   feldkamp->SetGeometry(geometry);
@@ -203,6 +215,7 @@ rtkmotioncompensatedfdktest(int, char *[])
 
   // FOV
   auto fov = rtk::FieldOfViewImageFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(fov, FieldOfViewImageFilter, InPlaceImageFilter);
   fov->SetInput(0, feldkamp->GetOutput());
   fov->SetProjectionsStack(wholeImage.GetPointer());
   fov->SetGeometry(geometry);
@@ -212,6 +225,7 @@ rtkmotioncompensatedfdktest(int, char *[])
   // Ellipse 1
   using DEType = rtk::DrawEllipsoidImageFilter<OutputImageType, OutputImageType>;
   auto e1 = DEType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(e1, DrawEllipsoidImageFilter, DrawConvexImageFilter);
   e1->SetInput(tomographySource->GetOutput());
   e1->SetDensity(2.);
   e1->SetAxis(itk::MakeVector(60., 60., 60.));

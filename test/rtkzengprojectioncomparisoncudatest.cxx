@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <itkCudaImage.h>
 #include <itkImageRegionConstIterator.h>
+#include <itkTestingMacros.h>
 #include <iostream>
 #include <limits>
 
@@ -72,7 +73,9 @@ rtkzengprojectioncomparisoncudatest(int, char *[])
   using CudaConstantSourceType = rtk::ConstantImageSource<CudaImageType>;
 
   auto cpuVolumeSource = CPUConstantSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(cpuVolumeSource, ConstantImageSource, ImageSource);
   auto cudaVolumeSource = CudaConstantSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(cudaVolumeSource, ConstantImageSource, ImageSource);
   cpuVolumeSource->SetOrigin(itk::MakePoint(-30., -30., -30.));
   cpuVolumeSource->SetSpacing(itk::MakeVector(4., 4., 4.));
   cpuVolumeSource->SetSize(itk::MakeSize(16, 16, 16));
@@ -83,11 +86,13 @@ rtkzengprojectioncomparisoncudatest(int, char *[])
   cudaVolumeSource->SetConstant(0.);
 
   auto cpuVolume = rtk::DrawEllipsoidImageFilter<CPUImageType, CPUImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(cpuVolume, DrawEllipsoidImageFilter, DrawConvexImageFilter);
   cpuVolume->SetInput(cpuVolumeSource->GetOutput());
   cpuVolume->SetCenter(itk::MakePoint(0., 0., 0.));
   cpuVolume->SetAxis(itk::MakeVector(20., 16., 12.));
   cpuVolume->SetDensity(1.);
   auto cudaVolume = rtk::DrawEllipsoidImageFilter<CudaImageType, CudaImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(cudaVolume, DrawEllipsoidImageFilter, DrawConvexImageFilter);
   cudaVolume->SetInput(cudaVolumeSource->GetOutput());
   cudaVolume->SetCenter(itk::MakePoint(0., 0., 0.));
   cudaVolume->SetAxis(itk::MakeVector(20., 16., 12.));
@@ -121,6 +126,7 @@ rtkzengprojectioncomparisoncudatest(int, char *[])
 
   using CPUForwardType = rtk::ZengForwardProjectionImageFilter<CPUImageType, CPUImageType>;
   auto cpuForward = CPUForwardType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(cpuForward, ZengForwardProjectionImageFilter, ForwardProjectionImageFilter);
   cpuForward->InPlaceOff();
   cpuForward->SetInput(0, cpuProjections->GetOutput());
   cpuForward->SetInput(1, cpuVolume->GetOutput());
@@ -130,6 +136,7 @@ rtkzengprojectioncomparisoncudatest(int, char *[])
   TRY_AND_EXIT_ON_ITK_EXCEPTION(cpuForward->Update());
 
   auto cudaForward = rtk::CudaZengForwardProjectionImageFilter::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(cudaForward, CudaZengForwardProjectionImageFilter, CudaInPlaceImageFilter);
   cudaForward->InPlaceOff();
   cudaForward->SetInput(0, cudaProjections->GetOutput());
   cudaForward->SetInput(1, cudaVolume->GetOutput());
@@ -146,6 +153,7 @@ rtkzengprojectioncomparisoncudatest(int, char *[])
 
   using CPUBackType = rtk::ZengBackProjectionImageFilter<CPUImageType, CPUImageType>;
   auto cpuBack = CPUBackType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(cpuBack, ZengBackProjectionImageFilter, BackProjectionImageFilter);
   cpuBack->InPlaceOff();
   cpuBack->SetInput(0, cpuVolumeSource->GetOutput());
   cpuBack->SetInput(1, cpuForward->GetOutput());
@@ -155,6 +163,7 @@ rtkzengprojectioncomparisoncudatest(int, char *[])
   TRY_AND_EXIT_ON_ITK_EXCEPTION(cpuBack->Update());
 
   auto cudaBack = rtk::CudaZengBackProjectionImageFilter::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(cudaBack, CudaZengBackProjectionImageFilter, CudaInPlaceImageFilter);
   cudaBack->InPlaceOff();
   cudaBack->SetInput(0, cudaVolumeSource->GetOutput());
   cudaBack->SetInput(1, cudaForward->GetOutput());

@@ -39,6 +39,7 @@ rtkimagxtest(int argc, char * argv[])
 
   // Create geometry reader
   auto imagxReader = rtk::ImagXGeometryReader<ImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(imagxReader, ImagXGeometryReader, LightProcessObject);
   imagxReader->SetProjectionsFileNames(FileNames);
   imagxReader->SetCalibrationXMLFileName(argv[2]);
   ITK_TEST_SET_GET_VALUE(std::string(argv[2]), imagxReader->GetCalibrationXMLFileName());
@@ -49,6 +50,7 @@ rtkimagxtest(int argc, char * argv[])
   // Reference geometry
   rtk::ThreeDCircularProjectionGeometryXMLFileReader::Pointer geoRefReader;
   geoRefReader = rtk::ThreeDCircularProjectionGeometryXMLFileReader::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(geoRefReader, ThreeDCircularProjectionGeometryXMLFileReader, LightProcessObject);
   geoRefReader->SetFilename(argv[5]);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(geoRefReader->GenerateOutputInformation())
 
@@ -65,7 +67,8 @@ rtkimagxtest(int argc, char * argv[])
   ReaderType::OutputImageSizeType crop;
   crop.Fill(4);
   crop[2] = 0;
-  auto                     reader = ReaderType::New();
+  auto reader = ReaderType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(reader, ProjectionsReader, ImageSource);
   std::vector<std::string> fileNames;
   fileNames.emplace_back(argv[4]);
   reader->SetFileNames(fileNames);

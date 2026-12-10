@@ -30,6 +30,7 @@ rtkforwardprojectionclippingtest(int, char *[])
 
   // Constant 10 mm^3 volume centered at the origin of the fixed coordinate system (FCS)
   auto vol = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(vol, ConstantImageSource, ImageSource);
   vol->SetOrigin(itk::MakePoint(-5.0, -5.0, -5.0));
   vol->SetSpacing(itk::MakeVector(1.0, 1.0, 1.0));
   vol->SetSize(itk::MakeSize(10, 10, 10));
@@ -50,6 +51,11 @@ rtkforwardprojectionclippingtest(int, char *[])
   geometry->AddProjection(60.0, 100.0, 0.0);
 
   auto projector = ForwardProjectorType::New();
+#ifdef USE_CUDA
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(projector, CudaForwardProjectionImageFilter, ForwardProjectionImageFilter);
+#else
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(projector, JosephForwardProjectionImageFilter, ForwardProjectionImageFilter);
+#endif
   projector->SetInput(0, proj->GetOutput());
   projector->SetInput(1, vol->GetOutput());
   projector->SetGeometry(geometry);

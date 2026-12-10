@@ -1,4 +1,5 @@
 #include <itkImageRegionConstIterator.h>
+#include <itkTestingMacros.h>
 
 #include "rtkConstantImageSource.h"
 #include "rtkDrawSheppLoganFilter.h"
@@ -45,6 +46,7 @@ rtkshortscantest(int, char *[])
   // Constant image sources
   using ConstantImageSourceType = rtk::ConstantImageSource<OutputImageType>;
   auto tomographySource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
   auto origin = itk::MakePoint(-127., -127., -127.);
 #if FAST_TESTS_NO_CHECKS
   auto size = itk::MakeSize(2, 2, 2);
@@ -79,6 +81,7 @@ rtkshortscantest(int, char *[])
 
   // Shepp Logan projections filter
   auto slp = rtk::SheppLoganPhantomFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(slp, SheppLoganPhantomFilter, ProjectGeometricPhantomImageFilter);
   slp->SetInput(projectionsSource->GetOutput());
   slp->SetGeometry(geometry);
   slp->SetPhantomScale(116);
@@ -91,6 +94,11 @@ rtkshortscantest(int, char *[])
   using PSSFType = rtk::ParkerShortScanImageFilter<OutputImageType>;
 #endif
   auto pssf = PSSFType::New();
+#ifdef USE_CUDA
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(pssf, CudaParkerShortScanImageFilter, CudaInPlaceImageFilter);
+#else
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(pssf, ParkerShortScanImageFilter, InPlaceImageFilter);
+#endif
   pssf->SetInput(slp->GetOutput());
   pssf->SetGeometry(geometry);
   pssf->InPlaceOff();
@@ -98,12 +106,14 @@ rtkshortscantest(int, char *[])
 
   // Create a reference object (in this case a 3D phantom reference).
   auto dsl = rtk::DrawSheppLoganFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dsl, DrawSheppLoganFilter, DrawGeometricPhantomImageFilter);
   dsl->SetInput(tomographySource->GetOutput());
   dsl->SetPhantomScale(116);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(dsl->Update())
 
   // FDK reconstruction filtering
   auto feldkamp = rtk::FDKConeBeamReconstructionFilter<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(feldkamp, FDKConeBeamReconstructionFilter, InPlaceImageFilter);
   feldkamp->SetInput(0, tomographySource->GetOutput());
   feldkamp->SetInput(1, pssf->GetOutput());
   feldkamp->SetGeometry(geometry);

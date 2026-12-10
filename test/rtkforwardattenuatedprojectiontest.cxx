@@ -10,6 +10,7 @@
 #include <itkPasteImageFilter.h>
 #include <itkStreamingImageFilter.h>
 #include <itkSubtractImageFilter.h>
+#include <itkTestingMacros.h>
 
 
 #include "rtkJosephForwardAttenuatedProjectionImageFilter.h"
@@ -46,6 +47,7 @@ rtkforwardattenuatedprojectiontest(int, char *[])
 
   // Create Joseph Forward Projector volume input.
   auto volInput = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(volInput, ConstantImageSource, ImageSource);
   auto origin = itk::MakePoint(-126., -126., -126.);
 #if FAST_TESTS_NO_CHECKS
   auto size = itk::MakeSize(2, 2, 2);
@@ -69,6 +71,7 @@ rtkforwardattenuatedprojectiontest(int, char *[])
   attenuationInput->SetConstant(0);
 
   auto deif = rtk::DrawEllipsoidImageFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(deif, DrawEllipsoidImageFilter, DrawConvexImageFilter);
   auto axis_vol = itk::MakeVector(50., 50., 50.);
   auto center_vol = itk::MakePoint(0., 0., -30.);
   deif->SetInput(volInput->GetOutput());
@@ -108,6 +111,8 @@ rtkforwardattenuatedprojectiontest(int, char *[])
   // Joseph attenuated forward projection filter
   using JFPType = rtk::JosephForwardAttenuatedProjectionImageFilter<OutputImageType, OutputImageType>;
   auto jfp = JFPType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(
+    jfp, JosephForwardAttenuatedProjectionImageFilter, JosephForwardProjectionImageFilter);
   jfp->InPlaceOff();
   jfp->SetInput(projTotal->GetOutput());
   jfp->SetInput(1, volumeSource);
@@ -191,6 +196,7 @@ rtkforwardattenuatedprojectiontest(int, char *[])
   projTotal->Update();
   using REIType = rtk::RayEllipsoidIntersectionImageFilter<OutputImageType, OutputImageType>;
   auto rei = REIType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(rei, RayEllipsoidIntersectionImageFilter, RayConvexIntersectionImageFilter);
   rei->InPlaceOff();
   rei->SetAngle(0);
   rei->SetDensity(1);

@@ -6,6 +6,8 @@
 #include "rtkMacro.h"
 #include "rtkTest.h"
 
+#include <itkTestingMacros.h>
+
 #ifdef USE_CUDA
 #  include "rtkCudaLaplacianImageFilter.h"
 #endif
@@ -41,6 +43,7 @@ rtklaplaciantest(int argc, char * argv[])
 
   // Constant image sources
   auto tomographySource = rtk::ConstantImageSource<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
   auto origin = itk::MakePoint(-127., -127., -127.);
 #if FAST_TESTS_NO_CHECKS
   auto size = itk::MakeSize(2, 2, 2);
@@ -56,6 +59,7 @@ rtklaplaciantest(int argc, char * argv[])
 
   // Generate a shepp logan phantom
   auto dsl = rtk::DrawSheppLoganFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dsl, DrawSheppLoganFilter, DrawGeometricPhantomImageFilter);
   dsl->SetInput(tomographySource->GetOutput());
   dsl->SetPhantomScale(128.);
   dsl->InPlaceOff();
@@ -72,6 +76,7 @@ rtklaplaciantest(int argc, char * argv[])
 
   // Create and set the laplacian filter
   auto laplacian = rtk::LaplacianImageFilter<OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(laplacian, LaplacianImageFilter, ImageToImageFilter);
   laplacian->SetInput(dsl->GetOutput());
 
   // Compute the laplacian of the shepp logan
@@ -88,6 +93,7 @@ rtklaplaciantest(int argc, char * argv[])
   // Create and set the laplacian filter
   using CUDALaplacianFilterType = rtk::CudaLaplacianImageFilter;
   auto cudaLaplacian = CUDALaplacianFilterType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(cudaLaplacian, CudaLaplacianImageFilter, LaplacianImageFilter);
   cudaLaplacian->SetInput(dsl->GetOutput());
 
   // Compute the laplacian of the shepp logan

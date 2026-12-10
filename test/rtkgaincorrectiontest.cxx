@@ -215,6 +215,11 @@ rtkgaincorrectiontest(int, char *[])
   using GainCorrectionType = rtk::PolynomialGainCorrectionImageFilter<InputImageType, OutputImageType>;
 #endif
   auto gainfilter = GainCorrectionType::New();
+#ifdef USE_CUDA
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(gainfilter, CudaPolynomialGainCorrectionImageFilter, CudaImageToImageFilter);
+#else
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(gainfilter, PolynomialGainCorrectionImageFilter, ImageToImageFilter);
+#endif
 
   // Set filter inputs
   InputImageType::Pointer darkImage = createDarkImage();

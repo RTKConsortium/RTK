@@ -38,6 +38,7 @@ rtkelektatest(int argc, char * argv[])
   // Elekta geometry
   rtk::ElektaSynergyGeometryReader::Pointer geoTargReader;
   geoTargReader = rtk::ElektaSynergyGeometryReader::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(geoTargReader, ElektaSynergyGeometryReader, LightProcessObject);
   const std::string dicomUID = "1.3.46.423632.135428.1351013645.166";
   geoTargReader->SetDicomUID(dicomUID);
   ITK_TEST_SET_GET_VALUE(dicomUID, geoTargReader->GetDicomUID());
@@ -50,6 +51,7 @@ rtkelektatest(int argc, char * argv[])
   // Reference geometry
   rtk::ThreeDCircularProjectionGeometryXMLFileReader::Pointer geoRefReader;
   geoRefReader = rtk::ThreeDCircularProjectionGeometryXMLFileReader::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(geoRefReader, ThreeDCircularProjectionGeometryXMLFileReader, LightProcessObject);
   geoRefReader->SetFilename(argv[5]);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(geoRefReader->GenerateOutputInformation())
 
@@ -58,6 +60,7 @@ rtkelektatest(int argc, char * argv[])
   // Elekta geometry XVI v5
   rtk::ElektaXVI5GeometryXMLFileReader::Pointer geo5TargReader;
   geo5TargReader = rtk::ElektaXVI5GeometryXMLFileReader::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(geo5TargReader, ElektaXVI5GeometryXMLFileReader, LightProcessObject);
   geo5TargReader->SetFilename(argv[4]);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(geo5TargReader->GenerateOutputInformation());
 
@@ -79,7 +82,8 @@ rtkelektatest(int argc, char * argv[])
 
   // Elekta projections reader
   using ReaderType = rtk::ProjectionsReader<ImageType>;
-  auto                     reader = ReaderType::New();
+  auto reader = ReaderType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(reader, ProjectionsReader, ImageSource);
   std::vector<std::string> fileNames;
   fileNames.emplace_back(argv[3]);
   reader->SetFileNames(fileNames);
@@ -102,14 +106,17 @@ rtkelektatest(int argc, char * argv[])
   r->Update();
 
   auto full = rtk::ElektaSynergyLookupTableImageFilter<ImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(full, ElektaSynergyLookupTableImageFilter, LookupTableImageFilter);
   full->SetInput(r->GetOutput());
   full->Update();
 
   auto raw = rtk::ElektaSynergyRawLookupTableImageFilter<InputImageType, InputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(raw, ElektaSynergyRawLookupTableImageFilter, LookupTableImageFilter);
   raw->SetInput(r->GetOutput());
   raw->Update();
 
   auto log = rtk::LUTbasedVariableI0RawToAttenuationImageFilter<InputImageType, ImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(log, LUTbasedVariableI0RawToAttenuationImageFilter, LookupTableImageFilter);
   log->SetInput(raw->GetOutput());
   log->SetI0(log->GetI0() + 1.);
   log->Update();

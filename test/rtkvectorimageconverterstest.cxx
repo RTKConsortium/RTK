@@ -60,6 +60,7 @@ rtkvectorimageconverterstest(int, char *[])
 
   // Create the filter to convert it to a vector image
   auto higherDimensionToVector = rtk::ImageToVectorImageFilter<HigherDimensionImageType, VectorImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(higherDimensionToVector, ImageToVectorImageFilter, ImageToImageFilter);
   higherDimensionToVector->SetInput(higherDimensionInput);
 
   // Perform conversion
@@ -102,6 +103,7 @@ rtkvectorimageconverterstest(int, char *[])
 
   // Create the filter to convert the result back to an image
   auto vectorToHigherDimension = rtk::VectorImageToImageFilter<VectorImageType, HigherDimensionImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(vectorToHigherDimension, VectorImageToImageFilter, ImageToImageFilter);
   vectorToHigherDimension->SetInput(higherDimensionToVector->GetOutput());
 
   TRY_AND_EXIT_ON_ITK_EXCEPTION(vectorToHigherDimension->Update());
@@ -140,6 +142,7 @@ rtkvectorimageconverterstest(int, char *[])
 
   // Create the filter to convert it to a vector image
   auto imageToVector = rtk::ImageToVectorImageFilter<ImageType, VectorImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(imageToVector, ImageToVectorImageFilter, ImageToImageFilter);
   imageToVector->SetInput(input);
   constexpr unsigned int numberOfChannels = 8;
   imageToVector->SetNumberOfChannels(numberOfChannels);
@@ -153,6 +156,7 @@ rtkvectorimageconverterstest(int, char *[])
 
   // Create the filter to convert the result back to an image
   auto vectorToImage = rtk::VectorImageToImageFilter<VectorImageType, ImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(vectorToImage, VectorImageToImageFilter, ImageToImageFilter);
   vectorToImage->SetInput(imageToVector->GetOutput());
 
   TRY_AND_EXIT_ON_ITK_EXCEPTION(vectorToImage->Update());

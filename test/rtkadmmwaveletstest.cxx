@@ -104,6 +104,8 @@ rtkadmmwaveletstest(int, char *[])
   using ConstantImageSourceType = rtk::ConstantImageSource<OutputImageType>;
 
   auto tomographySource = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(tomographySource, ConstantImageSource, ImageSource);
+
   auto origin = itk::MakePoint(-127., -127., -127.);
 #if FAST_TESTS_NO_CHECKS
   auto spacing = itk::MakeVector(252., 252., 252.);
@@ -141,6 +143,8 @@ rtkadmmwaveletstest(int, char *[])
   REIType::Pointer rei;
 
   rei = REIType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(rei, RayEllipsoidIntersectionImageFilter, RayConvexIntersectionImageFilter);
+
   rei->SetAngle(0.);
   rei->SetDensity(1.);
   rei->SetCenter({});
@@ -154,12 +158,17 @@ rtkadmmwaveletstest(int, char *[])
 
   // Create REFERENCE object (3D ellipsoid).
   auto dsl = rtk::DrawEllipsoidImageFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dsl, DrawEllipsoidImageFilter, DrawConvexImageFilter);
+
   dsl->SetInput(tomographySource->GetOutput());
   TRY_AND_EXIT_ON_ITK_EXCEPTION(dsl->Update())
 
   // ADMMWavelets reconstruction filtering
   using ADMMWaveletsType = rtk::ADMMWaveletsConeBeamReconstructionFilter<OutputImageType>;
   auto admmWavelets = ADMMWaveletsType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(
+    admmWavelets, ADMMWaveletsConeBeamReconstructionFilter, IterativeConeBeamReconstructionFilter);
+
   admmWavelets->SetInput(tomographySource->GetOutput());
   admmWavelets->SetInput(1, rei->GetOutput());
   admmWavelets->SetGeometry(geometry);

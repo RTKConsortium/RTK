@@ -3,6 +3,7 @@
 #include "rtkMacro.h"
 #include <itkCSVArray2DFileReader.h>
 #include <itkImageFileReader.h>
+#include <itkTestingMacros.h>
 
 /**
  * \file rtknewtonupdatetest.cxx
@@ -47,6 +48,7 @@ rtknewtonupdatetest(int argc, char * argv[])
 
   // Create the filter
   auto newtonUpdate = rtk::GetNewtonUpdateImageFilter<TGradient, THessian>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(newtonUpdate, GetNewtonUpdateImageFilter, ImageToImageFilter);
 
   // Set its inputs
   newtonUpdate->SetInputGradient(gradientReader->GetOutput());

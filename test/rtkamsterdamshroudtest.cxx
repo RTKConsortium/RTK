@@ -57,6 +57,7 @@ rtkamsterdamshroudtest(int argc, char * argv[])
 
   // Adjust size according to geometry and for just one projection
   auto constantImageSourceSingleProjection = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(constantImageSourceSingleProjection, ConstantImageSource, ImageSource);
   auto origin = itk::MakePoint(-50., -50., -158.75);
 #if FAST_TESTS_NO_CHECKS
   auto spacing = itk::MakeVector(106., 106., 2.5);
@@ -102,6 +103,7 @@ rtkamsterdamshroudtest(int argc, char * argv[])
 
     // Ellipse 1
     auto e1 = REIType::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(e1, RayEllipsoidIntersectionImageFilter, RayConvexIntersectionImageFilter);
     e1->SetInput(constantImageSourceSingleProjection->GetOutput());
     e1->SetGeometry(geometry);
     e1->SetDensity(2.);
@@ -161,6 +163,7 @@ rtkamsterdamshroudtest(int argc, char * argv[])
   // Amsterdam shroud
   using ShroudFilterType = rtk::AmsterdamShroudImageFilter<OutputImageType>;
   auto shroudFilter = ShroudFilterType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(shroudFilter, AmsterdamShroudImageFilter, ImageToImageFilter);
   shroudFilter->SetInput(pasteFilter->GetOutput());
   shroudFilter->SetGeometry(geometryFull);
   ShroudFilterType::PointType center(0.), offset1(-40), offset2(40);
@@ -208,6 +211,7 @@ rtkamsterdamshroudtest(int argc, char * argv[])
   // Estimation of breathing signal
   reg1DImageType::Pointer reg1DSignal;
   auto                    reg1DFilter = rtk::Reg1DExtractShroudSignalImageFilter<reg1DPixelType, reg1DPixelType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(reg1DFilter, Reg1DExtractShroudSignalImageFilter, ImageToImageFilter);
   reg1DFilter->SetInput(reader2->GetOutput());
   reg1DFilter->Update();
   reg1DSignal = reg1DFilter->GetOutput();
@@ -247,6 +251,7 @@ rtkamsterdamshroudtest(int argc, char * argv[])
   // Estimation of breathing signal
   reg1DImageType::Pointer DPSignal;
   auto                    DPFilter = rtk::DPExtractShroudSignalImageFilter<reg1DPixelType, reg1DPixelType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(DPFilter, DPExtractShroudSignalImageFilter, ImageToImageFilter);
   DPFilter->SetInput(reader2->GetOutput());
   constexpr double amplitude = 20.;
   DPFilter->SetAmplitude(amplitude);
@@ -286,6 +291,7 @@ rtkamsterdamshroudtest(int argc, char * argv[])
   // Check phase
   using PhaseType = rtk::ExtractPhaseImageFilter<reg1DImageType>;
   auto phaseFilt = PhaseType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(phaseFilt, ExtractPhaseImageFilter, InPlaceImageFilter);
   phaseFilt->SetInput(DPSignal);
   phaseFilt->SetUnsharpMaskSize(53);
   std::cout << "Unsharp mask size is " << phaseFilt->GetUnsharpMaskSize() << std::endl;

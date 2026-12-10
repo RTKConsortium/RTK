@@ -49,6 +49,7 @@ rtkforwardprojectiontest(int, char *[])
   using ConstantImageSourceType = rtk::ConstantImageSource<OutputImageType>;
   // Create Joseph Forward Projector volume input.
   auto volInput = ConstantImageSourceType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(volInput, ConstantImageSource, ImageSource);
   auto origin = itk::MakePoint(-126., -126., -126.);
 #if FAST_TESTS_NO_CHECKS
   auto size = itk::MakeSize(2, 2, 2);
@@ -80,6 +81,11 @@ rtkforwardprojectiontest(int, char *[])
   using JFPType = rtk::JosephForwardProjectionImageFilter<OutputImageType, OutputImageType>;
 #endif
   auto jfp = JFPType::New();
+#ifdef USE_CUDA
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(jfp, CudaForwardProjectionImageFilter, ForwardProjectionImageFilter);
+#else
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(jfp, JosephForwardProjectionImageFilter, ForwardProjectionImageFilter);
+#endif
   jfp->InPlaceOff();
   jfp->SetInput(projInput->GetOutput());
   jfp->SetInput(1, volInput->GetOutput());
@@ -102,6 +108,7 @@ rtkforwardprojectiontest(int, char *[])
 #endif
   using RBIType = rtk::RayBoxIntersectionImageFilter<OutputImageType, OutputImageType>;
   auto rbi = RBIType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(rbi, RayBoxIntersectionImageFilter, RayConvexIntersectionImageFilter);
   rbi->InPlaceOff();
   rbi->SetInput(projInput->GetOutput());
   const RBIType::PointType boxMin = itk::MakePoint(-126.0, -126.0, -126.0);
@@ -182,6 +189,7 @@ rtkforwardprojectiontest(int, char *[])
 
   // Create Shepp Logan reference projections
   auto slp = rtk::SheppLoganPhantomFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(slp, SheppLoganPhantomFilter, ProjectGeometricPhantomImageFilter);
   slp->InPlaceOff();
   slp->SetInput(projInput->GetOutput());
   slp->SetGeometry(geometry);
@@ -197,6 +205,7 @@ rtkforwardprojectiontest(int, char *[])
   volInput->SetConstant(0.);
 
   auto dsl = rtk::DrawSheppLoganFilter<OutputImageType, OutputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(dsl, DrawSheppLoganFilter, DrawGeometricPhantomImageFilter);
   dsl->InPlaceOff();
   dsl->SetInput(volInput->GetOutput());
   dsl->Update();
