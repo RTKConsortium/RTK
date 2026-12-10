@@ -45,7 +45,7 @@ public:
 
   /** Standard class type alias. */
   using Self = SheppLoganPhantom;
-  using Superclass = itk::DataObject;
+  using Superclass = GeometricPhantom;
   using Pointer = itk::SmartPointer<Self>;
   using ConstPointer = itk::SmartPointer<const Self>;
 

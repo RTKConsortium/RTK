@@ -62,7 +62,7 @@ public:
 
   /** Standard class type alias. */
   using Self = rtk::CudaConstantVolumeSeriesSource;
-  using OutputImageType = itk::CudaImage<float, 3>;
+  using OutputImageType = itk::CudaImage<float, 4>;
   using Superclass = rtk::ConstantImageSource<OutputImageType>;
   using Pointer = itk::SmartPointer<Self>;
   using ConstPointer = itk::SmartPointer<const Self>;

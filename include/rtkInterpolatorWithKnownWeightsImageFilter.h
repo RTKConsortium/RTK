@@ -69,7 +69,7 @@ public:
 
   /** Standard class type alias. */
   using Self = InterpolatorWithKnownWeightsImageFilter;
-  using Superclass = itk::ImageToImageFilter<VolumeType, VolumeType>;
+  using Superclass = itk::InPlaceImageFilter<VolumeType, VolumeType>;
   using Pointer = itk::SmartPointer<Self>;
 
   /** Method for creation through the object factory. */

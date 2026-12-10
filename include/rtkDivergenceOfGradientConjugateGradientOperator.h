@@ -48,7 +48,7 @@ public:
 
   /** Standard class type alias. */
   using Self = DivergenceOfGradientConjugateGradientOperator;
-  using Superclass = itk::ImageToImageFilter<InputImageType, InputImageType>;
+  using Superclass = ConjugateGradientOperator<TInputImage>;
   using Pointer = itk::SmartPointer<Self>;
   using ConstPointer = itk::SmartPointer<const Self>;
 

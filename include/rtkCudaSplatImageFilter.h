@@ -64,7 +64,7 @@ public:
 
   /** Standard class type alias. */
   using Self = rtk::CudaSplatImageFilter;
-  using Superclass = rtk::SplatWithKnownWeightsImageFilter<OutputImageType, InputImageType>;
+  using Superclass = rtk::SplatWithKnownWeightsImageFilter<itk::CudaImage<float, 4>, itk::CudaImage<float, 3>>;
   using Pointer = itk::SmartPointer<Self>;
   using ConstPointer = itk::SmartPointer<const Self>;
 
