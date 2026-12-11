@@ -224,12 +224,18 @@ public:
     typename std::conditional_t<std::is_same_v<TOutputImage, CPUOutputImageType>,
                                 BackProjectionImageFilter<HessiansImageType, HessiansImageType>,
                                 CudaBackProjectionImageFilter<HessiansImageType>>;
+  using CudaRayCastHessiansBackProjectionImageFilterType =
+    typename std::conditional_t<std::is_same_v<TOutputImage, CPUOutputImageType>,
+                                BackProjectionImageFilter<HessiansImageType, HessiansImageType>,
+                                CudaRayCastBackProjectionImageFilter<HessiansImageType, HessiansImageType>>;
 #  else
   using WeidingerForwardModelType =
     WeidingerForwardModelImageFilter<TOutputImage, TMeasuredProjections, TIncidentSpectrum>;
   using CudaSingleComponentForwardProjectionImageFilterType =
     JosephForwardProjectionImageFilter<SingleComponentImageType, SingleComponentImageType>;
   using CudaHessiansBackProjectionImageFilterType = BackProjectionImageFilter<HessiansImageType, HessiansImageType>;
+  using CudaRayCastHessiansBackProjectionImageFilterType =
+    BackProjectionImageFilter<HessiansImageType, HessiansImageType>;
 #  endif
   using GradientsImageType = TOutputImage;
 #endif
