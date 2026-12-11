@@ -153,22 +153,21 @@ kernel_warped_forwardProject(const float *       dev_proj_in,
 ///////////////////////////////////////////////////////////////////////////
 // FUNCTION: CUDA_forward_project() //////////////////////////////////
 void
-CUDA_warp_forward_project(itk::SizeValueType projSize[3],
-                          itk::SizeValueType volSize[3],
-                          itk::SizeValueType dvfSize[3],
-                          float *            matrices,
-                          const float *      dev_proj_in,
-                          float *            dev_proj_out,
-                          const float *      dev_vol,
-                          float              t_step,
-                          float *            source_positions,
-                          float              box_min[3],
-                          float              box_max[3],
-                          float              spacing[3],
-                          const float *      dev_input_dvf,
-                          float              IndexInputToIndexDVFMatrix[12],
-                          float              PPInputToIndexInputMatrix[12],
-                          float              IndexInputToPPInputMatrix[12])
+CUDA_warp_forward_project(itk::SizeValueType        projSize[3],
+                          itk::SizeValueType        volSize[3],
+                          float *                   matrices,
+                          const float *             dev_proj_in,
+                          float *                   dev_proj_out,
+                          cudaTextureObject_t       tex_vol,
+                          float                     t_step,
+                          float *                   source_positions,
+                          float                     box_min[3],
+                          float                     box_max[3],
+                          float                     spacing[3],
+                          const cudaTextureObject_t tex_dvf[3],
+                          float                     IndexInputToIndexDVFMatrix[12],
+                          float                     PPInputToIndexInputMatrix[12],
+                          float                     IndexInputToPPInputMatrix[12])
 {
   // constant memory
   const SizeValueType3 dev_projSize = make_ulonglong3(projSize[0], projSize[1], projSize[2]);
@@ -186,15 +185,6 @@ CUDA_warp_forward_project(itk::SizeValueType projSize[3],
   // Copy the projection matrices into constant memory
   cudaMemcpyToSymbol(c_matrices, &(matrices[0]), 12 * sizeof(float) * projSize[2]);
 
-  // Prepare volume texture
-  cudaArray *         array_vol;
-  cudaTextureObject_t tex_vol;
-  prepareScalarTextureObject(volSize, dev_vol, array_vol, tex_vol, false, true, cudaAddressModeClamp);
-
-  // Prepare DVF textures
-  std::vector<cudaArray *>         DVFComponentArrays;
-  std::vector<cudaTextureObject_t> tex_dvf;
-  prepareVectorTextureObject(dvfSize, dev_input_dvf, DVFComponentArrays, 3, tex_dvf, false);
 
   // Copy matrices into constant memory
   cudaMemcpyToSymbol(
@@ -211,17 +201,5 @@ CUDA_warp_forward_project(itk::SizeValueType projSize[3],
 
   kernel_warped_forwardProject<<<dimGrid, dimBlock>>>(
     dev_proj_in, dev_proj_out, tex_dvf[0], tex_dvf[1], tex_dvf[2], tex_vol);
-
-  // Cleanup
-  for (unsigned int c = 0; c < 3; c++)
-  {
-    cudaFreeArray(DVFComponentArrays[c]);
-    CUDA_CHECK_ERROR;
-    cudaDestroyTextureObject(tex_dvf[c]);
-    CUDA_CHECK_ERROR;
-  }
-  cudaFreeArray((cudaArray *)array_vol);
-  CUDA_CHECK_ERROR;
-  cudaDestroyTextureObject(tex_vol);
   CUDA_CHECK_ERROR;
 }

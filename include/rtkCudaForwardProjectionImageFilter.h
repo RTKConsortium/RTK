@@ -25,6 +25,7 @@
 
 #  include "rtkForwardProjectionImageFilter.h"
 #  include "itkCudaInPlaceImageFilter.h"
+#  include "itkCudaTextureManager.h"
 #  include "itkCudaUtil.h"
 #  include "RTKExport.h"
 
@@ -87,14 +88,15 @@ public:
   itkSetMacro(StepSize, double);
 
 protected:
-  CudaForwardProjectionImageFilter() = default;
+  CudaForwardProjectionImageFilter();
   ~CudaForwardProjectionImageFilter() {};
 
   virtual void
   GPUGenerateData();
 
 private:
-  double m_StepSize{ 0. };
+  double                           m_StepSize{ 0. };
+  itk::CudaTextureManager::Pointer m_VolumeTexture;
 }; // end of class
 
 } // end namespace rtk

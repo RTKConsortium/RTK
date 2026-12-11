@@ -38,6 +38,13 @@ namespace rtk
 {
 
 template <class TInputImage, class TOutputImage>
+CudaForwardProjectionImageFilter<TInputImage, TOutputImage>::CudaForwardProjectionImageFilter()
+  : m_VolumeTexture(itk::CudaTextureManager::New())
+{
+  m_VolumeTexture->SetAddressMode(cudaAddressModeClamp);
+}
+
+template <class TInputImage, class TOutputImage>
 void
 CudaForwardProjectionImageFilter<TInputImage, TOutputImage>::GPUGenerateData()
 {
@@ -166,8 +173,12 @@ CudaForwardProjectionImageFilter<TInputImage, TOutputImage>::GPUGenerateData()
       source_positions[(iProj - iFirstProj) * 3 + d] = source_position[d]; // Ignore the 4th component
   }
 
-  itk::OffsetValueType projectionOffset = 0;
-  const unsigned int   vectorLength = itk::PixelTraits<typename TInputImage::PixelType>::Dimension;
+  itk::OffsetValueType   projectionOffset = 0;
+  constexpr unsigned int vectorLength = itk::PixelTraits<typename TInputImage::PixelType>::Dimension;
+
+  // Once for all slabs
+  m_VolumeTexture->Upload(itk::Size<3>{ { volumeSize[0], volumeSize[1], volumeSize[2] } }, pvol, vectorLength);
+  const auto volumeTextures = m_VolumeTexture->GetTextures<vectorLength>();
 
   for (unsigned int i = 0; i < nProj; i += SLAB_SIZE)
   {
@@ -182,7 +193,7 @@ CudaForwardProjectionImageFilter<TInputImage, TOutputImage>::GPUGenerateData()
                          (&(translatedVolumeTransformMatrices[12 * i])),
                          pin + nPixelsPerProj * projectionOffset,
                          pout + nPixelsPerProj * projectionOffset,
-                         pvol,
+                         volumeTextures.m_Handles,
                          m_StepSize,
                          (&(source_positions[3 * i])),
                          radiusCylindricalDetector,

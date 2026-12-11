@@ -132,24 +132,6 @@ dot_vector(float3 u, float3 v)
 }
 
 __host__ void
-prepareScalarTextureObject(itk::SizeValueType           size[3],
-                           const float *                dev_ptr,
-                           cudaArray *&                 threeDArray,
-                           cudaTextureObject_t &        tex,
-                           const bool                   isProjections,
-                           const bool                   isLinear = true,
-                           const cudaTextureAddressMode texAddressMode = cudaAddressModeBorder);
-
-__host__ void
-prepareVectorTextureObject(itk::SizeValueType                 size[3],
-                           const float *                      dev_ptr,
-                           std::vector<cudaArray *> &         componentArrays,
-                           const unsigned int                 nComponents,
-                           std::vector<cudaTextureObject_t> & tex,
-                           const bool                         isProjections,
-                           const cudaTextureAddressMode       texAddressMode = cudaAddressModeBorder);
-
-__host__ void
 prepareGeometryTextureObject(int                   size,
                              const float *         geometry,
                              float *&              dev_geom,

@@ -347,29 +347,19 @@ nearestNeighborSplat_3Dgrid(const float *       dev_vol_in,
 ///////////////////////////////////////////////////////////////////////////
 // FUNCTION: CUDA_ForwardWarp /////////////////////////////
 void
-CUDA_ForwardWarp(itk::SizeValueType input_vol_dim[3],
-                 itk::SizeValueType input_dvf_dim[3],
-                 itk::SizeValueType output_vol_dim[3],
-                 float              IndexInputToPPInputMatrix[12],
-                 float              IndexInputToIndexDVFMatrix[12],
-                 float              PPOutputToIndexOutputMatrix[12],
-                 const float *      dev_input_vol,
-                 const float *      dev_input_xdvf,
-                 const float *      dev_input_ydvf,
-                 const float *      dev_input_zdvf,
-                 float *            dev_output_vol,
-                 bool               isLinear)
+CUDA_ForwardWarp(itk::SizeValueType        input_vol_dim[3],
+                 itk::SizeValueType        output_vol_dim[3],
+                 float                     IndexInputToPPInputMatrix[12],
+                 float                     IndexInputToIndexDVFMatrix[12],
+                 float                     PPOutputToIndexOutputMatrix[12],
+                 const float *             dev_input_vol,
+                 const cudaTextureObject_t tex_dvf[3],
+                 float *                   dev_output_vol,
+                 bool                      isLinear)
 {
-  // Prepare channel description for arrays
-  static cudaChannelFormatDesc channelDesc = cudaCreateChannelDesc<float>();
-
-  ///////////////////////////////////
-  // Extent stuff, will be used for each component extraction
-  cudaArray *         array_xdvf, *array_ydvf, *array_zdvf;
-  cudaTextureObject_t tex_xdvf, tex_ydvf, tex_zdvf;
-  prepareScalarTextureObject(input_dvf_dim, dev_input_xdvf, array_xdvf, tex_xdvf, false);
-  prepareScalarTextureObject(input_dvf_dim, dev_input_ydvf, array_ydvf, tex_ydvf, false);
-  prepareScalarTextureObject(input_dvf_dim, dev_input_zdvf, array_zdvf, tex_zdvf, false);
+  const cudaTextureObject_t tex_xdvf = tex_dvf[0];
+  const cudaTextureObject_t tex_ydvf = tex_dvf[1];
+  const cudaTextureObject_t tex_zdvf = tex_dvf[2];
 
   ///////////////////////////////////////
   // Copy matrices into constant memory
@@ -440,18 +430,6 @@ CUDA_ForwardWarp(itk::SizeValueType input_vol_dim[3],
   CUDA_CHECK_ERROR;
 
   // Cleanup
-  cudaFreeArray(array_xdvf);
-  CUDA_CHECK_ERROR;
-  cudaFreeArray(array_ydvf);
-  CUDA_CHECK_ERROR;
-  cudaFreeArray(array_zdvf);
-  CUDA_CHECK_ERROR;
   cudaFree(dev_accumulate_weights);
-  CUDA_CHECK_ERROR;
-  cudaDestroyTextureObject(tex_xdvf);
-  CUDA_CHECK_ERROR;
-  cudaDestroyTextureObject(tex_ydvf);
-  CUDA_CHECK_ERROR;
-  cudaDestroyTextureObject(tex_zdvf);
   CUDA_CHECK_ERROR;
 }
