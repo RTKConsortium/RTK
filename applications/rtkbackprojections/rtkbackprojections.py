@@ -176,7 +176,9 @@ def process(args_info: argparse.Namespace):
             sys.exit(1)
     elif args_info.bp == "CudaRayCast":
         if hasattr(itk, "CudaImage"):
-            bp = rtk.CudaRayCastBackProjectionImageFilter.New()
+            bp = rtk.CudaRayCastBackProjectionImageFilter[
+                OutputCudaImageType, OutputCudaImageType
+            ].New()
         else:
             print("The program has not been compiled with cuda option")
             sys.exit(1)

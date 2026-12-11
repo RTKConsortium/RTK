@@ -20,7 +20,7 @@ rtkbackprojectionclippingtest(int, char *[])
 
 #ifdef USE_CUDA
   using ImageType = itk::CudaImage<PixelType, Dimension>;
-  using BackProjectorType = rtk::CudaRayCastBackProjectionImageFilter;
+  using BackProjectorType = rtk::CudaRayCastBackProjectionImageFilter<ImageType, ImageType>;
 #else
   using ImageType = itk::Image<PixelType, Dimension>;
   using BackProjectorType = rtk::JosephBackProjectionImageFilter<ImageType, ImageType>;

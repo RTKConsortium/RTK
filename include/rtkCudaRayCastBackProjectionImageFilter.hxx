@@ -16,25 +16,35 @@
  *
  *=========================================================================*/
 
-#include "rtkCudaRayCastBackProjectionImageFilter.h"
-#include "rtkCudaRayCastBackProjectionImageFilter.hcu"
-#include "rtkCudaUtilities.hcu"
+#ifndef rtkCudaRayCastBackProjectionImageFilter_hxx
+#define rtkCudaRayCastBackProjectionImageFilter_hxx
 
-#include <itkImageRegionConstIterator.h>
-#include <itkImageRegionIteratorWithIndex.h>
-#include <itkLinearInterpolateImageFunction.h>
-#include <itkMacro.h>
+#include "rtkConfiguration.h"
+// Conditional definition of the class to pass ITKHeaderTest
+#ifdef RTK_USE_CUDA
+
+#  include "rtkCudaRayCastBackProjectionImageFilter.h"
+#  include "rtkCudaRayCastBackProjectionImageFilter.hcu"
+#  include "rtkCudaUtilities.hcu"
+
+#  include <itkImageRegionConstIterator.h>
+#  include <itkImageRegionIteratorWithIndex.h>
+#  include <itkLinearInterpolateImageFunction.h>
+#  include <itkMacro.h>
+#  include <itkNumericTraits.h>
+#  include <itkPixelTraits.h>
 
 namespace rtk
 {
 
+template <class TInputImage, class TOutputImage>
 void
-CudaRayCastBackProjectionImageFilter ::GPUGenerateData()
+CudaRayCastBackProjectionImageFilter<TInputImage, TOutputImage>::GPUGenerateData()
 {
   if (!this->GetGeometry()->GetSourceToDetectorDistances().empty() &&
       this->GetGeometry()->GetSourceToDetectorDistances()[0] == 0)
   {
-    itkGenericExceptionMacro(<< "Parallel geometry is not handled by CUDA forward projector.");
+    itkGenericExceptionMacro(<< "Parallel geometry is not handled by CUDA ray cast back projector.");
   }
 
   const auto * geometry = dynamic_cast<const GeometryType *>(this->GetGeometry());
@@ -42,18 +52,16 @@ CudaRayCastBackProjectionImageFilter ::GPUGenerateData()
   {
     itkGenericExceptionMacro(<< "Error, ThreeDCircularProjectionGeometry expected");
   }
-  constexpr unsigned int   Dimension = 3;
+  constexpr unsigned int   Dimension = TInputImage::ImageDimension;
   const unsigned int       iFirstProj = this->GetInput(1)->GetRequestedRegion().GetIndex(Dimension - 1);
   const unsigned int       nProj = this->GetInput(1)->GetRequestedRegion().GetSize(Dimension - 1);
-  const itk::SizeValueType nPixelsPerProj =
-    this->GetInput(1)->GetBufferedRegion().GetSize(0) * this->GetInput(1)->GetBufferedRegion().GetSize(1);
+  const itk::SizeValueType nPixelsPerProj = this->GetInput(1)->GetBufferedRegion().GetSize(0) *
+                                            this->GetInput(1)->GetBufferedRegion().GetSize(1) *
+                                            itk::NumericTraits<typename TInputImage::PixelType>::GetLength();
 
   itk::Vector<double, 4> source_position;
 
   // Setting BoxMin and BoxMax
-  // SR: we are using cuda textures where the pixel definition is not center but corner.
-  // Therefore, we set the box limits from index+0.5 to index+size-0.5 instead of, for ITK,
-  // index to index+size-1 (from the first pixel center to the last pixel center).
   float boxMin[3];
   float boxMax[3];
   for (unsigned int i = 0; i < 3; i++)
@@ -156,6 +164,8 @@ CudaRayCastBackProjectionImageFilter ::GPUGenerateData()
   }
 
   itk::OffsetValueType projectionOffset = 0;
+  const unsigned int   vectorLength = itk::PixelTraits<typename TInputImage::PixelType>::Dimension;
+
   for (unsigned int i = 0; i < nProj; i += SLAB_SIZE)
   {
     // If nProj is not a multiple of SLAB_SIZE, the last slab will contain less than SLAB_SIZE projections
@@ -170,11 +180,12 @@ CudaRayCastBackProjectionImageFilter ::GPUGenerateData()
                                pout,
                                pproj + nPixelsPerProj * projectionOffset,
                                m_StepSize,
-                               reinterpret_cast<double *>(&(source_positions[3 * i])),
+                               (&(source_positions[3 * i])),
                                radiusCylindricalDetector,
                                boxMin,
                                boxMax,
-                               spacing);
+                               spacing,
+                               vectorLength);
 
     // Re-use the output as input
     pin = pout;
@@ -187,7 +198,6 @@ CudaRayCastBackProjectionImageFilter ::GPUGenerateData()
 
 } // end namespace rtk
 
-template class itk::CudaInPlaceImageFilter<
-  itk::CudaImage<float, 3>,
-  itk::CudaImage<float, 3>,
-  rtk::BackProjectionImageFilter<itk::CudaImage<float, 3>, itk::CudaImage<float, 3>>>;
+#endif // end conditional definition of the class
+
+#endif

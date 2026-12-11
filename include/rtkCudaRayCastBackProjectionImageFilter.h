@@ -58,25 +58,24 @@ namespace rtk
  *
  * \ingroup RTK Projector CudaImageToImageFilter
  */
-class RTK_EXPORT CudaRayCastBackProjectionImageFilter
-  : public itk::CudaInPlaceImageFilter<itk::CudaImage<float, 3>,
-                                       itk::CudaImage<float, 3>,
-                                       BackProjectionImageFilter<itk::CudaImage<float, 3>, itk::CudaImage<float, 3>>>
+template <class TInputImage = itk::CudaImage<float, 3>, class TOutputImage = TInputImage>
+class ITK_TEMPLATE_EXPORT CudaRayCastBackProjectionImageFilter
+  : public itk::CudaInPlaceImageFilter<TInputImage, TOutputImage, BackProjectionImageFilter<TInputImage, TOutputImage>>
 {
 public:
   ITK_DISALLOW_COPY_AND_MOVE(CudaRayCastBackProjectionImageFilter);
 
   /** Standard class type alias. */
-  using ImageType = itk::CudaImage<float, 3>;
-  using BackProjectionImageFilterType = BackProjectionImageFilter<ImageType, ImageType>;
+  using ImageType = TInputImage;
+  using BackProjectionImageFilterType = BackProjectionImageFilter<TInputImage, TOutputImage>;
   using Self = CudaRayCastBackProjectionImageFilter;
-  using Superclass = itk::CudaInPlaceImageFilter<ImageType, ImageType, BackProjectionImageFilterType>;
+  using Superclass = itk::CudaInPlaceImageFilter<TInputImage, TOutputImage, BackProjectionImageFilterType>;
   using Pointer = itk::SmartPointer<Self>;
   using ConstPointer = itk::SmartPointer<const Self>;
 
-  using OutputImageRegionType = ImageType::RegionType;
-  using ProjectionImageType = itk::CudaImage<float, 2>;
-  using ProjectionImagePointer = ProjectionImageType::Pointer;
+  using OutputImageRegionType = typename TOutputImage::RegionType;
+  using ProjectionImageType = itk::CudaImage<typename TInputImage::PixelType, TInputImage::ImageDimension - 1>;
+  using ProjectionImagePointer = typename ProjectionImageType::Pointer;
   using GeometryType = rtk::ThreeDCircularProjectionGeometry;
   using GeometryPointer = GeometryType::Pointer;
 
@@ -92,16 +91,20 @@ public:
 
 protected:
   CudaRayCastBackProjectionImageFilter() = default;
-  virtual ~CudaRayCastBackProjectionImageFilter() {};
+  ~CudaRayCastBackProjectionImageFilter() override = default;
 
-  virtual void
-  GPUGenerateData();
+  void
+  GPUGenerateData() override;
 
 private:
   double m_StepSize{ 0. };
 };
 
 } // end namespace rtk
+
+#  ifndef ITK_MANUAL_INSTANTIATION
+#    include "rtkCudaRayCastBackProjectionImageFilter.hxx"
+#  endif
 
 #endif // end conditional definition of the class
 
