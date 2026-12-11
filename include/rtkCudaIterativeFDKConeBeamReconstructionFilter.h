@@ -28,6 +28,7 @@
 #  include "rtkCudaDisplacedDetectorImageFilter.h"
 #  include "rtkCudaFDKConeBeamReconstructionFilter.h"
 #  include "rtkCudaParkerShortScanImageFilter.h"
+#  include "rtkCudaRayBoxIntersectionImageFilter.h"
 #  include "rtkIterativeFDKConeBeamReconstructionFilter.h"
 
 #  include "rtkCudaExternTemplates.h"
@@ -81,6 +82,7 @@ public:
   using ParkerFilterType = rtk::CudaParkerShortScanImageFilter;
   using FDKFilterType = rtk::CudaFDKConeBeamReconstructionFilter;
   using ConstantImageSourceType = rtk::CudaConstantVolumeSource;
+  using RayBoxIntersectionFilterType = rtk::CudaRayBoxIntersectionImageFilter;
 
   /** Standard New method. */
   itkNewMacro(Self);

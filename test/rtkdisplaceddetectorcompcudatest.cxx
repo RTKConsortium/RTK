@@ -4,6 +4,7 @@
 #include "rtkMacro.h"
 #include "rtkSheppLoganPhantomFilter.h"
 
+#include <itkImageRegionConstIterator.h>
 #include <itkImageRegionSplitterDirection.h>
 #include <itkStreamingImageFilter.h>
 #include <itkTestingMacros.h>
@@ -103,6 +104,40 @@ rtkdisplaceddetectorcompcudatest(int, char *[])
     TRY_AND_EXIT_ON_ITK_EXCEPTION(streamingCPU->Update());
 
     CheckImageQuality<OutputImageType>(streamingCUDA->GetOutput(), streamingCPU->GetOutput(), 1.e-5, 100, 1.);
+  }
+
+  // Without displacement, the filter copies the requested region of its input.
+  // Splitting along rows or projections gives different input and output pitches.
+  auto centeredGeometry = rtk::ThreeDCircularProjectionGeometry::New();
+  for (unsigned int i = 0; i < 4; i++)
+    centeredGeometry->AddProjection(600., 700., i * 45.);
+  using StreamingType = itk::StreamingImageFilter<OutputImageType, OutputImageType>;
+  for (bool disable : { false, true })
+  {
+    for (unsigned int keptDirection : { 1, 2 })
+    {
+      std::cout << "\n\n****** Copy without displacement, disable " << disable << ", streaming along direction "
+                << 3 - keptDirection << " ******" << std::endl;
+      auto cudaddf = rtk::CudaDisplacedDetectorImageFilter::New();
+      cudaddf->SetInput(slp->GetOutput());
+      cudaddf->SetGeometry(centeredGeometry);
+      cudaddf->SetDisable(disable);
+      cudaddf->InPlaceOff();
+      auto streaming = StreamingType::New();
+      streaming->SetInput(cudaddf->GetOutput());
+      streaming->SetNumberOfStreamDivisions(4);
+      auto splitter = itk::ImageRegionSplitterDirection::New();
+      splitter->SetDirection(keptDirection); // Direction which is not split
+      streaming->SetRegionSplitter(splitter);
+      TRY_AND_EXIT_ON_ITK_EXCEPTION(streaming->Update());
+
+      itk::ImageRegionConstIterator<OutputImageType> itOut(streaming->GetOutput(),
+                                                           streaming->GetOutput()->GetLargestPossibleRegion());
+      itk::ImageRegionConstIterator<OutputImageType> itIn(slp->GetOutput(),
+                                                          slp->GetOutput()->GetLargestPossibleRegion());
+      for (; !itOut.IsAtEnd(); ++itOut, ++itIn)
+        ITK_TEST_EXPECT_EQUAL(itOut.Get(), itIn.Get());
+    }
   }
 
   // If all succeed
