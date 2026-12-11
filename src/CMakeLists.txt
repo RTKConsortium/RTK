@@ -93,7 +93,6 @@ if(RTK_USE_CUDA)
     rtkCudaLastDimensionTVDenoisingImageFilter.cxx
     rtkCudaParkerShortScanImageFilter.cxx
     rtkCudaPolynomialGainCorrectionImageFilter.cxx
-    rtkCudaRayCastBackProjectionImageFilter.cxx
     rtkCudaZengBackProjectionImageFilter.cxx
     rtkCudaZengForwardProjectionImageFilter.cxx
     rtkCudaScatterGlareCorrectionImageFilter.cxx

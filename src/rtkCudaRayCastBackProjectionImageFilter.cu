@@ -52,6 +52,7 @@ __constant__ float
   c_translatedVolumeTransformMatrices[SLAB_SIZE * 12]; // Can process stacks of at most SLAB_SIZE projections
 __constant__ float c_sourcePos[SLAB_SIZE * 3];         // Can process stacks of at most SLAB_SIZE projections
 
+template <unsigned int VVectorLength>
 __global__ void
 kernel_ray_cast_back_project(float * dev_vol_out, const float * dev_proj)
 {
@@ -100,10 +101,18 @@ kernel_ray_cast_back_project(float * dev_vol_out, const float * dev_proj)
     float  mmStep = vStep * dirLengthInMM;
 
     // Skip rays intersecting less half a step
-    float              toSplat;
+    float              projValues[VVectorLength];
+    float              toSplat[VVectorLength];
     itk::SizeValueType indices[8];
     float              weights[8];
     int3               floor_pos;
+
+    const itk::SizeValueType projOffset = (numThread + proj * c_projSize.x * c_projSize.y) * VVectorLength;
+    for (unsigned int c = 0; c < VVectorLength; c++)
+    {
+      projValues[c] = dev_proj[projOffset + c];
+      toSplat[c] = projValues[c] * mmStep;
+    }
 
     // First position in the box
     float halfVStep = 0.5f * vStep;
@@ -153,59 +162,63 @@ kernel_ray_cast_back_project(float * dev_vol_out, const float * dev_proj)
       const itk::SizeValueType pyh = pos_high.y;
       const itk::SizeValueType pzl = pos_low.z;
       const itk::SizeValueType pzh = pos_high.z;
-      indices[0] = pxl + pyl * volSize_X + pzl * volSize_XY; // index000
-      indices[1] = pxl + pyl * volSize_X + pzh * volSize_XY; // index001
-      indices[2] = pxl + pyh * volSize_X + pzl * volSize_XY; // index010
-      indices[3] = pxl + pyh * volSize_X + pzh * volSize_XY; // index011
-      indices[4] = pxh + pyl * volSize_X + pzl * volSize_XY; // index100
-      indices[5] = pxh + pyl * volSize_X + pzh * volSize_XY; // index101
-      indices[6] = pxh + pyh * volSize_X + pzl * volSize_XY; // index110
-      indices[7] = pxh + pyh * volSize_X + pzh * volSize_XY; // index111
+      indices[0] = (pxl + pyl * volSize_X + pzl * volSize_XY) * VVectorLength; // index000
+      indices[1] = (pxl + pyl * volSize_X + pzh * volSize_XY) * VVectorLength; // index001
+      indices[2] = (pxl + pyh * volSize_X + pzl * volSize_XY) * VVectorLength; // index010
+      indices[3] = (pxl + pyh * volSize_X + pzh * volSize_XY) * VVectorLength; // index011
+      indices[4] = (pxh + pyl * volSize_X + pzl * volSize_XY) * VVectorLength; // index100
+      indices[5] = (pxh + pyl * volSize_X + pzh * volSize_XY) * VVectorLength; // index101
+      indices[6] = (pxh + pyh * volSize_X + pzl * volSize_XY) * VVectorLength; // index110
+      indices[7] = (pxh + pyh * volSize_X + pzh * volSize_XY) * VVectorLength; // index111
 
-      // Compute the value to be splatted
-      itk::SizeValueType projOffset = numThread + proj * c_projSize.x * c_projSize.y;
-      toSplat = dev_proj[projOffset] * mmStep;
-      atomicAdd(&dev_vol_out[indices[0]], toSplat * weights[0]);
-      atomicAdd(&dev_vol_out[indices[1]], toSplat * weights[1]);
-      atomicAdd(&dev_vol_out[indices[2]], toSplat * weights[2]);
-      atomicAdd(&dev_vol_out[indices[3]], toSplat * weights[3]);
-      atomicAdd(&dev_vol_out[indices[4]], toSplat * weights[4]);
-      atomicAdd(&dev_vol_out[indices[5]], toSplat * weights[5]);
-      atomicAdd(&dev_vol_out[indices[6]], toSplat * weights[6]);
-      atomicAdd(&dev_vol_out[indices[7]], toSplat * weights[7]);
+      // Splat each component into the 8 neighbor voxels
+      for (unsigned int c = 0; c < VVectorLength; c++)
+      {
+        atomicAdd(&dev_vol_out[indices[0] + c], toSplat[c] * weights[0]);
+        atomicAdd(&dev_vol_out[indices[1] + c], toSplat[c] * weights[1]);
+        atomicAdd(&dev_vol_out[indices[2] + c], toSplat[c] * weights[2]);
+        atomicAdd(&dev_vol_out[indices[3] + c], toSplat[c] * weights[3]);
+        atomicAdd(&dev_vol_out[indices[4] + c], toSplat[c] * weights[4]);
+        atomicAdd(&dev_vol_out[indices[5] + c], toSplat[c] * weights[5]);
+        atomicAdd(&dev_vol_out[indices[6] + c], toSplat[c] * weights[6]);
+        atomicAdd(&dev_vol_out[indices[7] + c], toSplat[c] * weights[7]);
+      }
 
       // Move to next position
       pos += step;
     }
 
     // Last position
-    itk::SizeValueType projOffsetLast = numThread + proj * c_projSize.x * c_projSize.y;
-    toSplat = dev_proj[projOffsetLast] * (tfar - t + halfVStep) * dirLengthInMM;
-    atomicAdd(&dev_vol_out[indices[0]], toSplat * weights[0]);
-    atomicAdd(&dev_vol_out[indices[1]], toSplat * weights[1]);
-    atomicAdd(&dev_vol_out[indices[2]], toSplat * weights[2]);
-    atomicAdd(&dev_vol_out[indices[3]], toSplat * weights[3]);
-    atomicAdd(&dev_vol_out[indices[4]], toSplat * weights[4]);
-    atomicAdd(&dev_vol_out[indices[5]], toSplat * weights[5]);
-    atomicAdd(&dev_vol_out[indices[6]], toSplat * weights[6]);
-    atomicAdd(&dev_vol_out[indices[7]], toSplat * weights[7]);
+    for (unsigned int c = 0; c < VVectorLength; c++)
+    {
+      const float lastToSplat = projValues[c] * (tfar - t + halfVStep) * dirLengthInMM;
+      atomicAdd(&dev_vol_out[indices[0] + c], lastToSplat * weights[0]);
+      atomicAdd(&dev_vol_out[indices[1] + c], lastToSplat * weights[1]);
+      atomicAdd(&dev_vol_out[indices[2] + c], lastToSplat * weights[2]);
+      atomicAdd(&dev_vol_out[indices[3] + c], lastToSplat * weights[3]);
+      atomicAdd(&dev_vol_out[indices[4] + c], lastToSplat * weights[4]);
+      atomicAdd(&dev_vol_out[indices[5] + c], lastToSplat * weights[5]);
+      atomicAdd(&dev_vol_out[indices[6] + c], lastToSplat * weights[6]);
+      atomicAdd(&dev_vol_out[indices[7] + c], lastToSplat * weights[7]);
+    }
   }
 }
 
 void
-CUDA_ray_cast_back_project(int           projSize[3],
-                           int           volSize[3],
-                           float *       translatedProjectionIndexTransformMatrices,
-                           float *       translatedVolumeTransformMatrices,
-                           const float * dev_vol_in,
-                           float *       dev_vol_out,
-                           const float * dev_proj,
-                           float         t_step,
-                           double *      source_positions,
-                           float         radiusCylindricalDetector,
-                           float         box_min[3],
-                           float         box_max[3],
-                           float         spacing[3])
+CUDA_ray_cast_back_project(int                projSize[3],
+                           int                volSize[3],
+                           float *            translatedProjectionIndexTransformMatrices,
+                           float *            translatedVolumeTransformMatrices,
+                           const float *      dev_vol_in,
+                           float *            dev_vol_out,
+                           const float *      dev_proj,
+                           float              t_step,
+                           float *            source_positions,
+                           float              radiusCylindricalDetector,
+                           float              box_min[3],
+                           float              box_max[3],
+                           float              spacing[3],
+                           const unsigned int vectorLength)
 {
   // Constant memory
   cudaMemcpyToSymbol(c_projSize, projSize, sizeof(int3));
@@ -229,7 +242,7 @@ CUDA_ray_cast_back_project(int           projSize[3],
   // If not in place, input must be copied to output
   if (dev_vol_in != dev_vol_out)
   {
-    size_t volMemSize = sizeof(float) * volSize[0] * volSize[1] * volSize[2];
+    size_t volMemSize = sizeof(float) * static_cast<size_t>(volSize[0]) * volSize[1] * volSize[2] * vectorLength;
     cudaMemcpy(dev_vol_out, dev_vol_in, volMemSize, cudaMemcpyDeviceToDevice);
     CUDA_CHECK_ERROR;
   }
@@ -239,7 +252,37 @@ CUDA_ray_cast_back_project(int           projSize[3],
   dim3 dimGrid =
     dim3(iDivUp(projSize[0], dimBlock.x), iDivUp(projSize[1], dimBlock.y), iDivUp(projSize[2], dimBlock.z));
 
-  kernel_ray_cast_back_project<<<dimGrid, dimBlock>>>(dev_vol_out, dev_proj);
+  switch (vectorLength)
+  {
+    case 1:
+      kernel_ray_cast_back_project<1><<<dimGrid, dimBlock>>>(dev_vol_out, dev_proj);
+      break;
+    case 2:
+      kernel_ray_cast_back_project<2><<<dimGrid, dimBlock>>>(dev_vol_out, dev_proj);
+      break;
+    case 3:
+      kernel_ray_cast_back_project<3><<<dimGrid, dimBlock>>>(dev_vol_out, dev_proj);
+      break;
+    case 4:
+      kernel_ray_cast_back_project<4><<<dimGrid, dimBlock>>>(dev_vol_out, dev_proj);
+      break;
+    case 5:
+      kernel_ray_cast_back_project<5><<<dimGrid, dimBlock>>>(dev_vol_out, dev_proj);
+      break;
+    case 9:
+      kernel_ray_cast_back_project<9><<<dimGrid, dimBlock>>>(dev_vol_out, dev_proj);
+      break;
+    case 16:
+      kernel_ray_cast_back_project<16><<<dimGrid, dimBlock>>>(dev_vol_out, dev_proj);
+      break;
+    case 25:
+      kernel_ray_cast_back_project<25><<<dimGrid, dimBlock>>>(dev_vol_out, dev_proj);
+      break;
+    default:
+    {
+      itkGenericExceptionMacro("Vector length " << vectorLength << " is not supported.");
+    }
+  }
 
   cudaDeviceSynchronize();
   CUDA_CHECK_ERROR;
