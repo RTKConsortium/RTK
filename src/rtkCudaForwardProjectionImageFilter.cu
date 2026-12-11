@@ -227,6 +227,14 @@ CUDA_forward_project(itk::SizeValueType projSize[3],
       kernel_forwardProject<3><<<dimGrid, dimBlock>>>(dev_proj_in, dev_proj_out, dev_tex_vol);
       break;
 
+    case 4:
+      kernel_forwardProject<4><<<dimGrid, dimBlock>>>(dev_proj_in, dev_proj_out, dev_tex_vol);
+      break;
+
+    case 5:
+      kernel_forwardProject<5><<<dimGrid, dimBlock>>>(dev_proj_in, dev_proj_out, dev_tex_vol);
+      break;
+
     default:
     {
       itkGenericExceptionMacro("Vector length " << vectorLength << " is not supported.");
