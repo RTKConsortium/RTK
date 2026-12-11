@@ -2,6 +2,8 @@
 
 RTK is a library, therefore it's meant to be integrated into application. This tutorial shows how to create a simple FirstReconstruction project that links with RTK. The source code for this tutorial is located in [RTK/examples/FirstReconstruction](https://github.com/RTKConsortium/RTK/blob/master/examples/FirstReconstruction).
 
+The `CMakeLists.txt` calls `include(${ITK_USE_FILE})` with ITK 5 or `itk_generate_factory_registration()` with ITK 6. Either call registers the ITK and RTK IO factories at program start, which RTK's projection readers need to read the scanner formats supported by RTK (Varian, Elekta, ImagX, ...). Use the same call in your own project.
+
 
 `````{tab-set}
 
