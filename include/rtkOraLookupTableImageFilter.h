@@ -45,6 +45,9 @@ class ITK_TEMPLATE_EXPORT OraLookupTableImageFilter
 public:
   ITK_DISALLOW_COPY_AND_MOVE(OraLookupTableImageFilter);
 
+  /** The third dimension indexes the projections. */
+  static_assert(TOutputImage::ImageDimension == 3, "OraLookupTableImageFilter requires 3D images.");
+
   /** Standard class type alias. */
   using Self = OraLookupTableImageFilter;
   using Superclass = LookupTableImageFilter<itk::Image<unsigned short, TOutputImage::ImageDimension>, TOutputImage>;
