@@ -16,12 +16,18 @@
  *
  *=========================================================================*/
 
+#ifndef rtkMatlabSparseMatrix_hxx
+#define rtkMatlabSparseMatrix_hxx
+
 #include <fstream>
 #include <iostream>
 
+namespace rtk
+{
+
 //====================================================================
 template <class TOutputImage>
-rtk::MatlabSparseMatrix::MatlabSparseMatrix(const vnl_sparse_matrix<double> & sparseMatrix, TOutputImage * output)
+MatlabSparseMatrix::MatlabSparseMatrix(const vnl_sparse_matrix<double> & sparseMatrix, TOutputImage * output)
 {
   unsigned int nbColumn = output->GetLargestPossibleRegion().GetSize()[0] *
                           output->GetLargestPossibleRegion().GetSize()[2]; // it's not sparseMatrix.columns()
@@ -109,7 +115,7 @@ rtk::MatlabSparseMatrix::MatlabSparseMatrix(const vnl_sparse_matrix<double> & sp
 }
 
 void
-rtk::MatlabSparseMatrix::Save(std::ostream & out)
+MatlabSparseMatrix::Save(std::ostream & out)
 {
   // Write data
   out.write(reinterpret_cast<const char *>(&m_MatlabSparseMatrix.s_headerMatlab), 116);
@@ -151,7 +157,7 @@ rtk::MatlabSparseMatrix::Save(std::ostream & out)
 }
 
 void
-rtk::MatlabSparseMatrix::Print()
+MatlabSparseMatrix::Print()
 {
   std::cout << "m_MatlabSparseMatrix.s_headerMatlab : \"" << m_MatlabSparseMatrix.s_headerMatlab << "\"" << std::endl;
   std::cout << "m_MatlabSparseMatrix.s_headerOffset : \"" << m_MatlabSparseMatrix.s_headerOffset << "\"" << std::endl;
@@ -337,3 +343,7 @@ std::endl; in.read(reinterpret_cast<char*>(&temp4), 4); m_MatlabSparseMatrix.s_c
   return in;
 }
 */
+
+} // end namespace rtk
+
+#endif

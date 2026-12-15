@@ -42,14 +42,14 @@ namespace rtk
 
 template <class TInputImage = itk::Image<unsigned short, 3>,
           class TOutputImage = TInputImage,
-          unsigned char bitShift = 2>
+          unsigned char VBitShift = 2>
 class ITK_TEMPLATE_EXPORT I0EstimationProjectionFilter : public itk::InPlaceImageFilter<TInputImage, TOutputImage>
 {
 public:
   ITK_DISALLOW_COPY_AND_MOVE(I0EstimationProjectionFilter);
 
   /** Standard class type alias. */
-  using Self = I0EstimationProjectionFilter<TInputImage, TOutputImage, bitShift>;
+  using Self = I0EstimationProjectionFilter<TInputImage, TOutputImage, VBitShift>;
   using Superclass = itk::InPlaceImageFilter<TInputImage, TOutputImage>;
   using Pointer = itk::SmartPointer<Self>;
   using ConstPointer = itk::SmartPointer<const Self>;
@@ -76,7 +76,7 @@ public:
 
   /** Maximum encodable detector value if different from (2^16-1). The default
    * is the minimum between 2^24-1 and the numerical limit of the input pixel
-   * type. This allows to limit histogram size to 2^(24-bitShift)-1. */
+   * type. This allows to limit histogram size to 2^(24-VBitShift)-1. */
   itkSetMacro(MaxPixelValue, InputImagePixelType);
   itkGetMacro(MaxPixelValue, InputImagePixelType);
 
