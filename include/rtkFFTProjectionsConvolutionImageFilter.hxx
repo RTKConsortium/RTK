@@ -268,7 +268,7 @@ FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::
 
   // Set x padding
   typename SizeType::SizeValueType xPaddedSize = m_ZeroPadFactors[0] * inputRegion.GetSize(0);
-  while (GreatestPrimeFactor(xPaddedSize) > m_GreatestPrimeFactor)
+  while (m_GreatestPrimeFactor > 1 && GreatestPrimeFactor(xPaddedSize) > m_GreatestPrimeFactor)
     xPaddedSize++;
   paddedRegion.SetSize(0, xPaddedSize);
   long zeroext = ((long)xPaddedSize - (long)inputRegion.GetSize(0)) / 2;
@@ -280,7 +280,7 @@ FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::
   typename SizeType::SizeValueType yPaddedSize = inputRegion.GetSize(1);
   if (m_KernelDimension == 2)
     yPaddedSize *= m_ZeroPadFactors[1];
-  while (GreatestPrimeFactor(yPaddedSize) > m_GreatestPrimeFactor)
+  while (m_GreatestPrimeFactor > 1 && GreatestPrimeFactor(yPaddedSize) > m_GreatestPrimeFactor)
     yPaddedSize++;
   paddedRegion.SetSize(1, yPaddedSize);
   // TODO what's that in ScatterGlare long zeroexty = ((long)yPaddedSize - (long)inputRegion.GetSize(1)) / 2;

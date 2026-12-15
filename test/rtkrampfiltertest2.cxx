@@ -109,6 +109,12 @@ rtkrampfiltertest2(int, char *[])
     return EXIT_FAILURE;
   }
 
+  // A greatest prime factor of 0 disables the extra padding, which does not
+  // change the padded size of this image
+  rampFilter->SetGreatestPrimeFactor(0);
+  rampFilter->Update();
+  ITK_TEST_EXPECT_TRUE(std::abs(rampFilter->GetOutput()->GetPixel(index) - value) <= 0.000001);
+
   std::cout << "Test PASSED! " << std::endl;
   return EXIT_SUCCESS;
 }
