@@ -27,8 +27,8 @@
 
 namespace rtk
 {
-template <class TInputImage, class TOutputImage, unsigned char bitShift>
-I0EstimationProjectionFilter<TInputImage, TOutputImage, bitShift>::I0EstimationProjectionFilter()
+template <class TInputImage, class TOutputImage, unsigned char VBitShift>
+I0EstimationProjectionFilter<TInputImage, TOutputImage, VBitShift>::I0EstimationProjectionFilter()
 {
   this->DynamicMultiThreadingOff();
   this->SetNumberOfWorkUnits(itk::MultiThreaderBase::GetGlobalDefaultNumberOfThreads());
@@ -49,11 +49,11 @@ I0EstimationProjectionFilter<TInputImage, TOutputImage, bitShift>::I0EstimationP
   m_Imax = m_MaxPixelValue;
 }
 
-template <class TInputImage, class TOutputImage, unsigned char bitShift>
+template <class TInputImage, class TOutputImage, unsigned char VBitShift>
 void
-I0EstimationProjectionFilter<TInputImage, TOutputImage, bitShift>::BeforeThreadedGenerateData()
+I0EstimationProjectionFilter<TInputImage, TOutputImage, VBitShift>::BeforeThreadedGenerateData()
 {
-  m_NBins = (std::vector<unsigned int>::size_type)((m_MaxPixelValue + 1) >> bitShift);
+  m_NBins = (std::vector<unsigned int>::size_type)((m_MaxPixelValue + 1) >> VBitShift);
   m_Histogram.resize(m_NBins, 0);
 
   auto it = m_Histogram.begin();
@@ -69,9 +69,9 @@ I0EstimationProjectionFilter<TInputImage, TOutputImage, bitShift>::BeforeThreade
   }
 }
 
-template <class TInputImage, class TOutputImage, unsigned char bitShift>
+template <class TInputImage, class TOutputImage, unsigned char VBitShift>
 void
-I0EstimationProjectionFilter<TInputImage, TOutputImage, bitShift>::ThreadedGenerateData(
+I0EstimationProjectionFilter<TInputImage, TOutputImage, VBitShift>::ThreadedGenerateData(
   const OutputImageRegionType & outputRegionForThread,
   ThreadIdType                  itkNotUsed(threadId))
 {
@@ -99,7 +99,7 @@ I0EstimationProjectionFilter<TInputImage, TOutputImage, bitShift>::ThreadedGener
   itIn.GoToBegin();
   while (!itIn.IsAtEnd())
   {
-    m_thHisto[itIn.Get() >> bitShift]++;
+    m_thHisto[itIn.Get() >> VBitShift]++;
     ++itIn;
   }
 
@@ -115,9 +115,9 @@ I0EstimationProjectionFilter<TInputImage, TOutputImage, bitShift>::ThreadedGener
   m_Mutex.unlock();
 }
 
-template <class TInputImage, class TOutputImage, unsigned char bitShift>
+template <class TInputImage, class TOutputImage, unsigned char VBitShift>
 void
-I0EstimationProjectionFilter<TInputImage, TOutputImage, bitShift>::AfterThreadedGenerateData()
+I0EstimationProjectionFilter<TInputImage, TOutputImage, VBitShift>::AfterThreadedGenerateData()
 {
   // RMQ 1 : there might be pixels outside the min-max region. They are
   // supposed to be inconsistents (unused detector lines, dead pixels,...)
@@ -146,8 +146,8 @@ I0EstimationProjectionFilter<TInputImage, TOutputImage, bitShift>::AfterThreaded
     --m_Imin;
   }
 
-  m_Imin = (m_Imin << bitShift);
-  m_Imax = (m_Imax << bitShift);
+  m_Imin = (m_Imin << VBitShift);
+  m_Imax = (m_Imax << VBitShift);
 
   // If Imax near zero - Potentially no exposure
   // If Imin near Imax - problem to be fixed - No object
@@ -155,12 +155,12 @@ I0EstimationProjectionFilter<TInputImage, TOutputImage, bitShift>::AfterThreaded
 
   // Search for the background mode in the last quarter of the histogram
 
-  unsigned int        startIdx = (3 * (m_Imax >> 2)) >> bitShift;
+  unsigned int        startIdx = (3 * (m_Imax >> 2)) >> VBitShift;
   unsigned int        idx = startIdx;
   unsigned int        maxId = startIdx;
   InputImagePixelType maxVal = m_Histogram[startIdx];
 
-  while (idx < (unsigned int)(m_Imax >> bitShift))
+  while (idx < (unsigned int)(m_Imax >> VBitShift))
   {
     if (m_Histogram[idx] >= maxVal)
     {
@@ -169,7 +169,7 @@ I0EstimationProjectionFilter<TInputImage, TOutputImage, bitShift>::AfterThreaded
     }
     ++idx;
   }
-  m_I0 = InputImagePixelType((maxId) << bitShift);
+  m_I0 = InputImagePixelType((maxId) << VBitShift);
   m_I0rls = (m_Np > 1) ? (InputImagePixelType)((float)(m_I0rls * m_Lambda) + (float)(m_I0) * (1. - m_Lambda)) : m_I0;
 
   // If estimated I0 at the boundaries, either startIdx or Imax then we missed
@@ -188,11 +188,11 @@ I0EstimationProjectionFilter<TInputImage, TOutputImage, bitShift>::AfterThreaded
     highBound++;
   }
 
-  unsigned int peakFwhm = ((highBound - lowBound) << bitShift);
+  unsigned int peakFwhm = ((highBound - lowBound) << VBitShift);
   m_I0fwhm = peakFwhm;
 
-  m_LowBound = (lowBound << bitShift);
-  m_HighBound = (highBound << bitShift);
+  m_LowBound = (lowBound << VBitShift);
+  m_HighBound = (highBound << VBitShift);
 
   ++m_Np;
 
