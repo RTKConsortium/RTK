@@ -22,6 +22,7 @@
 
 #include "rtkGeneralPurposeFunctions.h"
 
+#include <itkImageAlgorithm.h>
 #include <itkImageRegionIteratorWithIndex.h>
 #include <itkImageRegionConstIterator.h>
 #include <itkImageRegionIterator.h>
@@ -164,16 +165,7 @@ ReorderProjectionsImageFilter<TInputImage, TOutputImage>::GenerateData()
     inputRegion.SetIndex(2, m_NewIndices[proj]);
     outputRegion.SetIndex(2, proj);
 
-    itk::ImageRegionConstIterator<TInputImage> inputProjsIt(this->GetInput(), inputRegion);
-    itk::ImageRegionIterator<TOutputImage>     outputProjsIt(this->GetOutput(), outputRegion);
-
-    // Actual copy
-    while (!outputProjsIt.IsAtEnd())
-    {
-      outputProjsIt.Set(inputProjsIt.Get());
-      ++outputProjsIt;
-      ++inputProjsIt;
-    }
+    itk::ImageAlgorithm::Copy(this->GetInput(), this->GetOutput(), inputRegion, outputRegion);
   }
 }
 

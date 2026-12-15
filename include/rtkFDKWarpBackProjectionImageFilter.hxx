@@ -20,6 +20,7 @@
 #define rtkFDKWarpBackProjectionImageFilter_hxx
 
 
+#include <itkImageAlgorithm.h>
 #include <itkImageRegionIteratorWithIndex.h>
 #include <itkLinearInterpolateImageFunction.h>
 
@@ -51,18 +52,7 @@ FDKWarpBackProjectionImageFilter<TInputImage, TOutputImage, TDeformation>::Gener
     this->GetMultiThreader()->template ParallelizeImageRegion<TOutputImage::ImageDimension>(
       this->GetOutput()->GetRequestedRegion(),
       [this](const typename TOutputImage::RegionType & outputRegionForThread) {
-        // Iterators on volume input and output
-        itk::ImageRegionConstIterator<TInputImage> itIn(this->GetInput(), outputRegionForThread);
-        using OutputRegionIterator = itk::ImageRegionIteratorWithIndex<TOutputImage>;
-        OutputRegionIterator itOut(this->GetOutput(), outputRegionForThread);
-
-        itIn.GoToBegin();
-        while (!itIn.IsAtEnd())
-        {
-          itOut.Set(itIn.Get());
-          ++itIn;
-          ++itOut;
-        }
+        itk::ImageAlgorithm::Copy(this->GetInput(), this->GetOutput(), outputRegionForThread, outputRegionForThread);
       },
       nullptr);
   }

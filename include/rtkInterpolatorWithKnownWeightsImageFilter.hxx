@@ -22,6 +22,7 @@
 
 
 #include "itkObjectFactory.h"
+#include "itkImageAlgorithm.h"
 #include "itkImageRegionIterator.h"
 #include "itkImageRegionConstIterator.h"
 
@@ -165,13 +166,7 @@ InterpolatorWithKnownWeightsImageFilter<VolumeType, VolumeSeriesType>::DynamicTh
   itk::ImageRegionIterator<VolumeType> itOut(this->GetOutput(), outputRegionForThread);
   if (this->GetInput() != this->GetOutput())
   {
-    itk::ImageRegionConstIterator<VolumeType> itIn(volume, outputRegionForThread);
-    while (!itOut.IsAtEnd())
-    {
-      itOut.Set(itIn.Get());
-      ++itOut;
-      ++itIn;
-    }
+    itk::ImageAlgorithm::Copy(volume.GetPointer(), this->GetOutput(), outputRegionForThread, outputRegionForThread);
   }
 
   // Compute the weighted sum of frames (with known weights) to get the output

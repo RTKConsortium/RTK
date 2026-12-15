@@ -25,6 +25,7 @@
 #include <itkRealToHalfHermitianForwardFFTImageFilter.h>
 #include <itkHalfHermitianToRealInverseFFTImageFilter.h>
 
+#include <itkImageAlgorithm.h>
 #include <itkImageRegionIterator.h>
 #include <itkImageRegionIteratorWithIndex.h>
 #include <itkTotalProgressReporter.h>
@@ -185,17 +186,8 @@ FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::
     ifft->Update();
 
     // Crop and paste result
-    itk::ImageRegionConstIterator<FFTInputImageType> itS(ifft->GetOutput(), outputRegion);
-    itk::ImageRegionIterator<OutputImageType>        itD(this->GetOutput(), outputRegion);
-    itS.GoToBegin();
-    itD.GoToBegin();
-    while (!itS.IsAtEnd())
-    {
-      itD.Set(itS.Get());
-      ++itS;
-      ++itD;
-      progress.CompletedPixel();
-    }
+    itk::ImageAlgorithm::Copy(ifft->GetOutput(), this->GetOutput(), outputRegion, outputRegion);
+    progress.Completed(outputRegion.GetNumberOfPixels());
   }
 }
 
@@ -262,16 +254,7 @@ FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::
   }
 
   // Copy central part
-  itk::ImageRegionConstIterator<InputImageType> itS(this->GetInput(), inputRegion);
-  itk::ImageRegionIterator<FFTInputImageType>   itD(paddedImage, inputRegion);
-  itS.GoToBegin();
-  itD.GoToBegin();
-  while (!itS.IsAtEnd())
-  {
-    itD.Set(itS.Get());
-    ++itS;
-    ++itD;
-  }
+  itk::ImageAlgorithm::Copy(this->GetInput(), paddedImage.GetPointer(), inputRegion, inputRegion);
 
   return paddedImage;
 }

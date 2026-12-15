@@ -26,6 +26,7 @@
 #include "rtkBoxShape.h"
 #include "rtkProjectionsRegionConstIteratorRayBased.h"
 
+#include <itkImageAlgorithm.h>
 #include <itkImageRegionConstIterator.h>
 #include <itkImageRegionIteratorWithIndex.h>
 #include <itkIdentityTransform.h>
@@ -109,18 +110,10 @@ JosephBackProjectionImageFilter<TInputImage, TOutputImage>::BackProject(
   // place
   if (this->GetInput() != this->GetOutput())
   {
-    // Iterators on volume input and output
-    using InputRegionIterator = itk::ImageRegionConstIterator<TInputImage>;
-    InputRegionIterator itVolIn(this->GetInput(0), this->GetInput()->GetBufferedRegion());
-
-    itk::ImageRegionIteratorWithIndex<TOutputImage> itVolOut(this->GetOutput(), this->GetInput()->GetBufferedRegion());
-
-    while (!itVolIn.IsAtEnd())
-    {
-      itVolOut.Set(itVolIn.Get());
-      ++itVolIn;
-      ++itVolOut;
-    }
+    itk::ImageAlgorithm::Copy(this->GetInput(),
+                              this->GetOutput(),
+                              this->GetInput()->GetBufferedRegion(),
+                              this->GetInput()->GetBufferedRegion());
   }
 
   // Iterators on projections input

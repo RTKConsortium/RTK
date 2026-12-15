@@ -20,6 +20,7 @@
 #define rtkDisplacedDetectorImageFilter_hxx
 
 
+#include <itkImageAlgorithm.h>
 #include <itkImageRegionIteratorWithIndex.h>
 
 namespace rtk
@@ -208,14 +209,7 @@ DisplacedDetectorImageFilter<TInputImage, TOutputImage>::DynamicThreadedGenerate
     // If not in place, copy is required
     if (this->GetInput() != this->GetOutput())
     {
-      itk::ImageRegionConstIterator<InputImageType> itIn(this->GetInput(), overlapRegion);
-      itk::ImageRegionIterator<OutputImageType>     itOut(this->GetOutput(), outputRegionForThread);
-      while (!itIn.IsAtEnd())
-      {
-        itOut.Set(itIn.Get());
-        ++itIn;
-        ++itOut;
-      }
+      itk::ImageAlgorithm::Copy(this->GetInput(), this->GetOutput(), overlapRegion, outputRegionForThread);
     }
     return;
   }

@@ -20,6 +20,7 @@
 #define rtkPolynomialGainCorrectionImageFilter_hxx
 
 
+#include <itkImageAlgorithm.h>
 #include <itkImageFileReader.h>
 #include <itkImageRegionConstIterator.h>
 #include <itkImageRegionIterator.h>
@@ -118,12 +119,7 @@ PolynomialGainCorrectionImageFilter<TInputImage, TOutputImage>::DynamicThreadedG
   // K==0 = no weighting requested
   if (m_K == 0.)
   {
-    while (!itIn.IsAtEnd())
-    {
-      itOut.Set(static_cast<typename TOutputImage::PixelType>(itIn.Get()));
-      ++itIn;
-      ++itOut;
-    }
+    itk::ImageAlgorithm::Copy(this->GetInput(), this->GetOutput(), outputRegionForThread, outputRegionForThread);
     return;
   }
 
