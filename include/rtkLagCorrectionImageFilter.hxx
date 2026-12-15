@@ -20,6 +20,7 @@
 #define rtkLagCorrectionImageFilter_hxx
 
 
+#include "itkImageAlgorithm.h"
 #include "itkImageRegionIterator.h"
 #include "itkImageRegionConstIterator.h"
 #include <iterator>
@@ -115,12 +116,7 @@ LagCorrectionImageFilter<TImage, VModelOrder>::ThreadedGenerateData(const ImageR
 
   if (m_B[0] == 0.f)
   {
-    while (!itIn.IsAtEnd())
-    {
-      itOut.Set(itIn.Get());
-      ++itIn;
-      ++itOut;
-    }
+    itk::ImageAlgorithm::Copy(this->GetInput(), this->GetOutput(), thRegion, thRegion);
     return;
   }
 

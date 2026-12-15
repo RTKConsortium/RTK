@@ -20,6 +20,7 @@
 #define rtkParkerShortScanImageFilter_hxx
 
 
+#include <itkImageAlgorithm.h>
 #include <itkImageRegionIteratorWithIndex.h>
 #include <itkMacro.h>
 
@@ -100,13 +101,7 @@ ParkerShortScanImageFilter<TInputImage, TOutputImage>::DynamicThreadedGenerateDa
     if (this->GetInput() != this->GetOutput()) // If not in place, copy is
                                                // required
     {
-      itk::ImageRegionConstIterator<InputImageType> itIn(this->GetInput(), outputRegionForThread);
-      while (!itIn.IsAtEnd())
-      {
-        itOut.Set(itIn.Get());
-        ++itIn;
-        ++itOut;
-      }
+      itk::ImageAlgorithm::Copy(this->GetInput(), this->GetOutput(), outputRegionForThread, outputRegionForThread);
     }
     return;
   }

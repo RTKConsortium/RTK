@@ -19,6 +19,7 @@
 #ifndef rtkNesterovUpdateImageFilter_hxx
 #define rtkNesterovUpdateImageFilter_hxx
 
+#include "itkImageAlgorithm.h"
 #include "itkImageRegionIterator.h"
 
 namespace rtk
@@ -92,19 +93,8 @@ NesterovUpdateImageFilter<TImage>::DynamicThreadedGenerateData(const OutputImage
   if (m_MustInitializeIntermediateImages)
   {
     // Copy the input 0 into them
-    itk::ImageRegionConstIterator<TImage> inIt(this->GetInput(0), outputRegionForThread);
-    itk::ImageRegionIterator<TImage>      vIt(m_Vk, outputRegionForThread);
-    itk::ImageRegionIterator<TImage>      alphaIt(m_Alphak, outputRegionForThread);
-
-    while (!inIt.IsAtEnd())
-    {
-      vIt.Set(inIt.Get());
-      alphaIt.Set(inIt.Get());
-
-      ++inIt;
-      ++vIt;
-      ++alphaIt;
-    }
+    itk::ImageAlgorithm::Copy(this->GetInput(0), m_Vk.GetPointer(), outputRegionForThread, outputRegionForThread);
+    itk::ImageAlgorithm::Copy(this->GetInput(0), m_Alphak.GetPointer(), outputRegionForThread, outputRegionForThread);
   }
 
   // Create iterators for all inputs and outputs

@@ -20,6 +20,7 @@
 #define rtkI0EstimationProjectionFilter_hxx
 
 
+#include <itkImageAlgorithm.h>
 #include <itkImageRegionConstIterator.h>
 #include <itkImageRegionIterator.h>
 #include <algorithm>
@@ -75,19 +76,9 @@ I0EstimationProjectionFilter<TInputImage, TOutputImage, VBitShift>::ThreadedGene
   const OutputImageRegionType & outputRegionForThread,
   ThreadIdType                  itkNotUsed(threadId))
 {
-  itk::ImageRegionConstIterator<InputImageType> itIn(this->GetInput(), outputRegionForThread);
-  itk::ImageRegionIterator<InputImageType>      itOut(this->GetOutput(), outputRegionForThread);
-
-  itIn.GoToBegin();
-  itOut.GoToBegin();
   if (this->GetInput() != this->GetOutput()) // If not in place, copy is required
   {
-    while (!itIn.IsAtEnd())
-    {
-      itOut.Set(itIn.Get());
-      ++itIn;
-      ++itOut;
-    }
+    itk::ImageAlgorithm::Copy(this->GetInput(), this->GetOutput(), outputRegionForThread, outputRegionForThread);
   }
 
   // Computation of region histogram
@@ -96,7 +87,7 @@ I0EstimationProjectionFilter<TInputImage, TOutputImage, VBitShift>::ThreadedGene
   m_thHisto.resize(m_NBins, 0);
 
   // Fill in its own histogram
-  itIn.GoToBegin();
+  itk::ImageRegionConstIterator<InputImageType> itIn(this->GetInput(), outputRegionForThread);
   while (!itIn.IsAtEnd())
   {
     m_thHisto[itIn.Get() >> VBitShift]++;

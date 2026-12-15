@@ -24,6 +24,7 @@
 
 #include "rtkHomogeneousMatrix.h"
 
+#include <itkImageAlgorithm.h>
 #include <itkImageRegionConstIterator.h>
 #include <itkImageRegionIteratorWithIndex.h>
 #include <itkLinearInterpolateImageFunction.h>
@@ -194,8 +195,7 @@ BackProjectionImageFilter<TInputImage, TOutputImage>::DynamicThreadedGenerateDat
   using InterpolatorType = itk::LinearInterpolateImageFunction<ProjectionImageType, double>;
   auto interpolator = InterpolatorType::New();
 
-  // Iterators on volume input and output
-  itk::ImageRegionConstIterator<TInputImage> itIn(this->GetInput(), outputRegionForThread);
+  // Iterator on volume output
   using OutputRegionIterator = itk::ImageRegionIteratorWithIndex<TOutputImage>;
   OutputRegionIterator itOut(this->GetOutput(), outputRegionForThread);
 
@@ -203,13 +203,7 @@ BackProjectionImageFilter<TInputImage, TOutputImage>::DynamicThreadedGenerateDat
   // place
   if (this->GetInput() != this->GetOutput())
   {
-    itIn.GoToBegin();
-    while (!itIn.IsAtEnd())
-    {
-      itOut.Set(itIn.Get());
-      ++itIn;
-      ++itOut;
-    }
+    itk::ImageAlgorithm::Copy(this->GetInput(), this->GetOutput(), outputRegionForThread, outputRegionForThread);
   }
 
   // Continuous index at which we interpolate

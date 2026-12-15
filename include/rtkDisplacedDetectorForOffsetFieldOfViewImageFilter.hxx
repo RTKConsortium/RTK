@@ -22,6 +22,7 @@
 #include "math.h"
 
 
+#include <itkImageAlgorithm.h>
 #include <itkImageRegionIteratorWithIndex.h>
 
 #include "rtkFieldOfViewImageFilter.h"
@@ -145,13 +146,7 @@ DisplacedDetectorForOffsetFieldOfViewImageFilter<TInputImage, TOutputImage>::Dyn
     // If not in place, copy is required
     if (this->GetInput() != this->GetOutput())
     {
-      itk::ImageRegionIterator<OutputImageType> itOut(this->GetOutput(), outputRegionForThread);
-      while (!itIn.IsAtEnd())
-      {
-        itOut.Set(itIn.Get());
-        ++itIn;
-        ++itOut;
-      }
+      itk::ImageAlgorithm::Copy(this->GetInput(), this->GetOutput(), overlapRegion, outputRegionForThread);
     }
     return;
   }

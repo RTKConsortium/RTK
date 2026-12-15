@@ -22,6 +22,7 @@
 
 
 #include "itkObjectFactory.h"
+#include "itkImageAlgorithm.h"
 #include "itkImageRegionIterator.h"
 #include "itkImageRegionConstIterator.h"
 
@@ -114,14 +115,8 @@ SplatWithKnownWeightsImageFilter<VolumeSeriesType, VolumeType>::ThreadedGenerate
   // place
   if (this->GetInput() != this->GetOutput())
   {
-    itk::ImageRegionIterator<VolumeSeriesType>      itOut(this->GetOutput(), outputRegionForThread);
-    itk::ImageRegionConstIterator<VolumeSeriesType> itIn(this->GetInputVolumeSeries(), outputRegionForThread);
-    while (!itOut.IsAtEnd())
-    {
-      itOut.Set(itIn.Get());
-      ++itOut;
-      ++itIn;
-    }
+    itk::ImageAlgorithm::Copy(
+      this->GetInputVolumeSeries().GetPointer(), this->GetOutput(), outputRegionForThread, outputRegionForThread);
   }
 
   // Update each phase

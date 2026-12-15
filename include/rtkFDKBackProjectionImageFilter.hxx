@@ -22,6 +22,7 @@
 #include "math.h"
 
 
+#include <itkImageAlgorithm.h>
 #include <itkImageRegionIteratorWithIndex.h>
 #include <itkLinearInterpolateImageFunction.h>
 
@@ -59,21 +60,14 @@ FDKBackProjectionImageFilter<TInputImage, TOutputImage>::DynamicThreadedGenerate
   // Create interpolator, could be any interpolation
   auto interpolator = itk::LinearInterpolateImageFunction<ProjectionImageType, double>::New();
 
-  // Iterators on volume input and output
-  itk::ImageRegionConstIterator<TInputImage>      itIn(this->GetInput(), outputRegionForThread);
+  // Iterator on volume output
   itk::ImageRegionIteratorWithIndex<TOutputImage> itOut(this->GetOutput(), outputRegionForThread);
 
   // Initialize output region with input region in case the filter is not in
   // place
   if (this->GetInput() != this->GetOutput())
   {
-    itIn.GoToBegin();
-    while (!itIn.IsAtEnd())
-    {
-      itOut.Set(itIn.Get());
-      ++itIn;
-      ++itOut;
-    }
+    itk::ImageAlgorithm::Copy(this->GetInput(), this->GetOutput(), outputRegionForThread, outputRegionForThread);
   }
 
   // Rotation center (assumed to be at 0 yet)
