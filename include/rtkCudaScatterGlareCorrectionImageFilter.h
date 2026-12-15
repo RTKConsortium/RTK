@@ -61,7 +61,8 @@ public:
 
   /** Standard class type alias. */
   using Self = CudaScatterGlareCorrectionImageFilter;
-  using Superclass = ScatterGlareCorrectionImageFilter<itk::CudaImage<float, 3>, itk::CudaImage<float, 3>, float>;
+  using Superclass = CudaFFTProjectionsConvolutionImageFilter<
+    ScatterGlareCorrectionImageFilter<itk::CudaImage<float, 3>, itk::CudaImage<float, 3>, float>>;
   using Pointer = itk::SmartPointer<Self>;
   using ConstPointer = itk::SmartPointer<const Self>;
 

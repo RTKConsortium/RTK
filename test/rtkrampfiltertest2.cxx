@@ -39,7 +39,7 @@ rtkrampfiltertest2(int, char *[])
 
   auto rampFilter = RampFilterType::New();
 #ifdef USE_CUDA
-  ITK_EXERCISE_BASIC_OBJECT_METHODS(rampFilter, CudaFFTRampImageFilter, FFTRampImageFilter);
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(rampFilter, CudaFFTRampImageFilter, CudaFFTProjectionsConvolutionImageFilter);
 #else
   ITK_EXERCISE_BASIC_OBJECT_METHODS(rampFilter, FFTRampImageFilter, FFTProjectionsConvolutionImageFilter);
 #endif

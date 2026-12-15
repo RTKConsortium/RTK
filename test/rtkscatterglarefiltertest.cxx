@@ -100,7 +100,8 @@ rtkscatterglarefiltertest(int, char *[])
 #endif
   auto SFilter = ScatterCorrectionType::New();
 #ifdef USE_CUDA
-  ITK_EXERCISE_BASIC_OBJECT_METHODS(SFilter, CudaScatterGlareCorrectionImageFilter, ScatterGlareCorrectionImageFilter);
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(
+    SFilter, CudaScatterGlareCorrectionImageFilter, CudaFFTProjectionsConvolutionImageFilter);
 #else
   ITK_EXERCISE_BASIC_OBJECT_METHODS(SFilter, ScatterGlareCorrectionImageFilter, FFTProjectionsConvolutionImageFilter);
 #endif
