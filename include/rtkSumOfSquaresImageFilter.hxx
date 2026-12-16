@@ -29,30 +29,26 @@ template <class TOutputImage>
 SumOfSquaresImageFilter<TOutputImage>::SumOfSquaresImageFilter()
 {
   m_SumOfSquares = 0;
-  m_VectorOfPartialSSs.clear();
-  this->SetDynamicMultiThreading(false);
 }
 
 template <class TOutputImage>
 void
 SumOfSquaresImageFilter<TOutputImage>::BeforeThreadedGenerateData()
 {
-  m_VectorOfPartialSSs.clear();
-  for (unsigned int thread = 0; thread < this->GetNumberOfWorkUnits(); thread++)
-    m_VectorOfPartialSSs.push_back(0);
+  m_SumOfSquares = 0;
 }
 
 template <class TOutputImage>
 void
-SumOfSquaresImageFilter<TOutputImage>::ThreadedGenerateData(const OutputImageRegionType & outputRegionForThread,
-                                                            itk::ThreadIdType             threadId)
+SumOfSquaresImageFilter<TOutputImage>::DynamicThreadedGenerateData(const OutputImageRegionType & outputRegionForThread)
 {
   itk::ImageRegionConstIterator<TOutputImage> inIt(this->GetInput(), outputRegionForThread);
   itk::ImageRegionIterator<TOutputImage>      outIt(this->GetOutput(), outputRegionForThread);
 
+  OutputInternalPixelType sumOfSquares = 0;
   while (!outIt.IsAtEnd())
   {
-    m_VectorOfPartialSSs[threadId] += inIt.Get() * inIt.Get();
+    sumOfSquares += inIt.Get() * inIt.Get();
 
     // Pass the first input through unmodified
     outIt.Set(inIt.Get());
@@ -61,15 +57,9 @@ SumOfSquaresImageFilter<TOutputImage>::ThreadedGenerateData(const OutputImageReg
     ++inIt;
     ++outIt;
   }
-}
 
-template <class TOutputImage>
-void
-SumOfSquaresImageFilter<TOutputImage>::AfterThreadedGenerateData()
-{
-  m_SumOfSquares = 0;
-  for (unsigned int thread = 0; thread < this->GetNumberOfWorkUnits(); thread++)
-    m_SumOfSquares += m_VectorOfPartialSSs[thread];
+  const std::lock_guard<std::mutex> lock(m_Mutex);
+  m_SumOfSquares += sumOfSquares;
 }
 
 } // end namespace rtk
