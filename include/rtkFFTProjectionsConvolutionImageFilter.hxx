@@ -80,12 +80,12 @@ FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::
 {
   UpdateTruncationMirrorWeights();
 
-  // If the following condition is met, multi-threading is left to the (i)fft
-  // filter. Otherwise, one splits the image and a separate fft is performed
-  // per thread.
+  // With a single projection, multi-threading is left to the (i)fft filter
+  // because every work unit would transform the whole projection. Otherwise,
+  // one splits the image and a separate fft is performed per thread.
   auto         reqRegion = this->GetOutput()->GetRequestedRegion();
   unsigned int nproj = reqRegion.GetNumberOfPixels() / (reqRegion.GetSize()[0] * reqRegion.GetSize()[1]);
-  if ((nproj == 1 && m_KernelDimension == 2) || (reqRegion.GetSize()[0] == reqRegion.GetNumberOfPixels()))
+  if (nproj == 1)
   {
     m_BackupNumberOfThreads = this->GetNumberOfWorkUnits();
     this->SetNumberOfWorkUnits(1);
@@ -104,7 +104,7 @@ FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::
 {
   auto         reqRegion = this->GetOutput()->GetRequestedRegion();
   unsigned int nproj = reqRegion.GetNumberOfPixels() / (reqRegion.GetSize()[0] * reqRegion.GetSize()[1]);
-  if ((nproj == 1 && m_KernelDimension == 2) || (reqRegion.GetSize()[0] == reqRegion.GetNumberOfPixels()))
+  if (nproj == 1)
   {
     this->SetNumberOfWorkUnits(m_BackupNumberOfThreads);
   }
