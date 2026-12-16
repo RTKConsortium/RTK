@@ -300,10 +300,12 @@ FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::
 {
   const unsigned int next = this->GetTruncationCorrectionExtent();
 
-  if ((unsigned int)m_TruncationMirrorWeights.size() != next)
+  if (m_TruncationMirrorWeights.size() != next + 1)
   {
-    m_TruncationMirrorWeights.resize(next + 1);
-    for (unsigned int i = 0; i < next + 1; i++)
+    // The weight of the mirrored pixel at distance i from the border decreases
+    // from 1 for i=1 to 0 for i=next, so an extent of 1 pixel mirrors nothing.
+    m_TruncationMirrorWeights.assign(next + 1, 0.);
+    for (unsigned int i = 1; i < next; i++)
       m_TruncationMirrorWeights[i] = pow(sin((next - i) * itk::Math::pi / (2 * next - 2)), 0.75);
   }
 }

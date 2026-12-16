@@ -115,6 +115,11 @@ rtkrampfiltertest2(int, char *[])
   rampFilter->Update();
   ITK_TEST_EXPECT_TRUE(std::abs(rampFilter->GetOutput()->GetPixel(index) - value) <= 0.000001);
 
+  // A truncation correction extent of 1 pixel mirrors nothing
+  rampFilter->SetTruncationCorrection(1. / 64.);
+  rampFilter->Update();
+  ITK_TEST_EXPECT_TRUE(std::abs(rampFilter->GetOutput()->GetPixel(index) - value) <= 0.000001);
+
   std::cout << "Test PASSED! " << std::endl;
   return EXIT_SUCCESS;
 }
