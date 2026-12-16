@@ -21,6 +21,8 @@
 
 #include <itkInPlaceImageFilter.h>
 
+#include <mutex>
+
 /** \class SumOfSquaresImageFilter
  * \brief Computes the sum of squared differences between two images
  *
@@ -62,14 +64,12 @@ protected:
   ~SumOfSquaresImageFilter() override = default;
 
   void
-  BeforeThreadedGenerateData();
+  BeforeThreadedGenerateData() override;
   void
-  ThreadedGenerateData(const OutputImageRegionType & outputRegionForThread, itk::ThreadIdType threadId) override;
-  void
-  AfterThreadedGenerateData();
+  DynamicThreadedGenerateData(const OutputImageRegionType & outputRegionForThread) override;
 
-  OutputInternalPixelType              m_SumOfSquares;
-  std::vector<OutputInternalPixelType> m_VectorOfPartialSSs;
+  OutputInternalPixelType m_SumOfSquares;
+  std::mutex              m_Mutex;
 };
 
 } // end namespace rtk
