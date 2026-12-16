@@ -271,9 +271,20 @@ typename MechlemOneStepSpectralReconstructionFilter<TOutputImage, TMeasuredProje
       fw = rtk::JosephForwardProjectionImageFilter<TSingleComponent, TSingleComponent>::New();
       break;
     case (MechlemOneStepSpectralReconstructionFilter::FP_CUDARAYCAST):
-      fw = CudaSingleComponentForwardProjectionImageFilterType::New();
-      if (std::is_same_v<TOutputImage, CPUOutputImageType>)
-        itkGenericExceptionMacro(<< "The program has not been compiled with cuda option");
+#ifdef RTK_USE_CUDA
+      if constexpr (std::is_same_v<TOutputImage, CPUOutputImageType>)
+      {
+        itkGenericExceptionMacro(<< "CudaForwardProjectionImageFilter only available with itk::CudaImage.");
+      }
+      else
+      {
+        auto cudaFw = CudaSingleComponentForwardProjectionImageFilterType::New();
+        cudaFw->SetStepSize(this->m_StepSize);
+        fw = cudaFw;
+      }
+#else
+      itkGenericExceptionMacro(<< "The program has not been compiled with cuda option");
+#endif
       break;
 
     default:
@@ -307,12 +318,34 @@ typename MechlemOneStepSpectralReconstructionFilter<TOutputImage, TMeasuredProje
       bp = rtk::JosephBackProjectionImageFilter<THessians, THessians>::New();
       break;
     case (MechlemOneStepSpectralReconstructionFilter::BP_CUDAVOXELBASED):
-      bp = CudaHessiansBackProjectionImageFilterType::New();
-      if (std::is_same_v<TOutputImage, CPUOutputImageType>)
-        itkGenericExceptionMacro(<< "The program has not been compiled with cuda option");
+#ifdef RTK_USE_CUDA
+      if constexpr (std::is_same_v<TOutputImage, CPUOutputImageType>)
+      {
+        itkGenericExceptionMacro(<< "CudaBackProjectionImageFilter only available with itk::CudaImage.");
+      }
+      else
+      {
+        bp = CudaHessiansBackProjectionImageFilterType::New();
+      }
+#else
+      itkGenericExceptionMacro(<< "The program has not been compiled with cuda option");
+#endif
       break;
     case (MechlemOneStepSpectralReconstructionFilter::BP_CUDARAYCAST):
-      itkGenericExceptionMacro(<< "The CUDA ray cast back projector can currently not handle vector images");
+#ifdef RTK_USE_CUDA
+      if constexpr (std::is_same_v<TOutputImage, CPUOutputImageType>)
+      {
+        itkGenericExceptionMacro(<< "CudaRayCastBackProjectionImageFilter only available with itk::CudaImage.");
+      }
+      else
+      {
+        auto cudaRayCastBp = CudaRayCastHessiansBackProjectionImageFilterType::New();
+        cudaRayCastBp->SetStepSize(this->m_StepSize);
+        bp = cudaRayCastBp;
+      }
+#else
+      itkGenericExceptionMacro(<< "The program has not been compiled with cuda option");
+#endif
       break;
     default:
       itkGenericExceptionMacro(<< "Unhandled --bp value.");

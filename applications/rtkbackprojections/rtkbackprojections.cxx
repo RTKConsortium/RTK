@@ -167,7 +167,7 @@ main(int argc, char * argv[])
       break;
     case (bp_arg_CudaRayCast):
 #ifdef RTK_USE_CUDA
-      bp = rtk::CudaRayCastBackProjectionImageFilter::New();
+      bp = rtk::CudaRayCastBackProjectionImageFilter<OutputImageType, OutputImageType>::New();
 #else
       std::cerr << "The program has not been compiled with cuda option" << std::endl;
       return EXIT_FAILURE;

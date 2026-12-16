@@ -152,11 +152,13 @@ rtkadjointoperatorstest(int, char *[])
       randomVolumeSource->GetOutput(), bp->GetOutput(), randomProjectionsSource->GetOutput(), fw->GetOutput());
     std::cout << "\n\nTest PASSED! " << std::endl;
 
+#ifdef USE_CUDA
+    using VectorImageType = itk::CudaImage<itk::Vector<OutputPixelType, 3>, Dimension>;
+#else
     using VectorImageType = itk::Image<itk::Vector<OutputPixelType, 3>, Dimension>;
+#endif
     auto vectorRandomProjections = VectorImageType::New();
-    auto vectorConstantProjections = VectorImageType::New();
     auto vectorRandomVolume = VectorImageType::New();
-    auto vectorConstantVolume = VectorImageType::New();
     vectorRandomProjections->CopyInformation(randomProjectionsSource->GetOutput());
     vectorRandomProjections->SetRegions(randomProjectionsSource->GetOutput()->GetLargestPossibleRegion());
     vectorRandomProjections->Allocate();
@@ -173,42 +175,6 @@ rtkadjointoperatorstest(int, char *[])
       outIt1.Set(temp);
       ++outIt1;
       ++inIt1;
-    }
-
-    constantVolumeSource->Update();
-    vectorConstantVolume->CopyInformation(constantVolumeSource->GetOutput());
-    vectorConstantVolume->SetRegions(constantVolumeSource->GetOutput()->GetLargestPossibleRegion());
-    vectorConstantVolume->Allocate();
-    itk::ImageRegionIterator<VectorImageType> outIt2(vectorConstantVolume,
-                                                     vectorConstantVolume->GetLargestPossibleRegion());
-    itk::ImageRegionIterator<OutputImageType> inIt2(constantVolumeSource->GetOutput(),
-                                                    constantVolumeSource->GetOutput()->GetLargestPossibleRegion());
-    while (!outIt2.IsAtEnd())
-    {
-      temp[0] = inIt2.Get();
-      temp[1] = inIt2.Get();
-      temp[2] = inIt2.Get();
-      outIt2.Set(temp);
-      ++outIt2;
-      ++inIt2;
-    }
-
-    constantProjectionsSource->Update();
-    vectorConstantProjections->CopyInformation(constantProjectionsSource->GetOutput());
-    vectorConstantProjections->SetRegions(constantProjectionsSource->GetOutput()->GetLargestPossibleRegion());
-    vectorConstantProjections->Allocate();
-    itk::ImageRegionIterator<VectorImageType> outIt3(vectorConstantProjections,
-                                                     vectorConstantProjections->GetLargestPossibleRegion());
-    itk::ImageRegionIterator<OutputImageType> inIt3(constantProjectionsSource->GetOutput(),
-                                                    constantProjectionsSource->GetOutput()->GetLargestPossibleRegion());
-    while (!outIt3.IsAtEnd())
-    {
-      temp[0] = inIt3.Get();
-      temp[1] = inIt3.Get();
-      temp[2] = inIt3.Get();
-      outIt3.Set(temp);
-      ++outIt3;
-      ++inIt3;
     }
 
     vectorRandomVolume->CopyInformation(randomVolumeSource->GetOutput());
@@ -228,20 +194,30 @@ rtkadjointoperatorstest(int, char *[])
       ++inIt4;
     }
 
+    auto vectorConstantProjectionsSource = rtk::ConstantImageSource<VectorImageType>::New();
+    vectorConstantProjectionsSource->SetInformationFromImage(constantProjectionsSource->GetOutput());
+    vectorConstantProjectionsSource->SetConstant(itk::NumericTraits<typename VectorImageType::PixelType>::ZeroValue());
+
+    auto vectorConstantVolumeSource = rtk::ConstantImageSource<VectorImageType>::New();
+    vectorConstantVolumeSource->SetInformationFromImage(constantVolumeSource->GetOutput());
+    vectorConstantVolumeSource->SetConstant(itk::NumericTraits<typename VectorImageType::PixelType>::ZeroValue());
+
     std::cout << "\n\n****** Joseph Vector Forward projector ******" << std::endl;
 
 
     auto vfw = rtk::JosephForwardProjectionImageFilter<VectorImageType, VectorImageType>::New();
+    vfw->SetInput(0, vectorConstantProjectionsSource->GetOutput());
     ITK_EXERCISE_BASIC_OBJECT_METHODS(vfw, JosephForwardProjectionImageFilter, ForwardProjectionImageFilter);
-    vfw->SetInput(0, vectorConstantProjections);
+    vfw->SetInput(0, vectorConstantProjectionsSource->GetOutput());
     vfw->SetInput(1, vectorRandomVolume);
     vfw->SetGeometry(geometry);
     TRY_AND_EXIT_ON_ITK_EXCEPTION(vfw->Update());
 
     std::cout << "\n\n****** Joseph Vector Back projector ******" << std::endl;
     auto vbp = rtk::JosephBackProjectionImageFilter<VectorImageType, VectorImageType>::New();
+    vbp->SetInput(0, vectorConstantVolumeSource->GetOutput());
     ITK_EXERCISE_BASIC_OBJECT_METHODS(vbp, JosephBackProjectionImageFilter, BackProjectionImageFilter);
-    vbp->SetInput(0, vectorConstantVolume);
+    vbp->SetInput(0, vectorConstantVolumeSource->GetOutput());
     vbp->SetInput(1, vectorRandomProjections);
     vbp->SetGeometry(geometry.GetPointer());
 
@@ -295,7 +271,7 @@ rtkadjointoperatorstest(int, char *[])
 
     std::cout << "\n\n****** Cuda Ray Cast Back projector ******" << std::endl;
 
-    auto cbp = rtk::CudaRayCastBackProjectionImageFilter::New();
+    auto cbp = rtk::CudaRayCastBackProjectionImageFilter<OutputImageType, OutputImageType>::New();
     ITK_EXERCISE_BASIC_OBJECT_METHODS(cbp, CudaRayCastBackProjectionImageFilter, CudaInPlaceImageFilter);
     cbp->SetInput(0, constantVolumeSource->GetOutput());
     cbp->SetInput(1, randomProjectionsSource->GetOutput());
@@ -305,6 +281,28 @@ rtkadjointoperatorstest(int, char *[])
 
     CheckScalarProducts<OutputImageType, OutputImageType>(
       randomVolumeSource->GetOutput(), cbp->GetOutput(), randomProjectionsSource->GetOutput(), cfw->GetOutput());
+    std::cout << "\n\nTest PASSED! " << std::endl;
+
+    std::cout << "\n\n****** Cuda Vector Ray Cast Forward projector ******" << std::endl;
+
+    auto cvfw = rtk::CudaForwardProjectionImageFilter<VectorImageType, VectorImageType>::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(cvfw, CudaForwardProjectionImageFilter, ForwardProjectionImageFilter);
+    cvfw->SetInput(0, vectorConstantProjectionsSource->GetOutput());
+    cvfw->SetInput(1, vectorRandomVolume);
+    cvfw->SetGeometry(geometry);
+    TRY_AND_EXIT_ON_ITK_EXCEPTION(cvfw->Update());
+
+    std::cout << "\n\n****** Cuda Vector Ray Cast Back projector ******" << std::endl;
+
+    auto cvbp = rtk::CudaRayCastBackProjectionImageFilter<VectorImageType, VectorImageType>::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(cvbp, CudaRayCastBackProjectionImageFilter, CudaInPlaceImageFilter);
+    cvbp->SetInput(0, vectorConstantVolumeSource->GetOutput());
+    cvbp->SetInput(1, vectorRandomProjections);
+    cvbp->SetGeometry(geometry.GetPointer());
+    TRY_AND_EXIT_ON_ITK_EXCEPTION(cvbp->Update());
+
+    CheckVectorScalarProducts<VectorImageType, VectorImageType>(
+      vectorRandomVolume, cvbp->GetOutput(), vectorRandomProjections, cvfw->GetOutput());
     std::cout << "\n\nTest PASSED! " << std::endl;
 #endif
   }

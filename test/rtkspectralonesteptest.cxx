@@ -291,6 +291,19 @@ rtkspectralonesteptest(int argc, char * argv[])
   CheckVectorImageQuality<MaterialVolumeType>(mechlemOneStep->GetOutput(), composeVols->GetOutput(), 0.08, 22, 2.0);
   std::cout << "\n\nTest PASSED! " << std::endl;
 
+#ifdef USE_CUDA
+  std::cout << "\n\n****** Case 1b: CUDA ray-cast Backprojector ******" << std::endl;
+
+  mechlemOneStep->SetForwardProjectionFilter(MechlemType::FP_CUDARAYCAST);
+  mechlemOneStep->SetBackProjectionFilter(MechlemType::BP_CUDARAYCAST);
+  TRY_AND_EXIT_ON_ITK_EXCEPTION(mechlemOneStep->Update());
+
+  CheckVectorImageQuality<MaterialVolumeType>(mechlemOneStep->GetOutput(), composeVols->GetOutput(), 0.08, 22, 2.0);
+  std::cout << "\n\nTest PASSED! " << std::endl;
+
+  mechlemOneStep->SetForwardProjectionFilter(MechlemType::FP_JOSEPH);
+#endif
+
   std::cout << "\n\n****** Case 2: Voxel-based Backprojector ******" << std::endl;
 
   mechlemOneStep->SetBackProjectionFilter(MechlemType::BP_VOXELBASED);
@@ -319,15 +332,35 @@ rtkspectralonesteptest(int argc, char * argv[])
   CheckVectorImageQuality<MaterialVolumeType>(mechlemOneStep->GetOutput(), composeVols->GetOutput(), 0.08, 23, 2.0);
   std::cout << "\n\nTest PASSED! " << std::endl;
 
+  // Ray-based backprojectors (Joseph and CUDA ray-cast) integrate in mm rather than
+  // voxel units, so the data-fidelity gradient and Hessian scale with voxel spacing (8 mm).
+  // Scale the regularization weights accordingly to maintain the same regularization strength.
+  MaterialVolumeType::PixelType rayBasedWeights;
+  rayBasedWeights.Fill(tomographySource->GetOutput()->GetSpacing()[0]);
+
 #ifdef USE_CUDA
-  std::cout << "\n\n****** Case 4: CUDA voxel-based Backprojector, 4 subsets, with regularization ******" << std::endl;
+  std::cout << "\n\n****** Case 4a: CUDA ray-cast Backprojector, 4 subsets, with regularization ******" << std::endl;
 
   mechlemOneStep->SetForwardProjectionFilter(MechlemType::FP_CUDARAYCAST);
-  mechlemOneStep->SetBackProjectionFilter(MechlemType::BP_CUDAVOXELBASED);
+  mechlemOneStep->SetBackProjectionFilter(MechlemType::BP_CUDARAYCAST);
+  mechlemOneStep->SetRegularizationWeights(rayBasedWeights);
   TRY_AND_EXIT_ON_ITK_EXCEPTION(mechlemOneStep->Update());
 
   CheckVectorImageQuality<MaterialVolumeType>(mechlemOneStep->GetOutput(), composeVols->GetOutput(), 0.08, 23, 2.0);
   std::cout << "\n\nTest PASSED! " << std::endl;
+
+  std::cout << "\n\n****** Case 4b: CUDA voxel-based Backprojector, 4 subsets, with regularization ******" << std::endl;
+
+  mechlemOneStep->SetForwardProjectionFilter(MechlemType::FP_CUDARAYCAST);
+  mechlemOneStep->SetBackProjectionFilter(MechlemType::BP_CUDAVOXELBASED);
+  mechlemOneStep->SetRegularizationWeights(weights);
+  TRY_AND_EXIT_ON_ITK_EXCEPTION(mechlemOneStep->Update());
+
+  CheckVectorImageQuality<MaterialVolumeType>(mechlemOneStep->GetOutput(), composeVols->GetOutput(), 0.08, 23, 2.0);
+  std::cout << "\n\nTest PASSED! " << std::endl;
+#else
+  mechlemOneStep->SetBackProjectionFilter(MechlemType::BP_VOXELBASED);
+  mechlemOneStep->SetRegularizationWeights(weights);
 #endif
 
 #ifdef USE_CUDA
@@ -393,7 +426,7 @@ rtkspectralonesteptest(int argc, char * argv[])
   CheckImageQuality<ScalarSpectrumImageType>(
     inversePermuteIncidentSpectrum->GetOutput(), scalarIncidentSpectrumReader->GetOutput(), 1e-7, 120, 1000.0);
 
-#  ifdef RTK_USE_CUDA
+#  ifdef USE_CUDA
   std::cout << "\n\n****** Case 6: CUDA voxel-based Backprojector, 4 subsets, with regularization, "
                "itkVectorImage incident spectrum converted from scalar input ******"
             << std::endl;

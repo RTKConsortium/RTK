@@ -227,16 +227,14 @@ protected:
   using EnableCudaScalarAndVectorType =
     std::enable_if_t<!std::is_same_v<CPUImageType, ImageType> &&
                      std::is_same_v<typename itk::PixelTraits<typename ImageType::PixelType>::ValueType, float> &&
-                     (itk::PixelTraits<typename ImageType::PixelType>::Dimension == 1 ||
-                      itk::PixelTraits<typename ImageType::PixelType>::Dimension == 2 ||
-                      itk::PixelTraits<typename ImageType::PixelType>::Dimension == 3)>;
+                     (itk::PixelTraits<typename ImageType::PixelType>::Dimension >= 1 &&
+                      itk::PixelTraits<typename ImageType::PixelType>::Dimension <= 5)>;
   template <typename ImageType>
   using DisableCudaScalarAndVectorType =
     std::enable_if_t<std::is_same_v<CPUImageType, ImageType> ||
                      !std::is_same_v<typename itk::PixelTraits<typename ImageType::PixelType>::ValueType, float> ||
-                     (itk::PixelTraits<typename ImageType::PixelType>::Dimension != 1 &&
-                      itk::PixelTraits<typename ImageType::PixelType>::Dimension != 2 &&
-                      itk::PixelTraits<typename ImageType::PixelType>::Dimension != 3)>;
+                     (itk::PixelTraits<typename ImageType::PixelType>::Dimension < 1 ||
+                      itk::PixelTraits<typename ImageType::PixelType>::Dimension > 5)>;
   template <typename ImageType>
   using EnableCudaScalarType =
     std::enable_if_t<!std::is_same_v<CPUImageType, ImageType> &&
@@ -270,8 +268,8 @@ protected:
   ForwardProjectionPointerType
   InstantiateCudaForwardProjection()
   {
-    itkGenericExceptionMacro(
-      << "CudaRayCastBackProjectionImageFilter only available with 3D CudaImage of float or itk::Vector<float,3>.");
+    itkGenericExceptionMacro(<< "CudaForwardProjectionImageFilter only available with 3D CudaImage of float or "
+                                "itk::Vector<float, N> (N <= 5).");
     return nullptr;
   }
 
@@ -428,13 +426,13 @@ protected:
     return nullptr;
   }
 
-  template <typename ImageType, EnableCudaScalarType<ImageType> * = nullptr>
+  template <typename ImageType, EnableCudaScalarAndVectorType<ImageType> * = nullptr>
   BackProjectionPointerType
   InstantiateCudaRayCastBackProjection()
   {
     BackProjectionPointerType bp;
 #ifdef RTK_USE_CUDA
-    auto cudaRayCastBp = CudaRayCastBackProjectionImageFilter::New();
+    auto cudaRayCastBp = CudaRayCastBackProjectionImageFilter<ImageType, ImageType>::New();
     cudaRayCastBp->SetStepSize(m_StepSize);
     bp = cudaRayCastBp;
 #endif
@@ -442,11 +440,12 @@ protected:
   }
 
 
-  template <typename ImageType, DisableCudaScalarType<ImageType> * = nullptr>
+  template <typename ImageType, DisableCudaScalarAndVectorType<ImageType> * = nullptr>
   BackProjectionPointerType
   InstantiateCudaRayCastBackProjection()
   {
-    itkGenericExceptionMacro(<< "CudaRayCastBackProjectionImageFilter only available with 3D CudaImage of float.");
+    itkGenericExceptionMacro(<< "CudaRayCastBackProjectionImageFilter only available with 3D CudaImage of float or "
+                                "itk::Vector<float, N> (N <= 5).");
     return nullptr;
   }
 
