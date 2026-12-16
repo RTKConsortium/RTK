@@ -28,6 +28,7 @@
 #include <itkImageAlgorithm.h>
 #include <itkImageRegionIterator.h>
 #include <itkImageRegionIteratorWithIndex.h>
+#include <itkMath.h>
 #include <itkTotalProgressReporter.h>
 
 namespace rtk
@@ -261,7 +262,8 @@ FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::
 
   // Set x padding
   typename SizeType::SizeValueType xPaddedSize = m_ZeroPadFactors[0] * inputRegion.GetSize(0);
-  while (m_GreatestPrimeFactor > 1 && GreatestPrimeFactor(xPaddedSize) > m_GreatestPrimeFactor)
+  while (m_GreatestPrimeFactor > 1 && itk::Math::GreatestPrimeFactor(xPaddedSize) >
+                                        static_cast<typename SizeType::SizeValueType>(m_GreatestPrimeFactor))
     xPaddedSize++;
   paddedRegion.SetSize(0, xPaddedSize);
   long zeroext = ((long)xPaddedSize - (long)inputRegion.GetSize(0)) / 2;
@@ -273,7 +275,8 @@ FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::
   typename SizeType::SizeValueType yPaddedSize = inputRegion.GetSize(1);
   if (m_KernelDimension == 2)
     yPaddedSize *= m_ZeroPadFactors[1];
-  while (m_GreatestPrimeFactor > 1 && GreatestPrimeFactor(yPaddedSize) > m_GreatestPrimeFactor)
+  while (m_GreatestPrimeFactor > 1 && itk::Math::GreatestPrimeFactor(yPaddedSize) >
+                                        static_cast<typename SizeType::SizeValueType>(m_GreatestPrimeFactor))
     yPaddedSize++;
   paddedRegion.SetSize(1, yPaddedSize);
   // TODO what's that in ScatterGlare long zeroexty = ((long)yPaddedSize - (long)inputRegion.GetSize(1)) / 2;
@@ -289,32 +292,6 @@ FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::
 {
   Superclass::PrintSelf(os, indent);
   os << indent << "GreatestPrimeFactor: " << m_GreatestPrimeFactor << std::endl;
-}
-
-template <class TInputImage, class TOutputImage, class TFFTPrecision>
-bool
-FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::IsPrime(int n) const
-{
-  int last = (int)std::sqrt(double(n));
-
-  for (int x = 2; x <= last; x++)
-    if (n % x == 0)
-      return false;
-  return true;
-}
-
-template <class TInputImage, class TOutputImage, class TFFTPrecision>
-int
-FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::GreatestPrimeFactor(int n) const
-{
-  int v = 2;
-
-  while (v <= n)
-    if (n % v == 0 && IsPrime(v))
-      n /= v;
-    else
-      v += 1;
-  return v;
 }
 
 template <class TInputImage, class TOutputImage, class TFFTPrecision>

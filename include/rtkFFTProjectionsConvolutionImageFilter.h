@@ -139,12 +139,6 @@ protected:
   void
   PrintSelf(std::ostream & os, itk::Indent indent) const override;
 
-  [[nodiscard]] bool
-  IsPrime(int n) const;
-
-  [[nodiscard]] int
-  GreatestPrimeFactor(int n) const;
-
   /** Creates and return a pointer to the convolution kernel. Can be 1D or 2D.
    *  Used in generate data functions, must be implemented in daughter classes.  */
   virtual void
