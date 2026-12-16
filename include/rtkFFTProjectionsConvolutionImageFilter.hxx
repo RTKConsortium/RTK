@@ -35,17 +35,10 @@ namespace rtk
 
 template <class TInputImage, class TOutputImage, class TFFTPrecision>
 FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::FFTProjectionsConvolutionImageFilter()
+  : m_GreatestPrimeFactor(static_cast<int>(
+      itk::RealToHalfHermitianForwardFFTImageFilter<FFTInputImageType>::New()->GetSizeGreatestPrimeFactor()))
 {
   this->DynamicMultiThreadingOff();
-#if defined(USE_FFTWD)
-  if (typeid(TFFTPrecision).name() == typeid(double).name())
-    m_GreatestPrimeFactor = 13;
-#endif
-#if defined(USE_FFTWF)
-  if (typeid(TFFTPrecision).name() == typeid(float).name())
-    m_GreatestPrimeFactor = 13;
-#endif
-
   m_ZeroPadFactors.Fill(2);
 }
 

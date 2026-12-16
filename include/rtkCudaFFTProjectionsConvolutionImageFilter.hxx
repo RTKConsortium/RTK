@@ -35,15 +35,6 @@ namespace rtk
 {
 
 template <class TParentImageFilter>
-CudaFFTProjectionsConvolutionImageFilter<TParentImageFilter>::CudaFFTProjectionsConvolutionImageFilter()
-{
-  // We use FFTW for the kernel so we need to do the same thing as in the parent
-#  if defined(USE_FFTWF)
-  this->SetGreatestPrimeFactor(13);
-#  endif
-}
-
-template <class TParentImageFilter>
 typename CudaFFTProjectionsConvolutionImageFilter<TParentImageFilter>::FFTInputImagePointer
 CudaFFTProjectionsConvolutionImageFilter<TParentImageFilter>::PadInputImageRegion(const RegionType & inputRegion)
 {

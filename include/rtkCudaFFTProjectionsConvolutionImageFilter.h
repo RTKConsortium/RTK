@@ -70,7 +70,7 @@ public:
   itkOverrideGetNameOfClassMacro(CudaFFTProjectionsConvolutionImageFilter);
 
 protected:
-  CudaFFTProjectionsConvolutionImageFilter();
+  CudaFFTProjectionsConvolutionImageFilter() = default;
   ~CudaFFTProjectionsConvolutionImageFilter() {}
 
   virtual void
