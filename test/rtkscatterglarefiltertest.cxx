@@ -1,21 +1,3 @@
-
-#ifdef RAMP_FILTER_TEST_WITHOUT_FFTW
-#  include "rtkConfiguration.h"
-#  include <itkImageToImageFilter.h>
-#  if defined(ITK_USE_FFTWF)
-#    undef ITK_USE_FFTWF
-#  endif
-#  if defined(ITK_USE_FFTWD)
-#    undef ITK_USE_FFTWD
-#  endif
-#  if defined(USE_FFTWF)
-#    undef USE_FFTWF
-#  endif
-#  if defined(USE_FFTWD)
-#    undef USE_FFTWD
-#  endif
-#endif
-
 #include "rtkTest.h"
 #include "rtkMacro.h"
 #include "rtkTestConfiguration.h"
@@ -100,7 +82,8 @@ rtkscatterglarefiltertest(int, char *[])
 #endif
   auto SFilter = ScatterCorrectionType::New();
 #ifdef USE_CUDA
-  ITK_EXERCISE_BASIC_OBJECT_METHODS(SFilter, CudaScatterGlareCorrectionImageFilter, ScatterGlareCorrectionImageFilter);
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(
+    SFilter, CudaScatterGlareCorrectionImageFilter, CudaFFTProjectionsConvolutionImageFilter);
 #else
   ITK_EXERCISE_BASIC_OBJECT_METHODS(SFilter, ScatterGlareCorrectionImageFilter, FFTProjectionsConvolutionImageFilter);
 #endif

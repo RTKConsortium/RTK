@@ -20,8 +20,6 @@
 #define rtkFFTRampImageFilter_hxx
 
 
-// Use local RTK FFTW files taken from Gaëtan Lehmann's code for
-// thread safety: https://hdl.handle.net/10380/3154
 #include <itkRealToHalfHermitianForwardFFTImageFilter.h>
 #include <itkHalfHermitianToRealInverseFFTImageFilter.h>
 

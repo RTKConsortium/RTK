@@ -58,7 +58,8 @@ public:
 
   /** Standard class type alias. */
   using Self = CudaFFTRampImageFilter;
-  using Superclass = FFTRampImageFilter<CudaImageType, CudaImageType, float>;
+  using Superclass = CudaFFTProjectionsConvolutionImageFilter<
+    FFTRampImageFilter<itk::CudaImage<float, 3>, itk::CudaImage<float, 3>, float>>;
   using Pointer = itk::SmartPointer<Self>;
   using ConstPointer = itk::SmartPointer<const Self>;
 

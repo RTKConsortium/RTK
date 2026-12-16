@@ -20,14 +20,13 @@
 #define rtkFFTProjectionsConvolutionImageFilter_hxx
 
 
-// Use local RTK FFTW files taken from Gaëtan Lehmann's code for
-// thread safety: https://hdl.handle.net/10380/3154
 #include <itkRealToHalfHermitianForwardFFTImageFilter.h>
 #include <itkHalfHermitianToRealInverseFFTImageFilter.h>
 
 #include <itkImageAlgorithm.h>
 #include <itkImageRegionIterator.h>
 #include <itkImageRegionIteratorWithIndex.h>
+#include <itkMath.h>
 #include <itkTotalProgressReporter.h>
 
 namespace rtk
@@ -35,17 +34,10 @@ namespace rtk
 
 template <class TInputImage, class TOutputImage, class TFFTPrecision>
 FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::FFTProjectionsConvolutionImageFilter()
+  : m_GreatestPrimeFactor(static_cast<int>(
+      itk::RealToHalfHermitianForwardFFTImageFilter<FFTInputImageType>::New()->GetSizeGreatestPrimeFactor()))
 {
   this->DynamicMultiThreadingOff();
-#if defined(USE_FFTWD)
-  if (typeid(TFFTPrecision).name() == typeid(double).name())
-    m_GreatestPrimeFactor = 13;
-#endif
-#if defined(USE_FFTWF)
-  if (typeid(TFFTPrecision).name() == typeid(float).name())
-    m_GreatestPrimeFactor = 13;
-#endif
-
   m_ZeroPadFactors.Fill(2);
 }
 
@@ -88,12 +80,12 @@ FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::
 {
   UpdateTruncationMirrorWeights();
 
-  // If the following condition is met, multi-threading is left to the (i)fft
-  // filter. Otherwise, one splits the image and a separate fft is performed
-  // per thread.
+  // With a single projection, multi-threading is left to the (i)fft filter
+  // because every work unit would transform the whole projection. Otherwise,
+  // one splits the image and a separate fft is performed per thread.
   auto         reqRegion = this->GetOutput()->GetRequestedRegion();
   unsigned int nproj = reqRegion.GetNumberOfPixels() / (reqRegion.GetSize()[0] * reqRegion.GetSize()[1]);
-  if ((nproj == 1 && m_KernelDimension == 2) || (reqRegion.GetSize()[0] == reqRegion.GetNumberOfPixels()))
+  if (nproj == 1)
   {
     m_BackupNumberOfThreads = this->GetNumberOfWorkUnits();
     this->SetNumberOfWorkUnits(1);
@@ -112,7 +104,7 @@ FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::
 {
   auto         reqRegion = this->GetOutput()->GetRequestedRegion();
   unsigned int nproj = reqRegion.GetNumberOfPixels() / (reqRegion.GetSize()[0] * reqRegion.GetSize()[1]);
-  if ((nproj == 1 && m_KernelDimension == 2) || (reqRegion.GetSize()[0] == reqRegion.GetNumberOfPixels()))
+  if (nproj == 1)
   {
     this->SetNumberOfWorkUnits(m_BackupNumberOfThreads);
   }
@@ -268,7 +260,8 @@ FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::
 
   // Set x padding
   typename SizeType::SizeValueType xPaddedSize = m_ZeroPadFactors[0] * inputRegion.GetSize(0);
-  while (GreatestPrimeFactor(xPaddedSize) > m_GreatestPrimeFactor)
+  while (m_GreatestPrimeFactor > 1 && itk::Math::GreatestPrimeFactor(xPaddedSize) >
+                                        static_cast<typename SizeType::SizeValueType>(m_GreatestPrimeFactor))
     xPaddedSize++;
   paddedRegion.SetSize(0, xPaddedSize);
   long zeroext = ((long)xPaddedSize - (long)inputRegion.GetSize(0)) / 2;
@@ -280,7 +273,8 @@ FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::
   typename SizeType::SizeValueType yPaddedSize = inputRegion.GetSize(1);
   if (m_KernelDimension == 2)
     yPaddedSize *= m_ZeroPadFactors[1];
-  while (GreatestPrimeFactor(yPaddedSize) > m_GreatestPrimeFactor)
+  while (m_GreatestPrimeFactor > 1 && itk::Math::GreatestPrimeFactor(yPaddedSize) >
+                                        static_cast<typename SizeType::SizeValueType>(m_GreatestPrimeFactor))
     yPaddedSize++;
   paddedRegion.SetSize(1, yPaddedSize);
   // TODO what's that in ScatterGlare long zeroexty = ((long)yPaddedSize - (long)inputRegion.GetSize(1)) / 2;
@@ -299,41 +293,17 @@ FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::
 }
 
 template <class TInputImage, class TOutputImage, class TFFTPrecision>
-bool
-FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::IsPrime(int n) const
-{
-  int last = (int)std::sqrt(double(n));
-
-  for (int x = 2; x <= last; x++)
-    if (n % x == 0)
-      return false;
-  return true;
-}
-
-template <class TInputImage, class TOutputImage, class TFFTPrecision>
-int
-FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::GreatestPrimeFactor(int n) const
-{
-  int v = 2;
-
-  while (v <= n)
-    if (n % v == 0 && IsPrime(v))
-      n /= v;
-    else
-      v += 1;
-  return v;
-}
-
-template <class TInputImage, class TOutputImage, class TFFTPrecision>
 void
 FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::UpdateTruncationMirrorWeights()
 {
   const unsigned int next = this->GetTruncationCorrectionExtent();
 
-  if ((unsigned int)m_TruncationMirrorWeights.size() != next)
+  if (m_TruncationMirrorWeights.size() != next + 1)
   {
-    m_TruncationMirrorWeights.resize(next + 1);
-    for (unsigned int i = 0; i < next + 1; i++)
+    // The weight of the mirrored pixel at distance i from the border decreases
+    // from 1 for i=1 to 0 for i=next, so an extent of 1 pixel mirrors nothing.
+    m_TruncationMirrorWeights.assign(next + 1, 0.);
+    for (unsigned int i = 1; i < next; i++)
       m_TruncationMirrorWeights[i] = pow(sin((next - i) * itk::Math::pi / (2 * next - 2)), 0.75);
   }
 }

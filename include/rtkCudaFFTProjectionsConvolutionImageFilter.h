@@ -54,7 +54,8 @@ public:
 
   /** Standard class type alias. */
   using Self = CudaFFTProjectionsConvolutionImageFilter;
-  using Superclass = TParentImageFilter;
+  using Superclass =
+    itk::CudaImageToImageFilter<itk::CudaImage<float, 3>, itk::CudaImage<float, 3>, TParentImageFilter>;
   using Pointer = itk::SmartPointer<Self>;
   using ConstPointer = itk::SmartPointer<const Self>;
 
@@ -69,7 +70,7 @@ public:
   itkOverrideGetNameOfClassMacro(CudaFFTProjectionsConvolutionImageFilter);
 
 protected:
-  CudaFFTProjectionsConvolutionImageFilter();
+  CudaFFTProjectionsConvolutionImageFilter() = default;
   ~CudaFFTProjectionsConvolutionImageFilter() {}
 
   virtual void
