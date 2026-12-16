@@ -147,8 +147,6 @@ rtk_add_test(rtkHilbertFilterTest rtkhilbertfiltertest.cxx)
 rtk_add_test(rtkScatterGlareFilterTest rtkscatterglarefiltertest.cxx)
 rtk_add_cuda_test(rtkScatterGlareFilterCudaTest rtkscatterglarefiltertest.cxx)
 
-rtk_add_test(rtkScatterGlareFilterNoFFTWTest rtkscatterglarefiltertest.cxx)
-
 rtk_add_test(rtkGainCorrectionTest rtkgaincorrectiontest.cxx)
 rtk_add_cuda_test(rtkGainCorrectionCudaTest rtkgaincorrectiontest.cxx)
 
