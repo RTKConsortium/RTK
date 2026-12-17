@@ -55,8 +55,7 @@ FFTHilbertImageFilter<TInputImage, TOutputImage, TFFTPrecision>::UpdateFFTProjec
   size[0] = width;
   FFTInputImagePointer kernel = FFTInputImageType::New();
   kernel->SetRegions(size);
-  kernel->Allocate();
-  kernel->FillBuffer(0.);
+  kernel->AllocateInitialized();
 
   itk::ImageRegionIteratorWithIndex<FFTInputImageType> it(kernel, kernel->GetLargestPossibleRegion());
 

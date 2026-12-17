@@ -152,15 +152,13 @@ ForwardWarpImageFilter<TInputImage, TOutputImage, TDVF>::GenerateData()
   typename Superclass::OutputImagePointer     outputPtr = this->GetOutput();
 
   outputPtr->SetRegions(outputPtr->GetRequestedRegion());
-  outputPtr->Allocate();
-  outputPtr->FillBuffer(0);
+  outputPtr->AllocateInitialized();
 
   // Allocate an image with the same metadata as the output
   // to accumulate the weights during splat, and divide by the total weights at the end
   auto accumulate = TOutputImage::New();
   accumulate->SetRegions(outputPtr->GetRequestedRegion());
-  accumulate->Allocate();
-  accumulate->FillBuffer(0);
+  accumulate->AllocateInitialized();
 
   // iterator for the output image
   itk::ImageRegionConstIteratorWithIndex<TOutputImage>       inputIt(inputPtr, inputPtr->GetBufferedRegion());
