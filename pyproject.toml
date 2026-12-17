@@ -35,9 +35,11 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Medical Science Apps.",
     "Topic :: Software Development :: Libraries",
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = [
     "itk == 5.4.*",
+    # Loads the CUDA libraries of the packages built with CUDA.
+    "cuda-pathfinder >= 1.3.4, == 1.*",
 ]
 
 [project.optional-dependencies]
@@ -45,6 +47,10 @@ gui = [
     "pyvista",
     "matplotlib"
 ]
+# CUDA libraries from NVIDIA's Python packages instead of a CUDA installation,
+# for the packages built with CUDA. Their dependency on cuda-toolkit, a package
+# without libraries, restricts it to the CUDA major version of their build.
+ctk = ["cuda-toolkit[cudart,cublas,cufft]"]
 
 [project.scripts]
 rtkadmmtotalvariation = "itk.rtkadmmtotalvariation:main"
