@@ -61,8 +61,7 @@ FFTRampImageFilter<TInputImage, TOutputImage, TFFTPrecision>::UpdateFFTProjectio
   size[0] = width;
   FFTInputImagePointer kernel = FFTInputImageType::New();
   kernel->SetRegions(size);
-  kernel->Allocate();
-  kernel->FillBuffer(0.);
+  kernel->AllocateInitialized();
 
   // Compute kernel in space domain (see Kak & Slaney, chapter 3 equation 61
   // page 72) although spacing is not squared according to equation 69 page 75
@@ -150,8 +149,7 @@ FFTRampImageFilter<TInputImage, TOutputImage, TFFTPrecision>::UpdateFFTProjectio
 
     this->m_KernelFFT = FFTOutputImageType::New();
     this->m_KernelFFT->SetRegions(size);
-    this->m_KernelFFT->Allocate();
-    this->m_KernelFFT->FillBuffer(0.);
+    this->m_KernelFFT->AllocateInitialized();
 
     IteratorType itTwoDK(this->m_KernelFFT, this->m_KernelFFT->GetLargestPossibleRegion());
     for (unsigned int j = 0; j < ncut; j++)

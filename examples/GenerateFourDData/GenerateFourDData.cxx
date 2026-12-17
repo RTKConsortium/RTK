@@ -70,8 +70,7 @@ main(int, char *[])
   accumulated->SetSpacing(projectionsSource->GetOutput()->GetSpacing());
   accumulated->SetDirection(projectionsSource->GetOutput()->GetDirection());
   accumulated->SetRegions(projectionsSource->GetOutput()->GetLargestPossibleRegion());
-  accumulated->Allocate();
-  accumulated->FillBuffer(0.);
+  accumulated->AllocateInitialized();
 
   auto paste = PasteType::New();
   paste->SetDestinationImage(accumulated);

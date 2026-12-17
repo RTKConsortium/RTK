@@ -202,8 +202,7 @@ FFTProjectionsConvolutionImageFilter<TInputImage, TOutputImage, TFFTPrecision>::
   // Create padded image (spacing and origin do not matter)
   FFTInputImagePointer paddedImage = FFTInputImageType::New();
   paddedImage->SetRegions(paddedRegion);
-  paddedImage->Allocate();
-  paddedImage->FillBuffer(0);
+  paddedImage->AllocateInitialized();
 
   const long next = std::min(inputRegion.GetIndex(0) - paddedRegion.GetIndex(0),
                              (typename FFTInputImageType::IndexValueType)this->GetTruncationCorrectionExtent());

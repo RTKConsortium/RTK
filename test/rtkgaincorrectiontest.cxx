@@ -65,8 +65,7 @@ createDarkImage()
   auto darkImage = InputImageType::New();
   darkImage->SetRegions(region);
   darkImage->SetSpacing(spacing);
-  darkImage->Allocate();
-  darkImage->FillBuffer(0.0F);
+  darkImage->AllocateInitialized();
 
   float orig_x = -static_cast<float>(size[0] - 1) / 2.F;
   float orig_y = -static_cast<float>(size[1] - 1) / 2.F;
@@ -98,8 +97,7 @@ createGainImage(int order = modelOrder)
   auto gainImage = OutputImageType::New();
   gainImage->SetRegions(region);
   gainImage->SetSpacing(spacing);
-  gainImage->Allocate();
-  gainImage->FillBuffer(0.0F);
+  gainImage->AllocateInitialized();
 
   itk::ImageRegionIteratorWithIndex<OutputImageType> itIn(gainImage, gainImage->GetLargestPossibleRegion());
   itIn.GoToBegin();
@@ -154,8 +152,7 @@ generateExpectedOutput(const InputImageType *  inputImage,
   auto expectedOutput = OutputImageType::New();
   expectedOutput->SetRegions(region);
   expectedOutput->SetSpacing(spacing);
-  expectedOutput->Allocate();
-  expectedOutput->FillBuffer(0.0F);
+  expectedOutput->AllocateInitialized();
 
   itk::ImageRegionConstIterator<InputImageType> itIn(inputImage, inputImage->GetLargestPossibleRegion());
   itk::ImageRegionIterator<OutputImageType>     itOut(expectedOutput, expectedOutput->GetLargestPossibleRegion());
