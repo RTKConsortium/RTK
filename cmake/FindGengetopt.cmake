@@ -100,7 +100,7 @@ macro(WRAP_GGO GGO_SRCS)
       --arg-struct-name=args_info_${GGO_BASEFILENAME}
       --func-name=cmdline_parser_${GGO_BASEFILENAME}
       --file-name=${GGO_BASEFILENAME}_ggo --unamed-opts --conf-parser
-      --include-getopt --set-package ${CMAKE_PROJECT_NAME}
+      --include-getopt --set-package ${PROJECT_NAME}
     DEPENDS
       ${CMAKE_CURRENT_BINARY_DIR}/${FIRST_GGO_BASEFILENAME}
   )
