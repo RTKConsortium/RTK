@@ -1,0 +1,45 @@
+/*=========================================================================
+ *
+ *  Copyright RTK Consortium
+ *
+ *  Licensed under the Apache License, Version 2.0 (the "License");
+ *  you may not use this file except in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *         https://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ *  Unless required by applicable law or agreed to in writing, software
+ *  distributed under the License is distributed on an "AS IS" BASIS,
+ *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *  See the License for the specific language governing permissions and
+ *  limitations under the License.
+ *
+ *=========================================================================*/
+
+#ifndef rtkCudaRayBoxIntersectionImageFilter_hcu
+#define rtkCudaRayBoxIntersectionImageFilter_hcu
+
+/** Add to each pixel of a region of projections the intersection length of its ray with a box,
+ * multiplied by the density.
+ *
+ * input and output point to the first pixel of the region in their buffers, whose rows and
+ * slices are separated by inputPitch and outputPitch pixels, i.e., entries 1 and 2 of the
+ * images' offset tables. projections holds, for each
+ * projection of the region, the 3x4 matrix from pixel index to pixel position (row major),
+ * the source position, and the source position multiplied by rotation (18 values). rotation
+ * is the transposed direction of the box (row major), and boxMin and boxMax its corners
+ * multiplied by rotation, sorted. */
+void
+CUDA_ray_box_intersection(const float *              input,
+                          float *                    output,
+                          const itk::IndexValueType  regionIndex[3],
+                          const itk::SizeValueType   regionSize[3],
+                          const itk::OffsetValueType inputPitch[2],
+                          const itk::OffsetValueType outputPitch[2],
+                          const double *             projections,
+                          const double               rotation[9],
+                          const double               boxMin[3],
+                          const double               boxMax[3],
+                          double                     density);
+
+#endif // rtkCudaRayBoxIntersectionImageFilter_hcu

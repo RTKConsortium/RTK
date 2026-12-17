@@ -28,6 +28,7 @@ CudaIterativeFDKConeBeamReconstructionFilter ::CudaIterativeFDKConeBeamReconstru
   m_ParkerFilter = ParkerFilterType::New();
   m_FDKFilter = FDKFilterType::New();
   m_ConstantProjectionStackSource = ConstantImageSourceType::New();
+  m_RayBoxFilter = RayBoxIntersectionFilterType::New();
 
   // Filter parameters
   m_DisplacedDetectorFilter->SetPadOnTruncatedSide(false);
