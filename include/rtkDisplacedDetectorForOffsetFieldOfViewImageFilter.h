@@ -44,6 +44,10 @@ class ITK_TEMPLATE_EXPORT DisplacedDetectorForOffsetFieldOfViewImageFilter
 public:
   ITK_DISALLOW_COPY_AND_MOVE(DisplacedDetectorForOffsetFieldOfViewImageFilter);
 
+  /** The third dimension indexes the projections. */
+  static_assert(TInputImage::ImageDimension == 3 && TOutputImage::ImageDimension == 3,
+                "DisplacedDetectorForOffsetFieldOfViewImageFilter requires 3D images.");
+
   /** Standard class type alias. */
   using Self = DisplacedDetectorForOffsetFieldOfViewImageFilter;
   using Superclass = rtk::DisplacedDetectorImageFilter<TInputImage, TOutputImage>;

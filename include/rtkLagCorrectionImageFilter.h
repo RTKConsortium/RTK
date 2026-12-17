@@ -57,6 +57,9 @@ class ITK_TEMPLATE_EXPORT LagCorrectionImageFilter : public itk::InPlaceImageFil
 public:
   ITK_DISALLOW_COPY_AND_MOVE(LagCorrectionImageFilter);
 
+  /** The third dimension indexes the projections. */
+  static_assert(TImage::ImageDimension == 3, "LagCorrectionImageFilter requires 3D images.");
+
   /** Standard class type alias. */
   using Self = LagCorrectionImageFilter;
   using Superclass = itk::InPlaceImageFilter<TImage, TImage>;
