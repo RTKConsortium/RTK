@@ -217,12 +217,39 @@ CUDA_back_project(itk::SizeValueType projSize[3],
           <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
       break;
 
+    case 5:
+      if (radiusCylindricalDetector == 0)
+        kernel_backProject<5, false>
+          <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
+      else
+        kernel_backProject<5, true>
+          <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
+      break;
+
     case 9:
       if (radiusCylindricalDetector == 0)
         kernel_backProject<9, false>
           <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
       else
         kernel_backProject<9, true>
+          <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
+      break;
+
+    case 16:
+      if (radiusCylindricalDetector == 0)
+        kernel_backProject<16, false>
+          <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
+      else
+        kernel_backProject<16, true>
+          <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
+      break;
+
+    case 25:
+      if (radiusCylindricalDetector == 0)
+        kernel_backProject<25, false>
+          <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
+      else
+        kernel_backProject<25, true>
           <<<dimGrid, dimBlock>>>(dev_vol_in, dev_vol_out, (float)radiusCylindricalDetector, dev_tex_proj);
       break;
 
