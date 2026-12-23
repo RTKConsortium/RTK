@@ -21,6 +21,7 @@
 
 #include "rtkHomogeneousMatrix.h"
 
+#include <itkImageRegionConstIterator.h>
 #include <itkImageRegionIterator.h>
 #include <itkImageRegionConstIteratorWithIndex.h>
 #include <itkNeighborhoodIterator.h>

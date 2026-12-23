@@ -1,3 +1,4 @@
+#include <itkImageRegionConstIterator.h>
 #include <itkImageRegionIterator.h>
 #include <itkRandomImageSource.h>
 

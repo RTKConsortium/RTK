@@ -21,6 +21,7 @@
 
 
 #include <itkImageFileReader.h>
+#include <itkImageRegionConstIterator.h>
 #include <itkImageRegionIterator.h>
 #include "rtkConfiguration.h"
 

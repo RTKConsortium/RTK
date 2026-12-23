@@ -20,6 +20,7 @@
 #define rtkDownsampleImageFilter_hxx
 
 
+#include "itkImageRegionConstIterator.h"
 #include "itkImageRegionIteratorWithIndex.h"
 #include "itkObjectFactory.h"
 

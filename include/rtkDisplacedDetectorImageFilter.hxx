@@ -21,6 +21,7 @@
 
 
 #include <itkImageAlgorithm.h>
+#include <itkImageRegionConstIteratorWithIndex.h>
 #include <itkImageRegionIteratorWithIndex.h>
 
 namespace rtk

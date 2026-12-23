@@ -18,6 +18,7 @@
 #ifndef rtkMultiplyByVectorImageFilter_hxx
 #define rtkMultiplyByVectorImageFilter_hxx
 
+#include "itkImageRegionConstIterator.h"
 #include "itkImageRegionIterator.h"
 
 

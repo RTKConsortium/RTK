@@ -8,6 +8,8 @@
 #  include <itkImageRegionIteratorWithIndex.h>
 #endif
 
+#include <itkImageRegionConstIterator.h>
+#include <itkImageRegionConstIteratorWithIndex.h>
 #include <itkTestingMacros.h>
 
 #include <algorithm>

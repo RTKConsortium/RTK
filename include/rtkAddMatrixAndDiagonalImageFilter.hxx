@@ -19,6 +19,7 @@
 #define rtkAddMatrixAndDiagonalImageFilter_hxx
 
 #include "itkImageRegionIteratorWithIndex.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkImageRegionIterator.h"
 
 namespace rtk

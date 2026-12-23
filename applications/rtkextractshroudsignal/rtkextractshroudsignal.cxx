@@ -25,6 +25,7 @@
 
 #include <fstream>
 #include <itkImageFileReader.h>
+#include <itkImageRegionConstIterator.h>
 
 namespace rtk
 {
