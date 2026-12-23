@@ -15,7 +15,7 @@ RTK will automatically be installed when installing ITK.
 
 ### CUDA GPU architectures
 
-RTK requires CUDA 10 or later. The default CUDA architecture is `75` (Turing). Builds using this default target Turing and newer GPUs only. To build from source for an older GPU (Maxwell, Pascal or Volta), explicitly set `CMAKE_CUDA_ARCHITECTURES` to its compute capability (for example, `-DCMAKE_CUDA_ARCHITECTURES=52` for compute capability 5.2) and use a compatible CUDA toolkit. CUDA 13 no longer supports compilation for architectures below `75`. Use CUDA 11 or 12 for those GPUs.
+RTK requires CUDA 12 or later. The default CUDA architecture is `75` (Turing). Builds using this default target Turing and newer GPUs only. To build from source for an older GPU (Maxwell, Pascal or Volta), explicitly set `CMAKE_CUDA_ARCHITECTURES` to its compute capability (for example, `-DCMAKE_CUDA_ARCHITECTURES=52` for compute capability 5.2) and use a compatible CUDA toolkit. CUDA 13 no longer supports compilation for architectures below `75`. Use CUDA 12 for those GPUs.
 
 ## Independent configuration and compilation
 For RTK developpers, it may be useful to compile RTK independently from ITK. This is possible, simply:
@@ -52,8 +52,9 @@ python -m pip install itk-rtk
 ```
 The same operating systems and Python versions are supported as ITK's packages, see the list on [Pypi](https://pypi.org/project/itk-rtk).
 
-We also provide pre-compiled [CUDA](https://developer.nvidia.com/cuda-toolkit) packages for Windows and Linux. They require an installed version of CUDA compatible with the package. Currently, RTK is available for CUDA 12.4 on Windows and Linux via:
+We also provide pre-compiled [CUDA](https://developer.nvidia.com/cuda-toolkit) packages for Windows and Linux. They require an NVIDIA driver supporting their CUDA version and the CUDA libraries of the same major version, either from a CUDA installation or from NVIDIA's Python packages, which the `ctk` extra installs, e.g. `python -m pip install "itk-rtk-cuda124[ctk]"`. RTK is available on PyPI as one package per CUDA version, `itk-rtk-cuda<version>`: CUDA 12.4 and 13.0 for Linux and Windows. The `ctk` extra installs CUDA libraries of the same major version and at least the minor version used to build the wheel: CUDA 12.4 or newer for `itk-rtk-cuda124` and CUDA 13.0 or newer for `itk-rtk-cuda130`. Compatibility with older minor versions of the same major version is not tested. For example, for CUDA 12.4:
 ```
+python -m pip install --upgrade pip
 python -m pip install itk-rtk-cuda124
 ```
 **Note**: the official PyPI packages are built from the [latest RTK release](https://github.com/RTKConsortium/RTK/releases/latest) and may not include features described in the latest documentation. If you install from PyPI, consult the corresponding [stable documentation](https://docs.openrtk.org/en/stable/index.html).

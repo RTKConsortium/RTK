@@ -37,11 +37,11 @@ if(CMAKE_CUDA_COMPILER)
     AND
       "${CUDAToolkit_VERSION}"
         VERSION_LESS
-        10.0
+        12.0
   )
     message(
       WARNING
-      "CUDA version ${CUDAToolkit_VERSION} is not supported by RTK, version 10 or later is required. RTK_USE_CUDA set to OFF."
+      "CUDA version ${CUDAToolkit_VERSION} is not supported by RTK, version 12 or later is required. RTK_USE_CUDA set to OFF."
     )
   else()
     set(RTK_USE_CUDA_DEFAULT ON)
@@ -75,7 +75,7 @@ if(RTK_USE_CUDA)
   if(RTK_CUDA_VERSION)
     find_package(CUDAToolkit EXACT ${RTK_CUDA_VERSION} REQUIRED)
   else()
-    find_package(CUDAToolkit REQUIRED 10.0)
+    find_package(CUDAToolkit REQUIRED 12.0)
   endif()
 
   set(
