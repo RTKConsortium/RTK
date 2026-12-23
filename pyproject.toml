@@ -51,7 +51,7 @@ gui = [
 # for the packages built with CUDA. cuda-toolkit is a package without
 # libraries; the wheel build workflow restricts it to the CUDA major version of
 # the wheel and at least the minor version it is built with, e.g.
-# ">= 12.8, < 13". Older minor versions are not tested.
+# ">= 12.4, < 13". Older minor versions are not tested.
 ctk = ["cuda-toolkit[cudart,cublas,cufft]"]
 
 [project.scripts]

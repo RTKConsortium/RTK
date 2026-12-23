@@ -20,7 +20,7 @@ jobs:
       matrix:
         python3-minor-version: ${{ github.event_name == 'pull_request' && fromJSON('["11"]') || fromJSON('["10","11"]') }}
         manylinux-platform: ["_2_28-x64"]
-        cuda-version: ${{ github.event_name == 'pull_request' && fromJSON('["128"]') || fromJSON('["128","130"]') }}
+        cuda-version: ["124","130"]
 
     steps:
     - uses: actions/checkout@v5
@@ -73,7 +73,7 @@ jobs:
         LIBCUFFT=`basename /home/srit/Downloads/cuda${CUDA_VERSION}/targets/x86_64-linux/lib/libcufft.so.$((${CUDA_VERSION_MAJOR}-1))*`
         # Restrict cuda-toolkit, and so the CUDA libraries of the ctk extra, to
         # the CUDA major version of the build, from its minor version onward,
-        # e.g. ">= 12.8, < 13" for CUDA 12.8. Older minors are not tested.
+        # e.g. ">= 12.4, < 13" for CUDA 12.4. Older minors are not tested.
         CUDA_TOOLKIT_RANGE=">= ${CUDA_VERSION_MAJOR}.${CUDA_VERSION_MINOR}, < $((CUDA_VERSION_MAJOR + 1))"
         sed -i "s/dependencies = \[/dependencies = [ \"itk-cudacommon-cuda${CUDA_VERSION}  == 2.2.*\",/g" pyproject.toml
         sed -i "s/cuda-toolkit\[cudart,cublas,cufft\]/cuda-toolkit[cudart,cublas,cufft] ${CUDA_TOOLKIT_RANGE}/" pyproject.toml
@@ -111,7 +111,7 @@ jobs:
       max-parallel: 2
       matrix:
         python3-minor-version: ${{ github.event_name == 'pull_request' && fromJSON('["11"]') || fromJSON('["10","11"]') }}
-        cuda-version: ${{ github.event_name == 'pull_request' && fromJSON('["128"]') || fromJSON('["128","130"]') }}
+        cuda-version: ["124","130"]
 
     steps:
     - uses: actions/checkout@v5
@@ -184,14 +184,14 @@ jobs:
         # in its --lib-paths argument (e.g. C:/Program\ Files/...).
         $CUDA_PACKAGING_DLL_DIR = $CUDA_DLL_DIR.Replace('\', '/').Replace(' ', '\ ')
 
-        # Give the wheel its CUDA-specific package name, e.g. cuda128, and
+        # Give the wheel its CUDA-specific package name, e.g. cuda124, and
         # depend on the CudaCommon wheel built for the same CUDA version.
         $PACKAGE_NAME = "itk-rtk-cuda${CUDA_VERSION}"
         $PYPROJECT_CONTENT = Get-Content -Path pyproject.toml
         $PYPROJECT_CONTENT = $PYPROJECT_CONTENT -replace "itk-rtk", $PACKAGE_NAME
         # Restrict cuda-toolkit, and so the CUDA libraries of the ctk extra, to
         # the CUDA major version of the build, from its minor version onward,
-        # e.g. ">= 12.8, < 13" for CUDA 12.8. Older minors are not tested.
+        # e.g. ">= 12.4, < 13" for CUDA 12.4. Older minors are not tested.
         $CUDA_TOOLKIT_RANGE = ">= ${CUDA_VERSION_MAJOR}.${CUDA_VERSION_MINOR}, < $([int]$CUDA_VERSION_MAJOR + 1)"
         $PYPROJECT_CONTENT = $PYPROJECT_CONTENT -replace "dependencies = \[","dependencies = [""itk-cudacommon-cuda${CUDA_VERSION}  == 2.2.*"","
         $PYPROJECT_CONTENT = $PYPROJECT_CONTENT -replace "cuda-toolkit\[cudart,cublas,cufft\]","cuda-toolkit[cudart,cublas,cufft] ${CUDA_TOOLKIT_RANGE}"
@@ -258,7 +258,13 @@ jobs:
     strategy:
       matrix:
         os: [linux, windows]
-        cuda-version: ${{ github.event_name == 'pull_request' && fromJSON('["128"]') || fromJSON('["128","130"]') }}
+        cuda-version: ["124","130"]
+        cuda-runtime: [minimum, latest]
+        include:
+          - {cuda-version: "124", cuda-runtime: minimum, cuda-toolkit-package: "cuda-toolkit[cudart,cublas,cufft]==12.4.1"}
+          - {cuda-version: "124", cuda-runtime: latest, cuda-toolkit-package: "cuda-toolkit[cudart,cublas,cufft]"}
+          - {cuda-version: "130", cuda-runtime: minimum, cuda-toolkit-package: "cuda-toolkit[cudart,cublas,cufft]==13.0.0"}
+          - {cuda-version: "130", cuda-runtime: latest, cuda-toolkit-package: "cuda-toolkit[cudart,cublas,cufft]"}
     runs-on: [self-hosted, "${{ matrix.os }}"]
 
     steps:
@@ -291,12 +297,15 @@ jobs:
         # Ensure virtualenv is deactivated and removed on script exit
         trap 'deactivate; rm -rf .test-venv' EXIT
 
-        # Use the CUDA libraries of the ctk extra instead of the runner's CUDA.
-        # pip's cache keeps them on the self-hosted runners, so they are
+        # Use the CUDA libraries of NVIDIA's Python packages instead of the runner's
+        # CUDA. pip's cache keeps them on the self-hosted runners, so they are
         # downloaded once and then only installed.
         echo "Installing wheel: ${wheel}[ctk]"
         python -m pip install --upgrade pip
-        python -m pip install --group test "${wheel}[ctk]"
+
+        # Test both ends of the cuda-toolkit range allowed by the wheel: the
+        # minimum pins the oldest allowed release, latest selects the newest.
+        python -m pip install --group test "${wheel}[ctk]" "${{ matrix.cuda-toolkit-package }}"
 
         # Run tests with warning detection.
         # SWIG < 4.4 triggers the Py_LIMITED_API "builtin type swig…" warning when
