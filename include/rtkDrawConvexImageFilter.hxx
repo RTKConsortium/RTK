@@ -20,6 +20,7 @@
 #define rtkDrawConvexImageFilter_hxx
 
 
+#include <itkImageRegionConstIterator.h>
 #include <itkImageRegionIteratorWithIndex.h>
 
 namespace rtk

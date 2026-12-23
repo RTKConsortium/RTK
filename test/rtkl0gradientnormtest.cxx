@@ -6,6 +6,7 @@
 
 #include "rtkLastDimensionL0GradientDenoisingImageFilter.h"
 #include "rtkTest.h"
+#include <itkImageRegionConstIterator.h>
 #include <itkImageRegionIteratorWithIndex.h>
 
 /**

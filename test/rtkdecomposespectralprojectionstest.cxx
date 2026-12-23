@@ -7,6 +7,7 @@
 #include "rtkSpectralForwardModelImageFilter.h"
 #include <itkCastImageFilter.h>
 #include <itkImageFileReader.h>
+#include <itkImageRegionConstIterator.h>
 #include <itkTestingMacros.h>
 
 /**

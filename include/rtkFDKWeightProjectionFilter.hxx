@@ -20,6 +20,7 @@
 #define rtkFDKWeightProjectionFilter_hxx
 
 
+#include <itkImageRegionConstIterator.h>
 #include <itkImageRegionIterator.h>
 
 namespace rtk

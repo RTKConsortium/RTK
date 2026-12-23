@@ -1,6 +1,7 @@
 #include "rtkTest.h"
 #include "rtkI0EstimationProjectionFilter.h"
 #include "rtkMacro.h"
+#include <itkImageRegionConstIterator.h>
 #include <itkImageRegionIterator.h>
 #include <itkRandomImageSource.h>
 #include <itkTestingMacros.h>

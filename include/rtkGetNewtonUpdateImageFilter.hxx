@@ -19,6 +19,7 @@
 #define rtkGetNewtonUpdateImageFilter_hxx
 
 #include "itkImageRegionIteratorWithIndex.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkImageRegionIterator.h"
 #if ITK_VERSION_MAJOR < 6
 #  include "vnl/vnl_inverse.h"

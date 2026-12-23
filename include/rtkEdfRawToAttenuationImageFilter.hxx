@@ -21,6 +21,7 @@
 
 
 #include <itkImageFileWriter.h>
+#include <itkImageRegionConstIterator.h>
 #include <itksys/SystemTools.hxx>
 #include <itkRegularExpressionSeriesFileNames.h>
 

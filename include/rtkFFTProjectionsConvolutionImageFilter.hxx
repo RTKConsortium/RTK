@@ -26,6 +26,7 @@
 #include <itkHalfHermitianToRealInverseFFTImageFilter.h>
 
 #include <itkImageAlgorithm.h>
+#include <itkImageRegionConstIterator.h>
 #include <itkImageRegionIterator.h>
 #include <itkImageRegionIteratorWithIndex.h>
 #include <itkTotalProgressReporter.h>

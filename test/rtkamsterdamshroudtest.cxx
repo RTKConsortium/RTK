@@ -1,5 +1,6 @@
 #include <itkConfigure.h>
 #include <itkImageFileReader.h>
+#include <itkImageRegionConstIterator.h>
 #include <itkPasteImageFilter.h>
 #include <itkTestingMacros.h>
 

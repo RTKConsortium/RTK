@@ -6,6 +6,7 @@
 #include "rtkThreeDCircularProjectionGeometryXMLFile.h"
 #include <cmath>
 #include <itkImageFileWriter.h>
+#include <itkImageRegionConstIterator.h>
 #include <itkImageRegionIterator.h>
 #include <itkImageRegionSplitterDirection.h>
 #include <itkShiftScaleImageFilter.h>

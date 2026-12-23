@@ -21,6 +21,7 @@
 #include "rtkTestConfiguration.h"
 
 #include <cmath>
+#include <itkImageRegionConstIteratorWithIndex.h>
 #include <itkImageRegionIteratorWithIndex.h>
 #include <itkTestingMacros.h>
 

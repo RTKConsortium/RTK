@@ -6,6 +6,7 @@
 #  include "rtkCudaZengForwardProjectionImageFilter.h"
 #  include "rtkCudaZengBackProjectionImageFilter.h"
 #endif
+#include <itkImageRegionConstIteratorWithIndex.h>
 #include <itkImageRegionIteratorWithIndex.h>
 #include <itkTestingMacros.h>
 #include <cmath>

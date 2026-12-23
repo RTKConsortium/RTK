@@ -1,6 +1,7 @@
 #include "rtkTest.h"
 #include "rtkImportImageFilter.h"
 
+#include <itkImageRegionConstIterator.h>
 #include <itkTestingMacros.h>
 #ifdef USE_CUDA
 #  include "itkCudaImage.h"
